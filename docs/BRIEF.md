@@ -4,6 +4,8 @@ A small web tool that screens local authority (PBT) development projects for sus
 
 **Key dates:** working prototype by **31 December 2026** · go / no-go on Next.js vs Microsoft Forms by **mid-December 2026** · capstone defence **7 January 2027**.
 
+**Plan agreed 3 December 2026:** the prototype has six screens (start, screening form, result, shared result, pilot dashboard, net burden worksheet) plus a demo sign-in, in English and Bahasa Malaysia. It is built in the 14 tickets in Part C3. Where this brief and `SBSI_MVP_Brief_v3.md` differ, this brief wins.
+
 Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B is the build reference the coding agent needs (questions, scoring, types, tests). `ARCHITECTURE.md` says how the parts fit together. Part C is how we build. Background, personas and the manual net burden worksheet stay in `SBSI_MVP_Brief_v3.md`.
 
 ---
@@ -23,14 +25,18 @@ Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B
 - Two modes on one form: KE mode and PBT self-check mode. The burden flag (B1) appears in KE mode only.
 - A share link that carries the answers in the URL, so a PBT officer can send the result to KE.
 - A print-friendly result page.
-- **Sign-in and roles** (added December 2026): officers sign in with a one-time code sent to their government work email, and one of three roles decides what they can open. See "Sign-in and roles" below. In the clickable mockup this is a demo only; whether the real prototype gets it is decision D7 in `ARCHITECTURE.md`.
+- A start page that explains the tool and lets the officer choose KE mode or PBT self-check.
+- **English and Bahasa Malaysia**, with a switch on every page. All text, both languages, lives in config.
+- **Pilot dashboard** (pilot lead only): reads a CSV of pilot applications in the browser, or shows 12 sample applications, and shows how many go Low exposure at the current `LOW_MAX`, how often the tool matches the KE officer's own route, the median time per screen, and where Not sure was answered. The file is read in the browser and never uploaded or stored.
+- **Net burden worksheet** (pilot lead only): the Standard Cost Model worksheet from `SBSI_MVP_Brief_v3.md` section 10, as an editable table in the page. It works out hours added, hours saved and the net burden, and can fill in figures from the pilot dashboard. Nothing is saved: a refresh goes back to the sample figures, and the pilot lead prints or copies the result.
+- **Sign-in and roles, as a demo** (decision D7 in `ARCHITECTURE.md`): a sign-in page with three demo officers and the three roles below, so the panel can see how KE and PBT access would be separated. Until the defence it is a labelled demo that checks nothing. Real sign-in with a code sent to the work email is an option after 7 January 2027.
 
 **Out (not in version 1), with the reason:**
 - Database of screens and saved records: nothing needs storing for a screening aid, and storing proposals raises data handling questions. Sign-in stores who the officer is, never their answers. Revisit if KE wants a record of screens.
 - Passwords, self-registration of KE roles, and an admin screen for managing users: the email code removes passwords, and the pilot lead keeps the allow list as a config file.
 - PDF or CSV export: browser print is enough for the pilot. Revisit if officers ask for it in user testing.
-- Net burden / One-In-One-Out calculation in the app: it is done by hand with the SCM worksheet (`SBSI_MVP_Brief_v3.md`, section 10). Revisit after the defence.
-- Bahasa Malaysia: English is enough for the pilot. Text lives in config, so add it when KE asks.
+- Saving the net burden worksheet or pilot data between visits: that would need storage. Print or copy the figures instead.
+- Real sign-in (email codes, sessions, server-side role checks): after the defence, see `ARCHITECTURE.md` section 12. The prototype's sign-in is a demo.
 - Admin screen for editing questions or `LOW_MAX`: they change rarely and a config edit is safer. Revisit after calibration settles.
 - AI features, analytics or tracking of any kind: not needed, and they would send answers off the device.
 
@@ -46,8 +52,13 @@ Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B
 - As a PBT officer, I only see the self-check, so that I cannot fill in B1 or see other PBTs' pilot data.
 - As a KE officer, I can open a result shared by a PBT, so that I can review it before appraisal.
 - As the pilot lead, I can open the pilot dashboard and the net burden worksheet, so that pilot figures stay with the people running the pilot.
+- As the pilot lead, I can load the pilot applications as a CSV file and see how the tool's routes compare with the officers' own, so that I can calibrate `LOW_MAX`.
+- As the pilot lead, I can fill in the net burden worksheet from the pilot figures, so that I can show the panel whether One-In-One-Out is met.
+- As any officer, I can switch between English and Bahasa Malaysia, so that I can read the tool in the language I work in.
 
 ## Sign-in and roles
+
+**In the prototype (until the defence) this is a demo.** The sign-in page offers three demo officers, any 6-digit code works, and the role lives in page memory, so a refresh signs you out. The page says "Demo sign-in" on screen. The rules below describe real sign-in, planned for after 7 January 2027.
 
 | Role | Who | Can open |
 |---|---|---|
@@ -61,7 +72,7 @@ Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B
 - Opening a link while signed out goes to sign-in first, then straight back to the link.
 
 ## Data, money and people
-**We store:** nothing. Answers live only in the page and in the share link.
+**We store:** nothing. Answers live only in the page and in the share link. A pilot CSV loaded on the dashboard and figures typed in the worksheet stay in the page and are gone on refresh.
 **Money:** none. No paid services or API keys. Hosting on Vercel (check the plan allows this use before the pilot).
 **Personal data:** answers carry none by design. The B1 note travels in the URL, so the form must tell officers not to type names or personal details in it. With real sign-in, the sign-in service holds each officer's work email, name and role, and the allow list names KE officers. Tell officers this on the sign-in page, and check it against the PDPA and KE's own data rules before the pilot.
 
@@ -73,9 +84,10 @@ Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B
 - A broken or incomplete link never shows a result. It shows a plain error and a "start again" button.
 - Nothing leaves the browser: no backend, no storage, no tracking.
 - `LOW_MAX` and all question text live in config, never in logic.
-- Every role check happens on the server. Hiding a tab or a button is never the only check.
+- With real sign-in, every role check happens on the server. Hiding a tab or a button is never the only check. Until then, the demo sign-in must never be described or shown as security.
 - Sign-in never sees answers, scores or the B1 note. They stay in the URL fragment.
-- The clickable mockup's sign-in is a demo and must say so on screen. It checks nothing.
+- The demo sign-in (in the mockup and in the prototype) must say so on screen. It checks nothing.
+- The pilot dashboard and worksheet send nothing anywhere. A loaded file is read in the browser only.
 
 ## Done means
 On a phone and a laptop, on the live Vercel link:
@@ -85,14 +97,19 @@ On a phone and a laptop, on the live Vercel link:
 4. Copy the link, open it in another browser: the same result appears.
 5. Open with `?mode=pbt`: B1 is gone, and the score and route are the same.
 6. Break the link by hand: see the error message, not a result.
-7. Open any page while signed out: see sign-in first, then land on that page. A non-`.gov.my` email is refused.
-8. Sign in as a PBT officer: KE mode, B1, shared results, the dashboard and the worksheet are refused, also when the address is typed by hand.
+7. Open any page while signed out: see the demo sign-in first, labelled as a demo, then land on that page.
+8. Sign in as the demo PBT officer: KE mode, B1, shared results, the dashboard and the worksheet show "Your role cannot open this screen", also when the address is typed by hand.
+9. Switch to Bahasa Malaysia on any page: every label, question and message changes, and the answers and result stay the same.
+10. As the pilot lead, load a pilot CSV on the dashboard: the figures update, and nothing appears in the browser's network tab.
+11. On the worksheet, change a figure: hours and net burden update, and "Fill from pilot dashboard" uses the dashboard's figures.
 
 ---
 
 # Part B. Build reference
 
 ## The 15 questions (all go in config)
+
+Each question and help text is held in English and Bahasa Malaysia. The BM text is in the mockup (`index.html`) and is copied into config as it stands.
 
 | Dimension | ID | Question | Help text: answer Yes if... |
 |---|---|---|---|
@@ -127,34 +144,29 @@ E3, WS3 and C1 will often get Not sure, which adds points. Make Not sure answers
 
 ## Modes and share link
 
-- `?mode=pbt` gives PBT self-check mode. Anything else gives KE mode. Show the mode clearly at the top.
+- `/screen?mode=pbt` gives PBT self-check mode. Anything else gives KE mode. Show the mode clearly at the top.
 - Link format: `/result#v=1&m=pbt&a=yynuynnnyuynnyn`. `a` is 15 letters in config order (`y` Yes, `n` No, `u` Not sure). KE mode adds `b=1` or `b=0` and `n=` (the URL-encoded note). `v` lets old links still decode if the question list changes. The answers go after `#`, so they are never sent to Vercel or its logs. Full spec in `ARCHITECTURE.md`.
 - A "Copy link" button on the result page.
 
 ## Stack
 
-- **Next.js** (App Router), **TypeScript strict**, **Vitest**, **GitHub**, **Vercel**. All client-side: no API routes, no database.
-- The book's own stack is TanStack Start with a database. It lists Next.js as an equally fine choice. We keep Next.js because the v3 brief chose it, and AI agents have seen a lot of it. SBSI needs no database, sign-in, Zod or Stripe, so those parts of the book do not apply.
+- **Next.js** (App Router, static export), **TypeScript strict**, **Vitest**, **GitHub**, **Vercel**. All client-side: no API routes, no database.
+- The book's own stack is TanStack Start with a database. It lists Next.js as an equally fine choice. We keep Next.js because the v3 brief chose it, and AI agents have seen a lot of it. SBSI needs no database, real sign-in, Zod or Stripe, so those parts of the book do not apply.
 - Plain, accessible form controls. No UI library needed.
 
 ## File layout and types
 
+The full layout is in `ARCHITECTURE.md` section 11. The parts that matter most:
+
 ```
-AGENTS.md               # house rules for the coding agent (Part C)
-BRIEF.md                # this file
-ARCHITECTURE.md         # how the parts fit together
 src/
-  app/
-    page.tsx            # the form (reads ?mode)
-    result/page.tsx     # the result view (reads answers from the URL)
-  config/criteria.ts    # questions, help text, alt wording, dimensions, LOW_MAX
-  lib/
-    types.ts            # shared types
-    screen.ts           # pure scoring function, no React, no browser APIs
-    share.ts            # encode/decode answers <-> URL
-  test/
-    screen.test.ts
-    share.test.ts
+  config/criteria.ts    # questions and help text (EN and BM), alt wording, dimensions, LOW_MAX
+  config/text.ts        # every other label and message, EN and BM
+  config/access.ts      # which role can open which page
+  lib/screen.ts         # pure scoring function, no React, no browser APIs
+  lib/share.ts          # encode/decode answers <-> URL
+  lib/pilot.ts          # read pilot CSV, pilot figures (uses screen())
+  lib/burden.ts         # net burden arithmetic
 ```
 
 ```ts
@@ -188,6 +200,9 @@ Main paths and failure paths:
 - Rating boundaries: 1 Low, 2 Moderate, 3 High.
 - Burden passes through in KE mode, undefined in PBT mode.
 - Share link: encode then decode returns the same answers. Too short, wrong letters or unknown version are rejected.
+- Config: every question and every label has both EN and BM text.
+- Pilot CSV: good rows are read, bad rows are skipped and reported, figures match a hand count on the sample.
+- Net burden: hours = time × cases × officers, net = added − saved, and the One-In-One-Out test passes at net ≤ 0.
 
 ---
 
@@ -209,7 +224,8 @@ This goes in the repo root as `AGENTS.md`. If the agent is Claude Code, add a `C
 - Discuss the approach and wait for my OK before writing code.
 - Read BRIEF.md first. Anything listed as Out stays out.
 - No backend, database, API routes, analytics or tracking. Everything runs in the browser.
-- Question text and LOW_MAX live only in src/config/criteria.ts. Scoring lives only in src/lib/screen.ts.
+- Sign-in is a labelled demo. Never present it as security.
+- Question text (EN and BM) and LOW_MAX live only in src/config/criteria.ts. Other text lives in src/config/text.ts. Scoring lives only in src/lib/screen.ts.
 - screen() stays pure, and every change to it comes with a Vitest test.
 - Don't add a new library without asking.
 - Before any delete, overwrite or bulk edit, tell me what changes, what could be lost and how to undo it.
@@ -217,17 +233,24 @@ This goes in the repo root as `AGENTS.md`. If the agent is Claude Code, add a `C
 ```
 
 ## C3. Tickets, small and in order
-Each ticket has one outcome, acceptance checks, what is out, and its risk. Each leaves the app working. Proposed order:
+Each ticket has one outcome, acceptance checks, what is out, and its risk. Each leaves the app working. Agreed order (3 December 2026), each one a GitHub issue:
 
-1. Scaffold Next.js (strict TS, Vitest, lint) and deploy a "hello" page to Vercel.
-2. `types.ts` and `criteria.ts` with all 15 questions, both wordings and `LOW_MAX`.
-3. `screen()` with the full test list in Part B (Automated tests).
-4. `share.ts` encode/decode with tests.
-5. The form in KE mode (all 15 questions plus B1, no result until complete).
-6. The result page (route, ratings, triggers, follow-up list, B1).
-7. PBT mode (hide B1, clear mode banner).
-8. Copy link, broken-link error page, print styles.
-9. Accessibility and phone layout pass.
+1. Update `BRIEF.md` and `ARCHITECTURE.md` to match the plan (documents only).
+2. Scaffold Next.js (strict TS, Vitest, lint, static export), `AGENTS.md` and `CLAUDE.md`, and deploy a "hello" page to Vercel with the mockup still at `/mockups`.
+3. `types.ts`, `criteria.ts` and `text.ts`: all 15 questions and B1 in EN and BM, both wordings, `LOW_MAX`.
+4. `screen()` with the full test list in Part B (Automated tests).
+5. `share.ts` encode/decode with tests.
+6. Page frame: header, EN/BM switch, start page, not-found page and "Something went wrong" page.
+7. Demo sign-in and the three roles (`access.ts`), labelled as a demo.
+8. The screening form in KE mode (all 15 questions plus B1, no result until complete).
+9. The result page (route, ratings, triggers, follow-up list, B1), Copy link and print styles.
+10. PBT mode, the shared-result view for KE, the broken-link message, and the "Continue in KE mode" decision.
+11. Pilot dashboard (`pilot.ts` with tests, CSV read in the browser).
+12. Net burden worksheet (`burden.ts` with tests, fill from the dashboard).
+13. Accessibility and phone layout pass, then the full smoke test on the live link.
+14. Set `LOW_MAX` from the pilot data and apply the wording test results (config only).
+
+If time runs short, tickets 11 and 12 fall back to the mockup's working dashboard and worksheet at `/mockups` for the defence.
 
 Before building each ticket, a second chat reads it cold and lists gaps.
 
@@ -252,7 +275,7 @@ Before building each ticket, a second chat reads it cold and lists gaps.
 
 ## C7. Smoke test (every preview, about 10 minutes)
 1. The link opens over https on a phone and a laptop.
-2. The six "Done means" checks in Part A pass.
+2. The "Done means" checks in Part A pass.
 3. A made-up address shows a friendly "not found" page.
 4. Nothing appears in the browser's network tab after the page loads (no data sent anywhere).
 
@@ -268,9 +291,9 @@ If production breaks, use Vercel's Instant Rollback first and debug second.
 
 | Date | Milestone |
 |---|---|
-| Early December 2026 | Sceptic review of this brief. Wording test with one KE officer. Tickets 1 to 4. |
-| Mid-December 2026 | Tickets 5 to 9 on Vercel. **Go / no-go: keep Next.js or switch to Microsoft Forms.** |
-| Late December 2026 | UAT with KE and PBT officers. Calibrate `LOW_MAX` on 10 to 15 pilot applications. Fill in the net burden worksheet. |
+| Early December 2026 | Sceptic review of this brief. Wording test with one KE officer. Tickets 1 to 5. |
+| Mid-December 2026 (about 16 December) | Tickets 6 to 10 on Vercel. **Go / no-go: keep Next.js or switch to Microsoft Forms.** |
+| Late December 2026 | Tickets 11 to 13. UAT with KE and PBT officers. Ticket 14: calibrate `LOW_MAX` on 10 to 15 pilot applications. Fill in the net burden worksheet. |
 | 31 December 2026 | Working prototype done. |
 | 7 January 2027 | Capstone defence. |
 
@@ -279,8 +302,8 @@ If the Next.js build is not stable by mid-December, run the same 15 questions an
 
 ## C11. Open points
 - Who at KE signs off the questions and threshold: name to be confirmed.
-- When KE opens a link from PBT mode, B1 is empty. Option: a "Continue in KE mode" button that pre-fills the answers and asks B1. Decide during ticket 7.
+- When KE opens a link from PBT mode, B1 is empty. Option: a "Continue in KE mode" button that pre-fills the answers and asks B1. Decide during ticket 10.
 - Confirm the Vercel plan suits a government pilot.
 - Test only with sample or anonymised projects.
-- Sign-in (D7 in `ARCHITECTURE.md`): real sign-in in the prototype before 31 December, or mockup only until after the defence. Real sign-in adds about two tickets and one outside service.
+- Real sign-in after the defence (D7 in `ARCHITECTURE.md`): adds about two tickets and one outside service.
 - Confirm the allow list owner at KE, and whether KE prefers its own Microsoft or Google sign-in over email codes.
