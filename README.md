@@ -1,20 +1,29 @@
 # SBSI: Sustainability Budget Screening Instrument
 
-Clickable screen mockups for SBSI, a small tool that screens local authority (PBT) development projects for sustainability exposure early, so the Ministry of Economy (KE) spends appraisal effort where it matters. Capstone project, CPS-SC 2026.
+A small tool that screens local authority (PBT) development projects for sustainability exposure early, so the Ministry of Economy (KE) spends appraisal effort where it matters. Capstone project, CPS-SC 2026.
 
 ## What is here
 
-- `index.html`: the mockups, a single static page with an EN / BM language toggle. It opens on a demo sign-in screen with three roles (PBT officer, KE officer, pilot lead). The sign-in is a mockup: nothing is sent or checked. This is the page Vercel serves.
-- `mockups/`: every mockup file, also served at `/mockups/<file>.html`.
+- `src/app/`: the Next.js app. For now it is a placeholder start page; the real screens come ticket by ticket (`docs/TICKETS.md`).
+- `public/mockups/`: the clickable mockup (EN / BM, demo sign-in with three roles), served at `/mockups`. The sign-in is a mockup: nothing is sent or checked.
 - `docs/BRIEF.md`: the one-page brief and build reference.
 - `docs/ARCHITECTURE.md`: how the parts fit together.
 - `docs/TICKETS.md`: the 14 build tickets, linked to their GitHub issues.
 - `docs/SBSI_MVP_Brief_v3.md`: background, personas and the manual net burden worksheet.
-
-## Deploy
-
-The site is static, with no build step. Vercel serves `index.html` from the repository root, and every push to `main` deploys to production.
+- `AGENTS.md`: house rules for coding agents (`CLAUDE.md` points to it).
 
 ## Run locally
 
-Open `index.html` in a browser.
+Needs Node.js 22 or newer.
+
+```
+npm install
+npm run dev      # http://localhost:3000 (mockup at /mockups/index.html)
+npm run lint
+npm run test
+npm run build    # static files in out/
+```
+
+## Deploy
+
+Next.js static export: `npm run build` writes plain HTML, JS and CSS to `out/`, and nothing runs on a server. Vercel builds every pull request into a preview link, and every merge to `main` deploys to production. Build settings live in `vercel.json`.
