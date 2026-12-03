@@ -4,7 +4,7 @@ Clickable screen mockups for SBSI, a small tool that screens local authority (PB
 
 ## What is here
 
-- `index.html`: the mockups, a single static page with an EN / BM language toggle. This is the page Vercel serves.
+- `index.html`: the mockups, a single static page with an EN / BM language toggle. It opens on a demo sign-in screen with three roles (PBT officer, KE officer, pilot lead). The sign-in is a mockup: nothing is sent or checked. This is the page Vercel serves.
 - `mockups/`: every mockup file, also served at `/mockups/<file>.html`.
 - `docs/BRIEF.md`: the one-page brief and build reference.
 - `docs/ARCHITECTURE.md`: how the parts fit together.

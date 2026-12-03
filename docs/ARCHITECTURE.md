@@ -28,10 +28,10 @@ Following *Build With Me* (2.1, 2.2, 4.3): start with the fewest parts that do t
 |---|---|---|
 | Client | The officer's browser, phone or laptop | Yes. All logic runs here. |
 | Web (front end) | Two Next.js pages: the form and the result | Yes |
-| Server | Server code that runs on each request | **No.** Vercel only serves static files. |
+| Server | Server code that runs on each request | **No** in v1. Only if real sign-in is chosen (D7): middleware that checks the session and role before a page is served. Never sees answers. |
 | Database | Where facts are stored | **No.** Nothing is stored. |
 | Storage | Files such as uploads | **No** |
-| Third parties | Other companies' services the app calls | **No.** No APIs, no analytics, no fonts from a CDN. |
+| Third parties | Other companies' services the app calls | **No** in v1. Only if real sign-in is chosen (D7): one sign-in service, which holds officer emails and roles, never answers. |
 | Codebase | The repo on GitHub | Yes |
 | Hosting | Vercel, deploys on push | Yes |
 
@@ -254,7 +254,53 @@ src/
     criteria.test.ts
 ```
 
-## 12. Decisions
+## 12. Sign-in and roles
+
+Roles and the rules officers see are in `BRIEF.md` ("Sign-in and roles"). This section is the how.
+
+### Who can open what
+
+| Route | PBT officer | KE officer | Pilot lead |
+|---|---|---|---|
+| `/` and `/result`, PBT self-check | Yes | Yes | Yes |
+| `/` in KE mode (with B1) | No: the form is locked to PBT mode | Yes | Yes |
+| `/result` from a shared PBT link | No | Yes | Yes |
+| `/pilot` (dashboard) | No | No | Yes |
+| `/burden` (worksheet) | No | No | Yes |
+| `/login` | Open to everyone | | |
+
+The table lives in one config file (`src/config/access.ts`), next to the allow list, so a change is one edit.
+
+### In the clickable mockup (now)
+
+`index.html` has a **Sign in** screen with an email step, a code step and one-click demo personas (Puan Aisyah, PBT officer; Encik Hafiz, KE officer; Puan Liyana, pilot lead). Locked tabs show a padlock, and opening one shows "Your role cannot open this screen". It is a **demo only**: no email is sent, any 6 digits work, and the role lives in page memory, so the page says so on screen. The mockup is public and static, so it must never look like real security.
+
+### In the real prototype (if D7 says yes)
+
+```
+Browser --/login--> sign-in service (email code)  --> session cookie
+Browser --any page--> Next.js middleware: valid session? role allowed for this route?
+                         no session  -> /login?next=<route>
+                         wrong role  -> "Your role cannot open this screen"
+                         ok          -> static page, then everything runs in the browser as before
+```
+
+- **What changes.** Static export (D1) gives way to a normal Next.js build with one `middleware.ts`, because a role check that only runs in the browser is not a check. Pages stay client components. `screen()`, `share.ts` and the URL-fragment link format do not change.
+- **What does not change.** Answers and the B1 note stay in the `#` fragment, which the browser never sends, so the middleware and the sign-in service never see them (D2 still holds).
+- **Roles.** Default role is PBT officer for any verified `.gov.my` email. KE officer and pilot lead come from an allow list in `src/config/access.ts`, reviewed by the pilot lead. Emails outside `.gov.my` are refused at sign-in.
+- **Session.** An httpOnly, Secure cookie that lasts 8 hours. "Sign out" clears it.
+- **Secrets.** The sign-in service's keys go in Vercel environment variables, never in the repo (`.env*` goes in `.gitignore`, as BRIEF Part C already says).
+
+### Options for the sign-in service
+
+| Option | Fit | Cost and effort | Watch out for |
+|---|---|---|---|
+| **A. Clerk** (recommended for the pilot) | Hosted email-code sign-in, ready-made screens, an allowlist/blocklist feature for `.gov.my`, roles in user metadata, works with Next.js middleware on Vercel | Free tier covers a pilot this size (check current limits). About 1 to 2 tickets. | Officer emails are held by a US company. Check this with KE before real officers sign in. |
+| B. Better Auth (the open-source library that now also maintains Auth.js) with its email OTP plugin | Code and user data stay in our own project | Needs a database for users and sessions, and an email sender such as Resend. About 3 tickets. | Breaks "no database". More to secure and maintain. |
+| C. KE's own Microsoft Entra ID or Google sign-in | Officers use their existing government account | Depends on KE's IT team registering the app. | Not ready by 31 December unless KE IT agrees early. Good target after the defence. |
+| D. Vercel Deployment Protection only | Shares the preview with the panel behind a Vercel login or password | No code. | One gate for everyone, no roles. Password protection needs a paid plan. |
+
+## 13. Decisions
 
 | # | Decision | Why | What we gave up |
 |---|---|---|---|
@@ -264,8 +310,9 @@ src/
 | D4 | No local saving of a half-filled form | "Nothing is stored" stays literally true | A refresh mid-form loses answers. Revisit if UAT shows it hurts. |
 | D5 | All text and `LOW_MAX` in one config file | Wording switch and calibration need no code change | A deploy is needed to change them |
 | D6 | No UI library | Plain, accessible controls are enough for 15 questions | Less polish out of the box |
+| D7 | **Proposed, to decide:** sign-in with a work-email code and three roles, mockup first, real sign-in (option A) only if there is time before 31 December | Shows how KE and PBT access would be separated, without adding a database | Real sign-in replaces static export with middleware and adds one outside service that holds officer emails |
 
-## 13. Brief items placed, and open points
+## 14. Brief items placed, and open points
 
 Every story in `BRIEF.md` has a home: answering (form page), seeing the route and reasons (result page + `screen()`), the follow-up list (result page), B1 (form, KE mode), PBT self-check (`?mode=pbt`), sharing (`share.ts` + Copy link), printing (print styles in `layout.tsx`).
 
