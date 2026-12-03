@@ -23,9 +23,11 @@ Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B
 - Two modes on one form: KE mode and PBT self-check mode. The burden flag (B1) appears in KE mode only.
 - A share link that carries the answers in the URL, so a PBT officer can send the result to KE.
 - A print-friendly result page.
+- **Sign-in and roles** (added December 2026): officers sign in with a one-time code sent to their government work email, and one of three roles decides what they can open. See "Sign-in and roles" below. In the clickable mockup this is a demo only; whether the real prototype gets it is decision D7 in `ARCHITECTURE.md`.
 
 **Out (not in version 1), with the reason:**
-- Login, user roles, database, saved records: nothing needs storing for a screening aid, and storing proposals raises data handling questions. Revisit if KE wants a record of screens.
+- Database of screens and saved records: nothing needs storing for a screening aid, and storing proposals raises data handling questions. Sign-in stores who the officer is, never their answers. Revisit if KE wants a record of screens.
+- Passwords, self-registration of KE roles, and an admin screen for managing users: the email code removes passwords, and the pilot lead keeps the allow list as a config file.
 - PDF or CSV export: browser print is enough for the pilot. Revisit if officers ask for it in user testing.
 - Net burden / One-In-One-Out calculation in the app: it is done by hand with the SCM worksheet (`SBSI_MVP_Brief_v3.md`, section 10). Revisit after the defence.
 - Bahasa Malaysia: English is enough for the pilot. Text lives in config, so add it when KE asks.
@@ -40,11 +42,28 @@ Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B
 - As a PBT officer, I can run the same screen in self-check mode, so that I know the likely route before I submit.
 - As a PBT officer, I can copy a link to my result and send it to KE, so that KE sees what I screened without any database.
 - As either officer, I can print the result, so that it can go in the file.
+- As any officer, I can sign in with a code sent to my work email, so that I need no new password.
+- As a PBT officer, I only see the self-check, so that I cannot fill in B1 or see other PBTs' pilot data.
+- As a KE officer, I can open a result shared by a PBT, so that I can review it before appraisal.
+- As the pilot lead, I can open the pilot dashboard and the net burden worksheet, so that pilot figures stay with the people running the pilot.
+
+## Sign-in and roles
+
+| Role | Who | Can open |
+|---|---|---|
+| PBT officer | Any officer with a `.gov.my` work email (default role) | Start, the form in PBT self-check mode only, its result |
+| KE officer | Ministry of Economy appraisal officers on the allow list | All of the above, KE mode with B1, shared PBT results |
+| Pilot lead | The person running the pilot, on the allow list | Everything, including the pilot dashboard and the net burden worksheet |
+
+- Sign-in: enter a work email, receive a 6-digit code (valid 10 minutes), enter it. No passwords.
+- Only emails ending in `.gov.my` can sign in. The KE officer and pilot lead roles come from an allow list kept by the pilot lead.
+- A signed-in session lasts one working day (8 hours) on that device, and "Sign out" ends it.
+- Opening a link while signed out goes to sign-in first, then straight back to the link.
 
 ## Data, money and people
 **We store:** nothing. Answers live only in the page and in the share link.
 **Money:** none. No paid services or API keys. Hosting on Vercel (check the plan allows this use before the pilot).
-**Personal data:** none by design. The B1 note travels in the URL, so the form must tell officers not to type names or personal details in it.
+**Personal data:** answers carry none by design. The B1 note travels in the URL, so the form must tell officers not to type names or personal details in it. With real sign-in, the sign-in service holds each officer's work email, name and role, and the allow list names KE officers. Tell officers this on the sign-in page, and check it against the PDPA and KE's own data rules before the pilot.
 
 ## Rules that must never break
 - Yes always means exposure. Yes and Not sure score 1, No scores 0.
@@ -54,6 +73,9 @@ Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B
 - A broken or incomplete link never shows a result. It shows a plain error and a "start again" button.
 - Nothing leaves the browser: no backend, no storage, no tracking.
 - `LOW_MAX` and all question text live in config, never in logic.
+- Every role check happens on the server. Hiding a tab or a button is never the only check.
+- Sign-in never sees answers, scores or the B1 note. They stay in the URL fragment.
+- The clickable mockup's sign-in is a demo and must say so on screen. It checks nothing.
 
 ## Done means
 On a phone and a laptop, on the live Vercel link:
@@ -63,6 +85,8 @@ On a phone and a laptop, on the live Vercel link:
 4. Copy the link, open it in another browser: the same result appears.
 5. Open with `?mode=pbt`: B1 is gone, and the score and route are the same.
 6. Break the link by hand: see the error message, not a result.
+7. Open any page while signed out: see sign-in first, then land on that page. A non-`.gov.my` email is refused.
+8. Sign in as a PBT officer: KE mode, B1, shared results, the dashboard and the worksheet are refused, also when the address is typed by hand.
 
 ---
 
@@ -258,3 +282,5 @@ If the Next.js build is not stable by mid-December, run the same 15 questions an
 - When KE opens a link from PBT mode, B1 is empty. Option: a "Continue in KE mode" button that pre-fills the answers and asks B1. Decide during ticket 7.
 - Confirm the Vercel plan suits a government pilot.
 - Test only with sample or anonymised projects.
+- Sign-in (D7 in `ARCHITECTURE.md`): real sign-in in the prototype before 31 December, or mockup only until after the defence. Real sign-in adds about two tickets and one outside service.
+- Confirm the allow list owner at KE, and whether KE prefers its own Microsoft or Google sign-in over email codes.

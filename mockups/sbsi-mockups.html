@@ -153,6 +153,37 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 @media print{header.top,.addr,.noprint{display:none!important}body{background:#fff;color:#000}section.screen{display:none!important}#s-result{display:block!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lang{display:inline-flex;border:1.5px solid var(--lime);border-radius:6px;overflow:hidden}
+/* sign-in and roles */
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:#fff}
+.who[hidden]{display:none}
+.who .rp{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--lime);color:#173b2f;white-space:nowrap}
+.who button{font:600 14px Inter,sans-serif;min-height:44px;padding:6px 12px;border-radius:6px;border:1.5px solid var(--lime);background:transparent;color:#fff;cursor:pointer}
+.who button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+nav.tabs a[hidden]{display:none}
+nav.tabs a.locked:not([aria-current]){opacity:.6}
+nav.tabs a.locked::after{content:"";display:inline-block;width:9px;height:11px;margin-left:7px;vertical-align:-1px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M2 5V3.5a2.5 2.5 0 015 0V5h1v6H1V5zm1 0h3V3.5a1.5 1.5 0 00-3 0z'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M2 5V3.5a2.5 2.5 0 015 0V5h1v6H1V5zm1 0h3V3.5a1.5 1.5 0 00-3 0z'/%3E%3C/svg%3E") no-repeat center/contain}
+.lgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start;margin-top:8px}
+.lcard{border:1px solid var(--line);border-top:4px solid var(--g2);border-radius:10px;padding:22px}
+.lcard label{display:block;font-weight:600;margin:16px 0 6px}
+input[type=email],input.code{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:9px 10px;width:100%;min-height:44px}
+input.code{font:700 24px/1 ui-monospace,Menlo,monospace;letter-spacing:.35em;max-width:11em}
+input[aria-invalid=true]{border-color:var(--hi)}
+.ferr{color:var(--hi);font-size:14px;font-weight:600;min-height:1.4em;margin:6px 0}
+.lcard .btn{width:100%}
+.linkbtn{appearance:none;background:none;border:0;color:var(--g2);font:600 15px Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+.mocknote{border-left:5px solid var(--coral);background:var(--panel);border-radius:0 8px 8px 0;padding:10px 14px;font-size:14px;margin-top:18px}
+.demo{display:grid;gap:10px;margin:10px 0 24px}
+.demo button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.demo button:hover{border-color:var(--g2)}.demo button:focus-visible{outline:3px solid var(--coral)}
+.demo b{color:var(--g2)}.demo small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.demo .em{font:13px ui-monospace,Menlo,monospace;color:var(--mute)}
+.pill.lead{background:#6a4c93}
+.acc td.c,.acc th.c{text-align:center}
+.acc .yes{color:var(--lo);font-weight:700}.acc .no{color:var(--mute)}
+.choice:disabled{opacity:.55;cursor:not-allowed}.choice:disabled:hover{border-color:var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lockn{font-size:13px;font-weight:600;color:var(--mute)}
+@media(max-width:860px){.lgrid{grid-template-columns:minmax(0,1fr)}}
 .lang button{font:600 14px Inter,sans-serif;min-height:44px;min-width:52px;background:transparent;color:#fff;border:0;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--lime);color:#173b2f}
 .lang button:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
@@ -173,9 +204,10 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
       <div><b>SBSI</b><small data-t="brand"></small></div>
       <span class="sample" data-t="sample"></span>
       <div class="lang" role="group" aria-label="Language / Bahasa"><button type="button" id="l-en" lang="en">EN</button><button type="button" id="l-bm" lang="ms">BM</button></div>
+      <div class="who" id="who" hidden><span id="who-name"></span><span class="rp" id="who-role"></span><button type="button" id="who-out" data-t="who_out"></button></div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Screens">
-      <a href="#start" data-t="tab1"></a><a href="#form" data-t="tab2"></a><a href="#result" data-t="tab3"></a><a href="#shared" data-t="tab4"></a><a href="#dashboard" data-t="tab5"></a><a href="#burden" data-t="tab6"></a>
+      <a href="#login" data-t="tab0"></a><a href="#start" data-t="tab1"></a><a href="#form" data-t="tab2"></a><a href="#result" data-t="tab3"></a><a href="#shared" data-t="tab4"></a><a href="#dashboard" data-t="tab5"></a><a href="#burden" data-t="tab6"></a>
     </nav>
   </div>
 </header>
@@ -185,6 +217,51 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 <details class="bmnote" id="bmnote"><summary>Terjemahan draf. Istilah bergaris titik merah perlu disemak oleh penutur asli atau pegawai bahasa KE.</summary>
   <div class="scroll"><table class="gl stack"><thead><tr><th>English</th><th>Bahasa Melayu (draf)</th><th>Perkara untuk disemak</th></tr></thead><tbody id="gloss"></tbody></table></div>
 </details>
+
+<!-- 0 SIGN IN -->
+<section class="screen" id="s-login">
+  <div class="lgrid">
+    <div class="lcard">
+      <h1 data-t="li_h1"></h1>
+      <p class="lede" data-t="li_lede"></p>
+      <p class="note" id="li-next" style="font-weight:600"></p>
+      <form id="li-email" novalidate>
+        <label for="li-e" data-t="li_email"></label>
+        <input type="email" id="li-e" autocomplete="username" inputmode="email" placeholder="nama@ekonomi.gov.my" aria-describedby="li-eerr">
+        <p class="ferr" id="li-eerr" role="alert"></p>
+        <button class="btn pri" type="submit" data-t="li_send"></button>
+      </form>
+      <form id="li-code" novalidate hidden>
+        <p id="li-sent" style="margin-top:14px"></p>
+        <label for="li-c" data-t="li_code"></label>
+        <input class="code" type="text" id="li-c" autocomplete="one-time-code" inputmode="numeric" maxlength="6" aria-describedby="li-cerr">
+        <p class="ferr" id="li-cerr" role="alert"></p>
+        <button class="btn pri" type="submit" data-t="li_go"></button>
+        <div class="row" style="justify-content:space-between;margin-top:6px"><button class="linkbtn" type="button" id="li-back" data-t="li_other"></button><button class="linkbtn" type="button" id="li-resend" data-t="li_resend"></button></div>
+        <p class="toast" id="li-msg"></p>
+      </form>
+      <div class="mocknote" data-t="li_mock"></div>
+    </div>
+    <div>
+      <h2 data-t="li_demo"></h2>
+      <p class="note" style="margin:4px 0 0" data-t="li_demo_n"></p>
+      <div class="demo" id="li-demo"></div>
+      <h2 style="margin-bottom:8px" data-t="li_acc"></h2>
+      <div class="scroll"><table class="acc" id="li-acc"></table></div>
+      <p class="note" style="margin-top:8px" data-t="li_accn"></p>
+    </div>
+  </div>
+</section>
+
+<!-- NO ACCESS -->
+<section class="screen" id="s-denied">
+  <div class="err" style="border-color:var(--g2)">
+    <h2 data-t="dn_h"></h2>
+    <p id="dn-p"></p>
+    <p class="note" data-t="dn_srv"></p>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" type="button" id="dn-back" data-t="dn_back"></button><button class="btn" type="button" id="dn-sw" data-t="dn_sw"></button></div>
+  </div>
+</section>
 
 <!-- 1 START -->
 <section class="screen" id="s-start">
@@ -197,6 +274,7 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
       <p data-t="ke_p"></p>
       <ul><li data-t="ke_l1"></li><li data-t="ke_l2"></li></ul>
       <span class="go" data-t="ke_go"></span>
+      <span class="lockn" id="ke-lock" hidden data-t="ke_lock"></span>
     </button>
     <button class="choice" type="button" id="pick-pbt">
       <span class="pill pbt" data-t="mode_pbt"></span>
@@ -357,13 +435,15 @@ const GLOSS=[
  ["Coastal risk","hakisan pantai","Bahasa Inggeris lebih umum; pastikan maksud tidak menyempit."],
  ["Route","Laluan","Alternatif: “kategori” atau “saluran”."],
  ["Pilot dashboard","Papan pemuka rintis","Alternatif: “papan pemuka projek rintis”."],
+ ["Pilot lead","Ketua rintis","Peranan yang mengendalikan rintis. Alternatif: “penyelaras rintis”."],
+ ["Sign-in code","Kod log masuk","Alternatif: “kod pengesahan” atau “OTP”."],
  ["Not sure","Tidak pasti","Pilihan jawapan; pastikan konsisten dengan borang KE lain."]];
-const CHK=["Pendedahan Rendah","Pendedahan Lebih Tinggi","Penanda beban","Beban bersih","Satu Masuk, Satu Keluar","Instrumen Saringan Bajet Kelestarian","Semakan kendiri","Model Kos Standard","Kos kitaran hayat","ketahanan iklim","hakisan pantai","Papan pemuka rintis"];
+const CHK=["Ketua rintis","Kod log masuk","Pendedahan Rendah","Pendedahan Lebih Tinggi","Penanda beban","Beban bersih","Satu Masuk, Satu Keluar","Instrumen Saringan Bajet Kelestarian","Semakan kendiri","Model Kos Standard","Kos kitaran hayat","ketahanan iklim","hakisan pantai","Papan pemuka rintis"];
 
 const T={
 brand:["Sustainability Budget Screening Instrument","Instrumen Saringan Bajet Kelestarian"],
 sample:["Clickable mockup · all data is sample","Mockup boleh klik · semua data ialah sampel"],
-tab1:["1 Start","1 Mula"],tab2:["2 Screening form","2 Borang saringan"],tab3:["3 Result","3 Keputusan"],tab4:["4 Shared result","4 Keputusan dikongsi"],tab5:["5 Pilot dashboard","5 Papan pemuka rintis"],tab6:["6 Net burden","6 Beban bersih"],
+tab0:["Sign in","Log masuk"],tab1:["1 Start","1 Mula"],tab2:["2 Screening form","2 Borang saringan"],tab3:["3 Result","3 Keputusan"],tab4:["4 Shared result","4 Keputusan dikongsi"],tab5:["5 Pilot dashboard","5 Papan pemuka rintis"],tab6:["6 Net burden","6 Beban bersih"],
 st_h1:["Screen a PBT project for sustainability exposure","Saring projek PBT bagi pendedahan kelestarian"],
 st_lede:["Answer 15 Yes, No or Not sure questions about energy, water, waste, climate and life-cycle cost. SBSI gives a total out of 15 and a route, so appraisal effort goes where it matters. It takes about 5 minutes and nothing is stored.","Jawab 15 soalan Ya, Tidak atau Tidak pasti mengenai tenaga, air, sisa, iklim dan kos kitaran hayat. SBSI memberikan jumlah skor daripada 15 dan satu laluan, supaya usaha penilaian ditumpukan di tempat yang paling perlu. Ia mengambil masa kira-kira 5 minit dan tiada maklumat disimpan."],
 mode_ke:["KE mode","Mod KE"],mode_pbt:["PBT self-check","Semakan kendiri PBT"],
@@ -376,7 +456,34 @@ pbt_l1:["The same 15 questions and scoring","Soalan dan kaedah pemarkahan yang s
 pbt_go:["Start self-check","Mulakan semakan kendiri"],
 f1h:["Yes means exposure","Ya bermaksud ada pendedahan"],f1:["Yes and Not sure score 1. No scores 0.","Ya dan Tidak pasti diberi 1 markah. Tidak diberi 0 markah."],
 f2h:["Two routes","Dua laluan"],f2:["Low exposure, or Higher exposure for full appraisal focus.","Pendedahan Rendah, atau Pendedahan Lebih Tinggi untuk tumpuan penilaian penuh."],
-f3h:["Nothing leaves your browser","Tiada data keluar dari pelayar anda"],f3:["No login, no database. Answers travel only in the link you copy.","Tiada log masuk dan tiada pangkalan data. Jawapan hanya dibawa dalam pautan yang anda salin."],
+f3h:["Answers never leave your browser","Jawapan tidak keluar dari pelayar anda"],f3:["Sign-in only checks who you are and your role. Answers travel only in the link you copy, never to a database.","Log masuk hanya mengesahkan identiti dan peranan anda. Jawapan hanya dibawa dalam pautan yang anda salin, tidak disimpan dalam pangkalan data."],
+li_h1:["Sign in to SBSI","Log masuk ke SBSI"],
+li_lede:["Use your government work email. We send you a 6-digit code, so there is no password to remember. Your role decides which screens you can open.","Gunakan e-mel kerja kerajaan anda. Kami akan menghantar kod 6 digit, jadi tiada kata laluan untuk diingati. Peranan anda menentukan skrin yang boleh dibuka."],
+li_next:["Sign in to open {s}.","Log masuk untuk membuka {s}."],
+li_email:["Work email","E-mel kerja"],li_send:["Send sign-in code","Hantar kod log masuk"],
+li_empty:["Enter your work email.","Masukkan e-mel kerja anda."],
+li_bad:["Enter a full email address, for example name@ekonomi.gov.my.","Masukkan alamat e-mel penuh, contohnya nama@ekonomi.gov.my."],
+li_gov:["SBSI is for government officers. Use your work email ending in .gov.my.","SBSI adalah untuk pegawai kerajaan. Gunakan e-mel kerja anda yang berakhir dengan .gov.my."],
+li_sent:["We sent a 6-digit code to <b>{e}</b>. It expires in 10 minutes.","Kami telah menghantar kod 6 digit ke <b>{e}</b>. Kod ini tamat tempoh dalam 10 minit."],
+li_code:["Sign-in code","Kod log masuk"],li_go:["Sign in","Log masuk"],
+li_badcode:["Enter the 6 digits from the email.","Masukkan 6 digit daripada e-mel."],
+li_other:["Use a different email","Guna e-mel lain"],li_resend:["Send a new code","Hantar kod baharu"],li_resent:["A new code is on its way.","Kod baharu sedang dihantar."],
+li_mock:["<b>Mockup only.</b> No email is sent and no code is checked: any 6 digits work. In the real tool, the code, the session and every role check run on the server.","<b>Mockup sahaja.</b> Tiada e-mel dihantar dan tiada kod disemak: sebarang 6 digit boleh digunakan. Dalam alat sebenar, kod, sesi dan setiap semakan peranan dijalankan di pelayan."],
+li_demo:["Demo: sign in as","Demo: log masuk sebagai"],li_demo_n:["One click, so a reviewer can see each role. Illustrative personas.","Satu klik, supaya penyemak dapat melihat setiap peranan. Persona ilustrasi."],
+li_acc:["Who can open what","Siapa boleh membuka apa"],ac_h:["Screen","Skrin"],
+ac1:["PBT self-check and its result","Semakan kendiri PBT dan keputusannya"],ac2:["KE mode with B1","Mod KE dengan B1"],ac3:["Open a shared PBT result","Buka keputusan PBT yang dikongsi"],ac4:["Pilot dashboard","Papan pemuka rintis"],ac5:["Net burden worksheet","Lembaran kerja beban bersih"],
+li_accn:["A .gov.my email gets the PBT officer role. KE officers and the pilot lead are on an allow list kept by the pilot lead.","E-mel .gov.my diberi peranan pegawai PBT. Pegawai KE dan ketua rintis disenaraikan dalam senarai dibenarkan yang diselenggara oleh ketua rintis."],
+role_pbt:["PBT officer","Pegawai PBT"],role_ke:["KE officer","Pegawai KE"],role_lead:["Pilot lead","Ketua rintis"],
+rd_pbt:["Local authority project officer. Self-checks before submitting to KE.","Pegawai projek pihak berkuasa tempatan. Membuat semakan kendiri sebelum menghantar kepada KE."],
+rd_ke:["Ministry of Economy appraisal officer. Screens proposals received from PBTs.","Pegawai penilai Kementerian Ekonomi. Menyaring cadangan yang diterima daripada PBT."],
+rd_lead:["Runs the pilot. Also sees the dashboard and the net burden worksheet.","Mengendalikan rintis. Turut melihat papan pemuka dan lembaran kerja beban bersih."],
+yes:["Yes","Ya"],no:["No","Tidak"],
+who_out:["Sign out","Log keluar"],
+dn_h:["Your role cannot open this screen","Peranan anda tidak boleh membuka skrin ini"],
+dn_p:["You are signed in as <b>{r}</b>. {s} is open to: {list}.","Anda log masuk sebagai <b>{r}</b>. {s} dibuka kepada: {list}."],
+dn_srv:["In the real tool the server refuses this page too, so a hidden tab is never the only check.","Dalam alat sebenar, pelayan juga menolak halaman ini, jadi tab yang disembunyikan bukan satu-satunya semakan."],
+dn_back:["Back to start","Kembali ke mula"],dn_sw:["Sign in as another role","Log masuk sebagai peranan lain"],
+ke_lock:["For KE officers only. You are signed in as a PBT officer.","Untuk pegawai KE sahaja. Anda log masuk sebagai pegawai PBT."],
 mt_ke:["Ministry of Economy appraisal review. B1 is asked at the end.","Semakan penilaian Kementerian Ekonomi. B1 ditanya di bahagian akhir."],
 mt_pbt:["Self-check before you submit to KE. B1 is not asked.","Semakan kendiri sebelum dihantar kepada KE. B1 tidak ditanya."],
 sw_pbt:["Switch to PBT self-check","Tukar ke semakan kendiri PBT"],sw_ke:["Switch to KE mode","Tukar ke mod KE"],
@@ -476,7 +583,7 @@ function screen(a){
 const qById=Object.fromEntries(Q.map(q=>[q.id,q]));
 
 /* ---------- state ---------- */
-const st={mode:"ke",ans:"yynnyyynunyyyny".split(""),b1:"y",note:"",noteKey:true,printing:false,sharedBad:false};
+const st={user:null,next:null,li:{step:"email",email:""},mode:"ke",ans:"yynnyyynunyyyny".split(""),b1:"y",note:"",noteKey:true,printing:false,sharedBad:false};
 const NOTE0=["Site drainage capacity and O&M cost estimate were not in the intake form","Kapasiti saliran tapak dan anggaran kos O&M tiada dalam borang permohonan"];
 const note=()=>st.noteKey?NOTE0[I()]:st.note;
 const SHARED_ANS="nyunynnyuunnyyn";
@@ -500,9 +607,62 @@ function setLang(l){L=l;try{localStorage.setItem("sbsi-lang",l)}catch{}applyLang
 $("l-en").onclick=()=>setLang("en");$("l-bm").onclick=()=>setLang("bm");
 
 /* ---------- routing ---------- */
-const VIEWS=["start","form","result","shared","dashboard","burden"];
+const VIEWS=["login","start","form","result","shared","dashboard","burden"];
+
+/* ---------- sign-in and roles (mock: nothing is checked, nothing is sent) ---------- */
+const ROLES=["pbt","ke","lead"];
+const ACCESS={start:ROLES,form:ROLES,result:ROLES,shared:["ke","lead"],dashboard:["lead"],burden:["lead"]};
+const ALLOW={"hafiz@ekonomi.gov.my":"ke","liyana@ekonomi.gov.my":"lead"};   // in the real tool: kept on the server by the pilot lead
+const DEMO=[{role:"pbt",name:"Puan Aisyah",email:"aisyah@pbtsampel.gov.my"},{role:"ke",name:"Encik Hafiz",email:"hafiz@ekonomi.gov.my"},{role:"lead",name:"Puan Liyana",email:"liyana@ekonomi.gov.my"}];
+const roleOf=e=>ALLOW[e]||"pbt";
+const can=v=>!ACCESS[v]||(!!st.user&&ACCESS[v].includes(st.user.role));
+const tabName=v=>t("tab"+(VIEWS.indexOf(v))).replace(/^\d+ /,"");
+const rolePill=r=>`<span class="pill${r==="pbt"?" pbt":r==="lead"?" lead":""}">${t("role_"+r)}</span>`;
+function signIn(email,name){
+  const role=roleOf(email);
+  st.user={email,role,name:name||(DEMO.find(d=>d.email===email)?.name)||email.split("@")[0].replace(/[._-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase())};
+  st.mode=role==="pbt"?"pbt":"ke";st.li={step:"email",email:""};
+  const nx=st.next;st.next=null;go(nx&&nx!=="login"?nx:"start");
+}
+function signOut(){st.user=null;$("li-e").value="";st.next=null;st.printing=false;document.body.classList.remove("print");st.li={step:"email",email:""};go("login")}
+function renderWho(){
+  const u=st.user;$("who").hidden=!u;
+  document.querySelector('#tabs a[href="#login"]').hidden=!!u;
+  document.querySelectorAll("#tabs a").forEach(a=>{const v=a.hash.slice(1);a.classList.toggle("locked",!!u&&!can(v))});
+  if(!u)return;$("who-name").textContent=u.name;$("who-role").textContent=t("role_"+u.role);
+}
+function renderLogin(){
+  const code=st.li.step==="code";
+  $("li-email").hidden=code;$("li-code").hidden=!code;
+  $("li-next").textContent=st.next&&st.next!=="login"?t("li_next",{s:tabName(st.next)}):"";
+  if(code)$("li-sent").innerHTML=t("li_sent",{e:esc(st.li.email)});
+  $("li-demo").innerHTML=DEMO.map((d,i)=>`<button type="button" data-demo="${i}"><span><b>${d.name}</b> <span class="em">${d.email}</span></span>${rolePill(d.role)}<small>${t("rd_"+d.role)}</small></button>`).join("");
+  const rows=[["ac1",ROLES],["ac2",["ke","lead"]],["ac3",ACCESS.shared],["ac4",ACCESS.dashboard],["ac5",ACCESS.burden]];
+  $("li-acc").innerHTML=`<thead><tr><th>${t("ac_h")}</th>${ROLES.map(r=>`<th class="c">${t("role_"+r)}</th>`).join("")}</tr></thead><tbody>${rows.map(([k,rs])=>`<tr><td>${t(k)}</td>${ROLES.map(r=>rs.includes(r)?`<td class="c yes">✓<span class="sr">${t("yes")}</span></td>`:`<td class="c no">–<span class="sr">${t("no")}</span></td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+function fieldErr(inp,box,key){$(box).textContent=key?t(key):"";$(inp).setAttribute("aria-invalid",key?"true":"false");if(key)$(inp).focus()}
+$("li-email").addEventListener("submit",e=>{e.preventDefault();
+  const v=$("li-e").value.trim().toLowerCase();
+  const k=!v?"li_empty":!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?"li_bad":!/\.gov\.my$/.test(v)?"li_gov":null;
+  fieldErr("li-e","li-eerr",k);if(k)return;
+  st.li={step:"code",email:v};renderLogin();$("li-c").value="";$("li-msg").textContent="";fieldErr("li-c","li-cerr",null);$("li-c").focus()});
+$("li-code").addEventListener("submit",e=>{e.preventDefault();
+  const c=$("li-c").value.replace(/\s/g,"");
+  if(!/^\d{6}$/.test(c)){fieldErr("li-c","li-cerr","li_badcode");return}
+  signIn(st.li.email)});
+$("li-back").onclick=()=>{st.li={step:"email",email:st.li.email};renderLogin();$("li-e").value=st.li.email;$("li-e").focus()};
+$("li-resend").onclick=()=>{$("li-msg").textContent=t("li_resent")};
+$("li-demo").addEventListener("click",e=>{const b=e.target.closest("[data-demo]");if(b){const d=DEMO[+b.dataset.demo];signIn(d.email,d.name)}});
+$("who-out").onclick=signOut;
+$("dn-back").onclick=()=>go("start");
+$("dn-sw").onclick=()=>{const v=location.hash.slice(1);signOut();st.next=VIEWS.includes(v)?v:null;renderLogin()};
+function renderDenied(v){
+  const list=ACCESS[v].map(r=>t("role_"+r)).join(", ");
+  $("dn-p").innerHTML=t("dn_p",{r:t("role_"+st.user.role),s:esc(tabName(v)),list});
+}
 function enc(a,m,b1,n){let s=`v=1&m=${m}&a=${a.join?a.join(""):a}`;if(m==="ke")s+=`&b=${b1==="y"?1:0}`+(b1==="y"&&n?`&n=${encodeURIComponent(n)}`:"");return s}
 function addrFor(v){
+  if(v==="login")return"sbsi.vercel.app/login"+(st.next&&st.next!=="login"&&st.next!=="start"?"?next=/"+(st.next==="form"?"":st.next):"");
   if(v==="start")return"sbsi.vercel.app/";
   if(v==="form")return"sbsi.vercel.app/"+(st.mode==="pbt"?"?mode=pbt":"");
   if(v==="result")return"sbsi.vercel.app/result#"+enc(st.ans,st.mode,st.b1,note());
@@ -511,11 +671,16 @@ function addrFor(v){
   return"sbsi.vercel.app/burden   "+t("pilot_url");
 }
 function show(){
-  let v=location.hash.slice(1);if(!VIEWS.includes(v))v="start";
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v=st.user?"start":"login";
+  if(!st.user&&v!=="login"){st.next=v;history.replaceState(null,"","#login");v="login"}
+  if(st.user&&v==="login"){history.replaceState(null,"","#start");v="start"}
   if(v==="result"&&!complete()){history.replaceState(null,"","#form");v="form"}
-  document.querySelectorAll("section.screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+v));
+  const denied=!can(v);
+  document.querySelectorAll("section.screen").forEach(s=>s.classList.toggle("on",s.id===(denied?"s-denied":"s-"+v)));
+  renderWho();
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.hash==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  ({form:renderForm,result:renderResult,shared:renderShared,dashboard:renderDash,burden:renderWS})[v]?.();
+  if(denied)renderDenied(v);
+  else ({login:renderLogin,start:renderStart,form:renderForm,result:renderResult,shared:renderShared,dashboard:renderDash,burden:renderWS})[v]?.();
   $("addr").textContent=addrFor(v);
   markTerms(document.querySelector("main"));
 }
@@ -523,7 +688,8 @@ function go(v){if(location.hash==="#"+v)show();else location.hash=v;window.scrol
 addEventListener("hashchange",()=>{if(st.printing&&location.hash!=="#result"){st.printing=false;document.body.classList.remove("print")}show()});
 
 /* ---------- start ---------- */
-$("pick-ke").onclick=()=>{st.mode="ke";go("form")};
+function renderStart(){const pbt=st.user?.role==="pbt";$("pick-ke").disabled=pbt;$("ke-lock").hidden=!pbt}
+$("pick-ke").onclick=()=>{if(st.user?.role==="pbt")return;st.mode="ke";go("form")};
 $("pick-pbt").onclick=()=>{st.mode="pbt";go("form")};
 
 /* ---------- form ---------- */
@@ -534,6 +700,7 @@ function renderForm(){
   $("f-pill").textContent=t(ke?"mode_ke":"mode_pbt");$("f-pill").className="pill"+(ke?"":" pbt");
   $("f-modetext").textContent=t(ke?"mt_ke":"mt_pbt");
   $("f-switch").textContent=t(ke?"sw_pbt":"sw_ke");
+  $("f-switch").hidden=st.user?.role==="pbt";
   $("groups").innerHTML=DIMS.map((d,gi)=>`<fieldset><legend>${gi+1}. ${dl(d)}</legend>${Q.map((q,i)=>q.dim!==d.id?"":`
     <div class="q" role="radiogroup" aria-labelledby="ql-${q.id}"><span class="id">${q.id}</span><div><div id="ql-${q.id}">${esc(qt(q))}</div><div class="help">${t("help")}${esc(qh(q))}</div></div>
     <div class="opts">${["y","n","u"].map(c=>opt("q"+i,c,val(c),st.ans[i]===c)).join("")}</div></div>`).join("")}</fieldset>`).join("");
@@ -555,7 +722,7 @@ function progress(){
 }
 $("qform").addEventListener("change",e=>{const x=e.target;if(x.name==="b1")st.b1=x.value;else if(x.name?.[0]==="q")st.ans[+x.name.slice(1)]=x.value;progress()});
 $("b1text").addEventListener("input",e=>{st.noteKey=false;st.note=e.target.value;progress()});
-$("f-switch").onclick=()=>{st.mode=st.mode==="ke"?"pbt":"ke";renderForm();$("addr").textContent=addrFor("form");markTerms($("s-form"))};
+$("f-switch").onclick=()=>{if(st.user?.role==="pbt")return;st.mode=st.mode==="ke"?"pbt":"ke";renderForm();$("addr").textContent=addrFor("form");markTerms($("s-form"))};
 $("clear").onclick=()=>{st.ans=Array(15).fill(null);st.b1=null;st.noteKey=false;st.note="";renderForm()};
 $("see").onclick=()=>go("result");
 
