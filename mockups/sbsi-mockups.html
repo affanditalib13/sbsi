@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SBSI screen mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plain government screening tool, shown to KE and PBT officers and a capstone panel
+   IDEA an official intake form and its file copy: numbered sections, ruled answers, a stamped route
+   PICTURE each screen is the working thing itself; the result route is drawn large like a stamp
+   COLOUR white, deep green #00463c header band, lime-white panels, coral only for higher exposure
+   TYPE Inter Tight 700 display + Inter text
+   LAYOUT screen tabs under the header; one calm column for forms, two columns for result and worksheet, stacked on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#14201c,#e7efe9);--mute:light-dark(#4d5d57,#a9b8b1);
+--line:light-dark(#d5dfda,#2a3a34);--panel:light-dark(#f3f8ef,#16221d);--g:#00463c;--g2:light-dark(#00463c,#7fd3b5);
+--lime:#e6f5c8;--coral:#ff6f59;--hi:light-dark(#b3261e,#ff9d8f);--hibg:light-dark(#ffe9e5,#3a1d19);
+--mod:light-dark(#8a5a00,#f2c66d);--modbg:light-dark(#fff3d6,#33280f);--lo:light-dark(#1f6b45,#8fdcb0);--lobg:light-dark(#e3f4ea,#15301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px);text-wrap:balance}h2{font-size:22px}h3{font-size:17px}
+p{margin:.4em 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{background:var(--g);color:#fff}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:14px}
+.crest{width:40px;height:40px;flex:none}
+.brand b{font-family:"Inter Tight";font-size:19px;display:block;line-height:1.15}
+.brand small{color:var(--lime);font-size:13px}
+.sample{margin-left:auto;background:var(--lime);color:#173b2f;font-size:13px;padding:4px 10px;border-radius:4px;font-weight:600}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;padding-top:4px}
+nav.tabs a{flex:none;color:#d8ebe2;text-decoration:none;padding:10px 14px;font-size:15px;border-radius:6px 6px 0 0;white-space:nowrap}
+nav.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);font-weight:600}
+nav.tabs a:focus-visible{outline:3px solid var(--lime)}
+.addr{display:flex;align-items:center;gap:8px;margin:18px 0 22px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font:13px/1.4 ui-monospace,Menlo,monospace;color:var(--mute);background:var(--panel)}
+.addr span{overflow-wrap:anywhere}
+.addr i{font-style:normal;color:var(--g2);font-weight:700}
+section.screen{display:none;padding-bottom:56px}section.screen.on{display:block}
+.lede{color:var(--mute);max-width:68ch}
+.btn{appearance:none;font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:1.5px solid var(--g2);background:var(--bg);color:var(--g2);cursor:pointer}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.opt input:focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.modebar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;border-radius:8px;background:var(--panel);border:1px solid var(--line);margin-bottom:18px}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--g);color:#fff;white-space:nowrap}
+.pill.pbt{background:#2e6f8e}
+/* start */
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin:26px 0}
+.choice{display:flex;flex-direction:column;gap:10px;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:22px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.choice:hover{border-color:var(--g2)}.choice:focus-visible{outline:3px solid var(--coral)}
+.choice h2{color:var(--g2)}
+.choice ul{margin:0;padding-left:1.1em;color:var(--mute);font-size:15px}
+.choice .go{margin-top:auto;font-weight:600;color:var(--g2)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:15px}
+.facts b{display:block;color:var(--ink)}
+/* form */
+.formgrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:start}
+.side{position:sticky;top:12px;border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--panel)}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--g2);transition:width .25s}
+fieldset{border:0;border-top:2px solid var(--g2);margin:0 0 26px;padding:12px 0 0}
+legend{font:700 19px "Inter Tight",sans-serif;padding-right:10px}
+.q{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.q .id{font-weight:700;color:var(--g2);padding-top:2px}
+.q .help{color:var(--mute);font-size:14px}
+.opts{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.opt{position:relative}.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:6px;cursor:pointer;font-size:15px;white-space:nowrap}
+.opt input:checked+span{border-color:var(--g2);background:var(--lobg);font-weight:600}
+.opt.u input:checked+span{border-color:var(--mod);background:var(--modbg)}
+.opt.y input:checked+span{border-color:var(--hi);background:var(--hibg)}
+.b1{border:2px dashed var(--g2);border-radius:10px;padding:16px;margin-bottom:22px}
+.b1.flash{animation:fl 1.2s 2}
+@keyframes fl{50%{background:var(--lobg)}}
+textarea,input[type=text],input[type=number],select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+.warn{font-size:14px;color:var(--mute);margin-top:6px}
+/* result */
+.resgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.stamp{border:3px solid var(--lo);border-radius:12px;padding:22px;background:var(--lobg);text-align:center}
+.stamp.hi{border-color:var(--hi);background:var(--hibg)}
+.stamp .route{font:700 clamp(30px,4.6vw,44px)/1.05 "Inter Tight",sans-serif;color:var(--lo)}
+.stamp.hi .route{color:var(--hi)}
+.stamp .tot{font:700 clamp(56px,9vw,84px)/1 "Inter Tight",sans-serif;margin:10px 0 0}
+.stamp .tot small{font-size:.32em;color:var(--mute);font-weight:600}
+.stamp p{color:var(--mute);font-size:14px}
+.dims{display:grid;gap:8px;margin-top:4px}
+.dim{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.8em;align-items:center;gap:10px}
+.dim .bar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;height:22px}
+.dim .bar i{border-radius:3px;background:var(--line)}
+.dim .bar i.f{background:var(--g2)}.dim.Moderate .bar i.f{background:#d39a1c}.dim.High .bar i.f{background:var(--coral)}
+.tag{font-size:13px;font-weight:700;padding:3px 8px;border-radius:4px;text-align:center;white-space:nowrap}
+.tag.Low{background:var(--lobg);color:var(--lo)}.tag.Moderate{background:var(--modbg);color:var(--mod)}.tag.High{background:var(--hibg);color:var(--hi)}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+.card h3{margin-bottom:8px}
+.trig{list-style:none;margin:0;padding:0}
+.trig li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.trig li:last-child{border:0}
+.trig b{color:var(--g2)}
+.ans{font-size:13px;font-weight:600;white-space:nowrap}.ans.y{color:var(--hi)}.ans.u{color:var(--mod)}
+.follow li{grid-template-columns:3.2em minmax(0,1fr)}
+.note{font-size:14px;color:var(--mute)}
+.toast{font-size:14px;color:var(--g2);font-weight:600;min-height:1.4em}
+.linkbox{font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:8px}
+.banner{border-left:5px solid #2e6f8e;background:var(--panel);padding:14px 16px;border-radius:0 8px 8px 0;margin-bottom:20px}
+.err{border:2px solid var(--hi);border-radius:10px;padding:28px;text-align:center;max-width:560px;margin:20px auto}
+/* print preview */
+body.print header.top,body.print .addr,body.print .noprint{display:none}
+body.print{background:#fff;color:#000}
+body.print .resgrid{grid-template-columns:1fr 1fr}
+/* dashboard */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));border-top:2px solid var(--g2);border-bottom:1px solid var(--line);margin:8px 0 24px}
+.kpi{padding:14px 16px 14px 0}
+.kpi b{display:block;font:700 clamp(30px,4vw,38px)/1.1 "Inter Tight",sans-serif}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi em{font-style:normal;font-size:13px;font-weight:600}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-bottom:24px}
+.hbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;padding:4px 0}
+.hbar .t{height:20px;background:var(--panel);border-radius:3px;overflow:hidden}
+.hbar .t i{display:block;height:100%;background:var(--g2)}
+.hbar .t i.c{background:var(--coral)}.hbar .t i.m{background:#d39a1c}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums}
+.heat td.c{text-align:center;font-size:13px;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r-lo{color:var(--lo);font-weight:600}.r-hi{color:var(--hi);font-weight:600}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-top:18px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+/* burden */
+.bgrid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:28px;align-items:start}
+.ws td input,.ws td select{padding:7px 8px;font-size:16px}
+.ws td input[type=text]{min-width:15em}
+.heat td:nth-child(3){white-space:nowrap}
+.ws td input[type=number]{width:6.2em;text-align:right}
+.ws td.n{padding-top:16px}
+.ws .x{border:0;background:none;color:var(--mute);font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
+.net{border:3px solid var(--lo);background:var(--lobg);border-radius:12px;padding:20px;position:sticky;top:12px}
+.net.fail{border-color:var(--hi);background:var(--hibg)}
+.net .big{font:700 clamp(44px,7vw,64px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.net .verdict{font:700 22px "Inter Tight",sans-serif;margin:6px 0 14px}
+.scale{display:grid;gap:6px;margin:12px 0}
+.scale div{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.scale i{display:block;height:16px;border-radius:3px}
+@media(max-width:860px){.formgrid,.resgrid,.bgrid,.dgrid{grid-template-columns:minmax(0,1fr)}.side,.net{position:static}.side{order:-1}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600}.ws.stack td{align-items:center}.ws td input[type=text]{min-width:0;flex:1}.ws td select{width:auto}.ws td.n{padding-top:3px}.dim{grid-template-columns:7em minmax(0,1fr) 5.4em}.sample{margin-left:0}}
+@media print{header.top,.addr,.noprint{display:none!important}body{background:#fff;color:#000}section.screen{display:none!important}#s-result{display:block!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lang{display:inline-flex;border:1.5px solid var(--lime);border-radius:6px;overflow:hidden}
+.lang button{font:600 14px Inter,sans-serif;min-height:44px;min-width:52px;background:transparent;color:#fff;border:0;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--lime);color:#173b2f}
+.lang button:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
+.chk{text-decoration:underline dotted 2px;text-decoration-color:var(--coral);text-underline-offset:3px;cursor:help}
+.bmnote{display:none;border:1px solid var(--line);border-left:5px solid var(--coral);border-radius:0 8px 8px 0;padding:10px 14px;margin:-8px 0 20px;font-size:14px;background:var(--panel)}
+.bm .bmnote{display:block}
+.bmnote summary{font-weight:600}
+.gl{width:100%;margin-top:8px}
+.gl td{font-size:14px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="crest" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e6f5c8"/><path d="M20 7c7 5 9 12 6 19-2 4-5 6-6 7-1-1-4-3-6-7-3-7-1-14 6-19z" fill="#00463c"/><path d="M20 12v20" stroke="#e6f5c8" stroke-width="1.6"/><path d="M20 20l4-3M20 25l-4-3" stroke="#e6f5c8" stroke-width="1.4"/></svg>
+      <div><b>SBSI</b><small data-t="brand"></small></div>
+      <span class="sample" data-t="sample"></span>
+      <div class="lang" role="group" aria-label="Language / Bahasa"><button type="button" id="l-en" lang="en">EN</button><button type="button" id="l-bm" lang="ms">BM</button></div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Screens">
+      <a href="#start" data-t="tab1"></a><a href="#form" data-t="tab2"></a><a href="#result" data-t="tab3"></a><a href="#shared" data-t="tab4"></a><a href="#dashboard" data-t="tab5"></a><a href="#burden" data-t="tab6"></a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="addr" aria-label="URL"><i>URL</i><span id="addr">sbsi.vercel.app/</span></div>
+<details class="bmnote" id="bmnote"><summary>Terjemahan draf. Istilah bergaris titik merah perlu disemak oleh penutur asli atau pegawai bahasa KE.</summary>
+  <div class="scroll"><table class="gl stack"><thead><tr><th>English</th><th>Bahasa Melayu (draf)</th><th>Perkara untuk disemak</th></tr></thead><tbody id="gloss"></tbody></table></div>
+</details>
+
+<!-- 1 START -->
+<section class="screen" id="s-start">
+  <h1 data-t="st_h1"></h1>
+  <p class="lede" data-t="st_lede"></p>
+  <div class="choices">
+    <button class="choice" type="button" id="pick-ke">
+      <span class="pill" data-t="mode_ke"></span>
+      <h2 data-t="ke_h"></h2>
+      <p data-t="ke_p"></p>
+      <ul><li data-t="ke_l1"></li><li data-t="ke_l2"></li></ul>
+      <span class="go" data-t="ke_go"></span>
+    </button>
+    <button class="choice" type="button" id="pick-pbt">
+      <span class="pill pbt" data-t="mode_pbt"></span>
+      <h2 data-t="mode_pbt"></h2>
+      <p data-t="pbt_p"></p>
+      <ul><li data-t="pbt_l1"></li><li data-t="pbt_l2"></li></ul>
+      <span class="go" data-t="pbt_go"></span>
+    </button>
+  </div>
+  <div class="facts">
+    <div><b data-t="f1h"></b><span data-t="f1"></span></div>
+    <div><b data-t="f2h"></b><span data-t="f2"></span></div>
+    <div><b data-t="f3h"></b><span data-t="f3"></span></div>
+  </div>
+</section>
+
+<!-- 2 FORM -->
+<section class="screen" id="s-form">
+  <div class="modebar"><span class="pill" id="f-pill"></span><span id="f-modetext"></span><button class="btn" type="button" id="f-switch" style="margin-left:auto;min-height:44px;padding:6px 12px;font-size:14px"></button></div>
+  <div class="formgrid">
+    <form id="qform" novalidate>
+      <h1 style="margin-bottom:6px" data-t="fm_h1"></h1>
+      <p class="lede" data-t="fm_lede"></p>
+      <div id="groups"></div>
+      <div class="b1" id="b1box">
+        <h3><span data-t="b1_h"></span> <span class="note" data-t="b1_sub"></span></h3>
+        <p id="b1q"></p>
+        <div class="opts" style="margin-left:0" id="b1opts"></div>
+        <div id="b1note" style="margin-top:10px">
+          <label for="b1text"><b data-t="b1_lbl"></b></label>
+          <textarea id="b1text" rows="2" maxlength="280"></textarea>
+          <p class="warn"><span data-t="b1_warn"></span> <span id="b1count"></span></p>
+        </div>
+      </div>
+    </form>
+    <aside class="side">
+      <b id="p-count"></b>
+      <div class="prog"><i id="p-bar"></i></div>
+      <p class="note" id="p-missing"></p>
+      <button class="btn pri" type="button" id="see" style="width:100%;margin-top:8px" data-t="see"></button>
+      <button class="btn" type="button" id="clear" style="width:100%;margin-top:8px" data-t="clear"></button>
+      <p class="note" style="margin-top:10px" data-t="side_note"></p>
+    </aside>
+  </div>
+</section>
+
+<!-- 3 RESULT -->
+<section class="screen" id="s-result"><div id="result-body"></div></section>
+
+<!-- 4 SHARED -->
+<section class="screen" id="s-shared">
+  <div class="row noprint" style="margin-bottom:14px"><span class="note" data-t="mstate"></span>
+    <button class="btn" type="button" id="sh-ok" style="min-height:44px;padding:6px 12px;font-size:14px" data-t="sh_ok"></button>
+    <button class="btn" type="button" id="sh-bad" style="min-height:44px;padding:6px 12px;font-size:14px" data-t="sh_bad"></button></div>
+  <div id="shared-body"></div>
+</section>
+
+<!-- 5 DASHBOARD -->
+<section class="screen" id="s-dashboard">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div><h1 data-t="d_h1"></h1><p class="lede" id="d-sub"></p></div>
+    <label class="btn noprint" for="d-file" style="display:inline-flex;align-items:center" data-t="d_load"></label>
+    <input type="file" id="d-file" accept=".csv,text/csv" style="position:absolute;opacity:0;width:1px">
+  </div>
+  <p class="note" id="d-src"></p>
+  <div class="kpis" id="d-kpis"></div>
+  <div class="dgrid">
+    <div><h2 style="margin-bottom:10px" data-t="d_routes"></h2><div id="d-routes"></div>
+      <h2 style="margin:22px 0 10px" data-t="d_dims"></h2><div id="d-dims"></div></div>
+    <div><h2 style="margin-bottom:4px" data-t="d_uh"></h2><p class="note" style="margin:0 0 10px" data-t="d_usub"></p><div id="d-unsure"></div></div>
+  </div>
+  <h2 style="margin-bottom:10px" data-t="d_apps"></h2>
+  <div class="scroll"><table class="stack heat" id="d-table"></table></div>
+  <details>
+    <summary data-t="d_paste_s"></summary>
+    <p class="note" data-t="d_fmt"></p>
+    <textarea id="d-paste" rows="6" aria-label="CSV"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn pri" type="button" id="d-apply" data-t="d_apply"></button><button class="btn" type="button" id="d-reset" data-t="d_reset"></button><span class="toast" id="d-msg"></span></div>
+  </details>
+</section>
+
+<!-- 6 NET BURDEN -->
+<section class="screen" id="s-burden">
+  <h1 data-t="w_h1"></h1>
+  <p class="lede" data-t="w_lede"></p>
+  <div class="bgrid">
+    <div>
+      <div class="scroll"><table class="ws stack" id="ws"></table></div>
+      <div class="row noprint" style="margin-top:12px">
+        <button class="btn" type="button" id="ws-add" data-t="w_add"></button>
+        <button class="btn" type="button" id="ws-pilot" data-t="w_pilot"></button>
+        <button class="btn" type="button" id="ws-reset" data-t="w_reset"></button>
+      </div>
+      <p class="note" id="ws-hint"></p>
+    </div>
+    <aside class="net" id="net"></aside>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const LOW_MAX=4;
+/* ---------- config: one source, both languages ---------- */
+const DIMS=[
+ {id:"energy",en:"Energy",bm:"Tenaga"},
+ {id:"water",en:"Water",bm:"Air"},
+ {id:"waste",en:"Waste",bm:"Sisa"},
+ {id:"climate",en:"Climate",bm:"Iklim"},
+ {id:"lifecycle",en:"Life-cycle cost",bm:"Kos kitaran hayat",en_s:"Life-cycle",bm_s:"Kitaran hayat"}];
+const Q=[
+ {id:"E1",dim:"energy",en:["Will it use a lot of electricity or fuel when running?","It adds a facility or equipment with continuous power or fuel demand."],
+  bm:["Adakah projek ini akan menggunakan banyak elektrik atau bahan api semasa beroperasi?","Projek menambah kemudahan atau peralatan yang memerlukan bekalan kuasa atau bahan api secara berterusan."]},
+ {id:"E2",dim:"energy",en:["Does the proposal lack an energy-saving measure?","No efficiency measure is stated."],
+  bm:["Adakah cadangan ini tidak menyatakan langkah penjimatan tenaga?","Tiada langkah kecekapan tenaga dinyatakan."]},
+ {id:"E3",dim:"energy",en:["Does it lack a renewable energy option, even though one is feasible?","None is stated and the site could support one."],
+  bm:["Adakah cadangan ini tidak menyatakan pilihan tenaga boleh baharu, walaupun ia boleh dilaksanakan?","Tiada pilihan dinyatakan dan tapak berupaya menampungnya."]},
+ {id:"W1",dim:"water",en:["Will it increase water use or need a new water source?","Operating demand rises or a new supply is needed."],
+  bm:["Adakah projek ini akan meningkatkan penggunaan air atau memerlukan sumber air baharu?","Permintaan operasi meningkat atau bekalan baharu diperlukan."]},
+ {id:"W2",dim:"water",en:["Will it change drainage or wastewater discharge?","It adds paved areas, new outlets or sewage load."],
+  bm:["Adakah projek ini akan mengubah saliran atau pelepasan air sisa?","Projek menambah kawasan berturap, saluran keluar baharu atau beban kumbahan."]},
+ {id:"W3",dim:"water",en:["Does the proposal lack a water-saving measure?","No saving or leak-control measure is stated."],
+  bm:["Adakah cadangan ini tidak menyatakan langkah penjimatan air?","Tiada langkah penjimatan atau kawalan kebocoran dinyatakan."]},
+ {id:"WS1",dim:"waste",en:["Will it generate a lot of waste?","Construction, demolition or operation produces significant waste."],
+  bm:["Adakah projek ini akan menghasilkan sisa dalam jumlah yang besar?","Kerja pembinaan, perobohan atau operasi menghasilkan sisa yang ketara."]},
+ {id:"WS2",dim:"waste",en:["Does the proposal lack a waste-handling plan?","There is no plan for collection, disposal or recycling."],
+  bm:["Adakah cadangan ini tidak mempunyai pelan pengurusan sisa?","Tiada pelan bagi pengumpulan, pelupusan atau kitar semula."]},
+ {id:"WS3",dim:"waste",en:["Will it rely on a landfill that is nearly full?","The disposal site is near capacity."],
+  bm:["Adakah projek ini bergantung pada tapak pelupusan yang hampir penuh?","Tapak pelupusan hampir mencapai kapasiti."]},
+ {id:"C1",dim:"climate",en:["Is the site prone to flood, landslide or coastal risk?","The site is in a known hazard area."],
+  bm:["Adakah tapak ini terdedah kepada risiko banjir, tanah runtuh atau hakisan pantai?","Tapak berada di kawasan berisiko yang telah dikenal pasti."]},
+ {id:"C2",dim:"climate",en:["Does the design lack climate-resilience features?","None is stated (elevation, drainage capacity, heat-resistant materials)."],
+  bm:["Adakah reka bentuk ini tidak mempunyai ciri ketahanan iklim?","Tiada ciri dinyatakan (ketinggian aras, kapasiti saliran, bahan tahan haba)."]},
+ {id:"C3",dim:"climate",en:["Will it increase greenhouse gas emissions?","It involves land clearing, more vehicle trips or fossil-fuel use."],
+  bm:["Adakah projek ini akan meningkatkan pelepasan gas rumah hijau?","Projek melibatkan pembersihan tanah, pertambahan perjalanan kenderaan atau penggunaan bahan api fosil."]},
+ {id:"L1",dim:"lifecycle",en:["Does the proposal lack an operating and maintenance cost estimate?","Only construction cost is given."],
+  bm:["Adakah cadangan ini tidak menyertakan anggaran kos operasi dan penyelenggaraan?","Hanya kos pembinaan dinyatakan."]},
+ {id:"L2",dim:"lifecycle",en:["Does it lack a funding source for those costs?","No source is named for recurring costs after handover."],
+  bm:["Adakah cadangan ini tidak menyatakan sumber pembiayaan bagi kos tersebut?","Tiada sumber dinamakan bagi kos berulang selepas penyerahan."]},
+ {id:"L3",dim:"lifecycle",en:["Does it lack an asset lifespan or renewal plan?","No lifespan or replacement plan is stated."],
+  bm:["Adakah cadangan ini tidak menyatakan jangka hayat aset atau pelan pembaharuan?","Tiada jangka hayat atau pelan penggantian dinyatakan."]}];
+const B1Q={en:"Did this screen require information that KE does not already collect at intake?",bm:"Adakah saringan ini memerlukan maklumat yang belum dikumpul oleh KE semasa penerimaan permohonan?"};
+const VAL={y:["Yes","Ya"],n:["No","Tidak"],u:["Not sure","Tidak pasti"]};
+const RATING={Low:["Low","Rendah"],Moderate:["Moderate","Sederhana"],High:["High","Tinggi"]};
+const ROUTE={low:["Low exposure","Pendedahan Rendah"],high:["Higher exposure","Pendedahan Lebih Tinggi"]};
+/* Terms to check with a native speaker: [English, BM draft, what to check] */
+const GLOSS=[
+ ["Low exposure","Pendedahan Rendah","Istilah laluan. Pertimbangkan “Risiko Rendah” jika lebih lazim di KE."],
+ ["Higher exposure","Pendedahan Lebih Tinggi","Sama seperti di atas."],
+ ["Burden flag","Penanda beban","Pastikan istilah ini difahami pegawai penilai."],
+ ["Net burden","Beban bersih","Semak istilah rasmi dalam garis panduan Akta 867."],
+ ["One-In-One-Out","Satu Masuk, Satu Keluar","Semak terjemahan rasmi yang digunakan bagi Akta 867 / ILTIZAM."],
+ ["Sustainability Budget Screening Instrument","Instrumen Saringan Bajet Kelestarian","Nama penuh produk."],
+ ["Self-check","Semakan kendiri","Alternatif: “semakan sendiri”."],
+ ["Standard Cost Model","Model Kos Standard","Semak istilah yang digunakan MPC."],
+ ["Life-cycle cost","Kos kitaran hayat","Alternatif: “kos sepanjang hayat”."],
+ ["Climate resilience","ketahanan iklim","Alternatif: “daya tahan iklim”."],
+ ["Coastal risk","hakisan pantai","Bahasa Inggeris lebih umum; pastikan maksud tidak menyempit."],
+ ["Route","Laluan","Alternatif: “kategori” atau “saluran”."],
+ ["Pilot dashboard","Papan pemuka rintis","Alternatif: “papan pemuka projek rintis”."],
+ ["Not sure","Tidak pasti","Pilihan jawapan; pastikan konsisten dengan borang KE lain."]];
+const CHK=["Pendedahan Rendah","Pendedahan Lebih Tinggi","Penanda beban","Beban bersih","Satu Masuk, Satu Keluar","Instrumen Saringan Bajet Kelestarian","Semakan kendiri","Model Kos Standard","Kos kitaran hayat","ketahanan iklim","hakisan pantai","Papan pemuka rintis"];
+
+const T={
+brand:["Sustainability Budget Screening Instrument","Instrumen Saringan Bajet Kelestarian"],
+sample:["Clickable mockup · all data is sample","Mockup boleh klik · semua data ialah sampel"],
+tab1:["1 Start","1 Mula"],tab2:["2 Screening form","2 Borang saringan"],tab3:["3 Result","3 Keputusan"],tab4:["4 Shared result","4 Keputusan dikongsi"],tab5:["5 Pilot dashboard","5 Papan pemuka rintis"],tab6:["6 Net burden","6 Beban bersih"],
+st_h1:["Screen a PBT project for sustainability exposure","Saring projek PBT bagi pendedahan kelestarian"],
+st_lede:["Answer 15 Yes, No or Not sure questions about energy, water, waste, climate and life-cycle cost. SBSI gives a total out of 15 and a route, so appraisal effort goes where it matters. It takes about 5 minutes and nothing is stored.","Jawab 15 soalan Ya, Tidak atau Tidak pasti mengenai tenaga, air, sisa, iklim dan kos kitaran hayat. SBSI memberikan jumlah skor daripada 15 dan satu laluan, supaya usaha penilaian ditumpukan di tempat yang paling perlu. Ia mengambil masa kira-kira 5 minit dan tiada maklumat disimpan."],
+mode_ke:["KE mode","Mod KE"],mode_pbt:["PBT self-check","Semakan kendiri PBT"],
+ke_h:["KE review","Semakan KE"],
+ke_p:["For Ministry of Economy appraisal officers screening a proposal received from a PBT.","Untuk pegawai penilai Kementerian Ekonomi yang menyaring cadangan yang diterima daripada PBT."],
+ke_l1:["All 15 questions","Kesemua 15 soalan"],ke_l2:["Plus the burden flag (B1) for the net burden worksheet","Serta penanda beban (B1) untuk lembaran kerja beban bersih"],
+ke_go:["Start KE review","Mulakan semakan KE"],
+pbt_p:["For local authority project officers who want to see the likely route before submitting.","Untuk pegawai projek pihak berkuasa tempatan yang ingin mengetahui laluan yang dijangka sebelum menghantar permohonan."],
+pbt_l1:["The same 15 questions and scoring","Soalan dan kaedah pemarkahan yang sama"],pbt_l2:["Copy a link to send the result to KE","Salin pautan untuk menghantar keputusan kepada KE"],
+pbt_go:["Start self-check","Mulakan semakan kendiri"],
+f1h:["Yes means exposure","Ya bermaksud ada pendedahan"],f1:["Yes and Not sure score 1. No scores 0.","Ya dan Tidak pasti diberi 1 markah. Tidak diberi 0 markah."],
+f2h:["Two routes","Dua laluan"],f2:["Low exposure, or Higher exposure for full appraisal focus.","Pendedahan Rendah, atau Pendedahan Lebih Tinggi untuk tumpuan penilaian penuh."],
+f3h:["Nothing leaves your browser","Tiada data keluar dari pelayar anda"],f3:["No login, no database. Answers travel only in the link you copy.","Tiada log masuk dan tiada pangkalan data. Jawapan hanya dibawa dalam pautan yang anda salin."],
+mt_ke:["Ministry of Economy appraisal review. B1 is asked at the end.","Semakan penilaian Kementerian Ekonomi. B1 ditanya di bahagian akhir."],
+mt_pbt:["Self-check before you submit to KE. B1 is not asked.","Semakan kendiri sebelum dihantar kepada KE. B1 tidak ditanya."],
+sw_pbt:["Switch to PBT self-check","Tukar ke semakan kendiri PBT"],sw_ke:["Switch to KE mode","Tukar ke mod KE"],
+fm_h1:["Screening questions","Soalan saringan"],
+fm_lede:["Answer from what the proposal states. If the proposal does not say, choose Not sure: it scores 1 and goes on the follow-up list. Sample answers for a multipurpose hall are filled in.","Jawab berdasarkan apa yang dinyatakan dalam cadangan. Jika cadangan tidak menyatakannya, pilih Tidak pasti: ia diberi 1 markah dan dimasukkan ke dalam senarai susulan. Jawapan sampel bagi sebuah dewan serbaguna telah diisi."],
+help:["Answer Yes if: ","Jawab Ya jika: "],
+b1_h:["B1. Burden flag","B1. Penanda beban"],b1_sub:["(KE mode only, not scored)","(mod KE sahaja, tidak diberi markah)"],
+b1_lbl:["What extra information was needed?","Apakah maklumat tambahan yang diperlukan?"],
+b1_warn:["Do not type names or personal details. This note travels in the share link.","Jangan taip nama atau butiran peribadi. Catatan ini dibawa dalam pautan kongsi."],
+answered:["{n} of 15 answered","{n} daripada 15 dijawab"],b1done:[" · B1 done"," · B1 selesai"],b1todo:[" · B1 to do"," · B1 belum dijawab"],
+still:["Still to answer: ","Belum dijawab: "],allans:["All answered.","Semua soalan telah dijawab."],
+see:["See result","Lihat keputusan"],clear:["Clear answers","Kosongkan jawapan"],
+side_note:["The result appears only when every question is answered. A refresh clears the form.","Keputusan hanya dipaparkan apabila semua soalan dijawab. Memuat semula halaman akan mengosongkan borang."],
+opened:["Opened from a link sent by a PBT officer","Dibuka daripada pautan yang dihantar oleh pegawai PBT"],today:["Screened today, ","Disaring hari ini, "],
+route:["Route","Laluan"],
+why_hi:["At least one dimension is rated High.","Sekurang-kurangnya satu dimensi dinilai Tinggi."],why_tot:["The total is above {x}.","Jumlah skor melebihi {x}."],
+why_focus:[" Focus appraisal on the dimensions marked Moderate or High."," Tumpukan penilaian pada dimensi bertanda Sederhana atau Tinggi."],
+why_lo:["Total is {x} or less and no dimension is High.","Jumlah skor {x} atau kurang dan tiada dimensi dinilai Tinggi."],
+dimr:["Dimension ratings","Penarafan dimensi"],
+dimleg:["0 or 1 = Low · 2 = Moderate · 3 = High. Low exposure needs total ≤ {x} (placeholder threshold) and no High.","0 atau 1 = Rendah · 2 = Sederhana · 3 = Tinggi. Pendedahan Rendah memerlukan jumlah ≤ {x} (ambang sementara) dan tiada Tinggi."],
+ofthree:["{n} of 3","{n} daripada 3"],
+nonote:["no note","tiada catatan"],noinfo:[", no new information was needed.",", tiada maklumat baharu diperlukan."],
+b1feeds:["Not scored. Feeds the net burden worksheet.","Tidak diberi markah. Menjadi input kepada lembaran kerja beban bersih."],
+notans:["Not answered.","Tidak dijawab."],notans2:[" This link came from PBT self-check mode, which does not ask B1."," Pautan ini datang daripada mod semakan kendiri PBT, yang tidak bertanya B1."],
+cont:["Continue in KE mode","Teruskan dalam mod KE"],
+cont_n:["Opens the form in KE mode with these 15 answers filled in, so you only answer B1.","Membuka borang dalam mod KE dengan 15 jawapan ini telah diisi, jadi anda hanya perlu menjawab B1."],
+fu_h:["Follow up: Not sure answers","Susulan: jawapan Tidak pasti"],ask:["Ask the PBT: ","Tanya PBT: "],
+fu_none:["No Not sure answers. Nothing to follow up.","Tiada jawapan Tidak pasti. Tiada susulan diperlukan."],
+tr_h:["Questions that triggered the score","Soalan yang menyumbang kepada skor"],none:["None","Tiada"],
+copy:["Copy link","Salin pautan"],print:["Print","Cetak"],closeprint:["Close print view","Tutup paparan cetak"],again:["Start a new screen","Mulakan saringan baharu"],
+copied:["Link copied. Send it to KE by email or chat.","Pautan telah disalin. Hantar kepada KE melalui e-mel atau aplikasi sembang."],
+copyfail:["Copy failed. Select the address bar and copy it.","Gagal menyalin. Pilih bar alamat dan salin secara manual."],
+aid:["A screening aid only, not an appraisal decision.","Alat bantu saringan sahaja, bukan keputusan penilaian."],
+mstate:["Mockup state:","Keadaan mockup:"],sh_ok:["Valid PBT link","Pautan PBT sah"],sh_bad:["Broken link","Pautan rosak"],
+err_h:["This link is incomplete or broken.","Pautan ini tidak lengkap atau rosak."],
+err_p:["Part of the link may be missing. Ask the sender to copy it again, or start your own screen.","Sebahagian pautan mungkin hilang. Minta penghantar menyalinnya semula, atau mulakan saringan anda sendiri."],
+banner:["<b>Result shared by a PBT officer.</b> This is their self-check, recalculated from their answers with the current rules. Every answer is shown below so you can check it.","<b>Keputusan dikongsi oleh pegawai PBT.</b> Ini ialah semakan kendiri mereka, dikira semula daripada jawapan mereka menggunakan peraturan semasa. Setiap jawapan dipaparkan di bawah untuk semakan anda."],
+d_h1:["Pilot dashboard","Papan pemuka rintis"],
+d_sub:["{low} of {n} applications would go Low exposure at LOW_MAX = {x}. The tool matched the KE officer's own route in {a} of {n}.","{low} daripada {n} permohonan akan disalurkan ke Pendedahan Rendah pada LOW_MAX = {x}. Laluan alat ini sepadan dengan laluan pegawai KE bagi {a} daripada {n} permohonan."],
+d_load:["Load pilot file (CSV)","Muat fail rintis (CSV)"],
+d_src_s:["Showing 12 sample pilot applications, not real proposals. A loaded file is read in this browser only.","Memaparkan 12 permohonan rintis sampel, bukan cadangan sebenar. Fail yang dimuat hanya dibaca dalam pelayar ini."],
+d_src_f:["Showing {n} applications from your file. Read in this browser only, nothing uploaded.","Memaparkan {n} permohonan daripada fail anda. Dibaca dalam pelayar ini sahaja, tiada apa-apa dimuat naik."],
+k1:["applications screened","permohonan disaring"],k2:["Low exposure ({low} of {n})","Pendedahan Rendah ({low} daripada {n})"],
+of:["{a} of {n}","{a} daripada {n}"],k3:["match the officer's route","sepadan dengan laluan pegawai"],k3c:["Target: all","Sasaran: semua"],
+k4:["median time per screen","masa median bagi setiap saringan"],under5:["Under the 5 min target","Di bawah sasaran 5 minit"],over5:["Over the 5 min target","Melebihi sasaran 5 minit"],
+k5:["routes decided by Not sure","laluan ditentukan oleh Tidak pasti"],k5c:["{u} Not sure answers in total","{u} jawapan Tidak pasti keseluruhannya"],
+min:["{m} min {s} s","{m} min {s} saat"],
+d_routes:["Route by project","Laluan mengikut projek"],
+d_routes_n:["Bar = total out of 15. Coral = Higher exposure. Sorted by total.","Bar = jumlah daripada 15. Merah karang = Pendedahan Lebih Tinggi. Disusun mengikut jumlah."],
+d_dims:["Dimension ratings across the pilot","Penarafan dimensi bagi keseluruhan rintis"],
+d_dims_n:["Applications rated High (coral) plus Moderate (ochre) in each dimension.","Permohonan dinilai Tinggi (merah karang) dan Sederhana (oker) bagi setiap dimensi."],
+d_uh:["Where Not sure was answered","Soalan yang dijawab Tidak pasti"],d_usub:["Count of applications answering Not sure, by question","Bilangan permohonan yang menjawab Tidak pasti, mengikut soalan"],
+d_uins:["{a} and {b} drew the most Not sure answers: candidates for clearer help text or a new intake field.","{a} dan {b} paling banyak dijawab Tidak pasti: calon untuk teks bantuan yang lebih jelas atau medan baharu dalam borang permohonan."],
+d_unone:["No Not sure answers.","Tiada jawapan Tidak pasti."],
+d_apps:["Applications","Permohonan"],
+th_ref:["Ref","Ruj."],th_proj:["Project","Projek"],th_tot:["Total","Jumlah"],th_tool:["Tool route","Laluan alat"],th_off:["Officer route","Laluan pegawai"],th_time:["Time","Masa"],
+lo_s:["Low","Rendah"],hi_s:["Higher","Lebih tinggi"],usd:["Not sure decided","Ditentukan oleh Tidak pasti"],differs:["differs","berbeza"],
+d_paste_s:["Paste pilot data instead of loading a file","Tampal data rintis tanpa memuat fail"],
+d_fmt:["One row per application: <code>ref,project,pbt,answers,minutes,officer_route</code>. Answers are 15 letters in question order (y, n, u). Officer route is <code>low</code> or <code>higher</code>, the route the KE officer would have chosen. Commas inside a field are not supported.","Satu baris bagi setiap permohonan: <code>ref,project,pbt,answers,minutes,officer_route</code>. Jawapan ialah 15 huruf mengikut susunan soalan (y = Ya, n = Tidak, u = Tidak pasti). Laluan pegawai ialah <code>low</code> atau <code>higher</code>, iaitu laluan yang akan dipilih oleh pegawai KE. Koma dalam medan tidak disokong."],
+d_apply:["Use pasted data","Guna data yang ditampal"],d_reset:["Back to sample","Kembali ke sampel"],
+d_nov:["No valid rows found. Check the format above.","Tiada baris yang sah ditemui. Semak format di atas."],
+d_ld:["Loaded {n} rows.","{n} baris telah dimuat."],d_skip:[" Skipped line {l}: wrong format."," Baris {l} dilangkau: format salah."],d_back:["Back to sample data.","Kembali ke data sampel."],
+w_h1:["Net burden worksheet","Lembaran kerja beban bersih"],
+w_lede:["Standard Cost Model: hours per year = time per case × cases per year × officers. Net burden = added − saved. Act 867 (One-In-One-Out) is met when the net is zero or less.","Model Kos Standard: jam setahun = masa bagi setiap kes × bilangan kes setahun × bilangan pegawai. Beban bersih = ditambah − dijimatkan. Akta 867 (Satu Masuk, Satu Keluar) dipatuhi apabila beban bersih sifar atau kurang."],
+w_step:["Step","Langkah"],w_kind:["Added or saved","Ditambah atau dijimatkan"],w_t:["Time per case (h)","Masa setiap kes (jam)"],w_c:["Cases per year","Kes setahun"],w_o:["Officers","Pegawai"],w_h:["Hours per year","Jam setahun"],
+Added:["Added","Ditambah"],Saved:["Saved","Dijimatkan"],w_del:["Remove step","Buang langkah"],
+w_add:["Add a step","Tambah langkah"],w_pilot:["Fill from pilot dashboard","Isi daripada papan pemuka rintis"],w_reset:["Reset sample","Set semula sampel"],
+w_hint:["Sample figures. Replace them with the median screen time from UAT, KE's yearly application count and the officers' own estimates of time saved.","Angka sampel. Gantikan dengan masa saringan median daripada UAT, bilangan permohonan tahunan KE dan anggaran masa yang dijimatkan oleh pegawai sendiri."],
+w_restored:["Sample figures restored.","Angka sampel telah dipulihkan."],
+w_filled:["Filled from the pilot: median screen time {m} ({h} h), {u}% of cases with Not sure answers, {l}% routed Low exposure, applied to {c} cases a year.","Diisi daripada rintis: masa saringan median {m} ({h} jam), {u}% kes mempunyai jawapan Tidak pasti, {l}% disalurkan ke Pendedahan Rendah, digunakan pada {c} kes setahun."],
+n_h:["Net burden","Beban bersih"],n_ok:["One-In-One-Out met","Satu Masuk, Satu Keluar dipatuhi"],n_bad:["Adds net burden","Menambah beban bersih"],
+n_sum:["{a} h added − {s} h saved per year","{a} jam ditambah − {s} jam dijimatkan setahun"],h:["h","jam"],
+n_okp:["The screen saves more officer time than it adds, so it can go to the panel as burden-neutral.","Saringan ini menjimatkan lebih banyak masa pegawai daripada yang ditambah, jadi ia boleh dibentangkan kepada panel sebagai tidak menambah beban."],
+n_badp:["Find steps to merge or remove, or check the estimates, before claiming One-In-One-Out.","Kenal pasti langkah untuk digabungkan atau dihapuskan, atau semak semula anggaran, sebelum menuntut pematuhan Satu Masuk, Satu Keluar."],
+s1:["Complete the SBSI screen","Melengkapkan saringan SBSI"],s2:["Follow up Not sure items with the PBT","Membuat susulan item Tidak pasti dengan PBT"],s3:["Collect new information flagged by B1","Mengumpul maklumat baharu yang ditanda oleh B1"],
+s4:["Ad hoc sustainability queries sent back to the PBT","Pertanyaan ad hoc berkaitan kelestarian yang dihantar semula kepada PBT"],s5:["Full appraisal effort on Low exposure projects","Usaha penilaian penuh bagi projek Pendedahan Rendah"],
+pilot_url:["(proposed screen, not in BRIEF v1)","(skrin dicadangkan, tiada dalam BRIEF v1)"]
+};
+let L="en";
+try{if(localStorage.getItem("sbsi-lang")==="bm")L="bm"}catch{}
+const I=()=>L==="bm"?1:0;
+const t=(k,v={})=>{const e=T[k];let s=e?e[I()]:k;for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s};
+const dl=d=>d[L];const ds=d=>d[L+"_s"]||d[L];
+const qt=q=>q[L][0],qh=q=>q[L][1];
+const val=c=>VAL[c][I()],rat=r=>RATING[r][I()],rt=low=>ROUTE[low?"low":"high"][I()];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+function screen(a){
+  const per={};DIMS.forEach(d=>per[d.id]={score:0});
+  Q.forEach((q,i)=>{if(a[i]!=="n")per[q.dim].score++});
+  let total=0,anyHigh=false;
+  for(const d in per){const s=per[d].score;per[d].rating=s>=3?"High":s===2?"Moderate":"Low";total+=s;if(s>=3)anyHigh=true}
+  const low=total<=LOW_MAX&&!anyHigh;
+  return{total,per,low,anyHigh,triggers:Q.filter((q,i)=>a[i]!=="n").map(q=>q.id),followUp:Q.filter((q,i)=>a[i]==="u").map(q=>q.id)};
+}
+const qById=Object.fromEntries(Q.map(q=>[q.id,q]));
+
+/* ---------- state ---------- */
+const st={mode:"ke",ans:"yynnyyynunyyyny".split(""),b1:"y",note:"",noteKey:true,printing:false,sharedBad:false};
+const NOTE0=["Site drainage capacity and O&M cost estimate were not in the intake form","Kapasiti saliran tapak dan anggaran kos O&M tiada dalam borang permohonan"];
+const note=()=>st.noteKey?NOTE0[I()]:st.note;
+const SHARED_ANS="nyunynnyuunnyyn";
+
+/* ---------- language ---------- */
+function markTerms(root){
+  if(L!=="bm")return;
+  const re=new RegExp("("+CHK.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest(".chk,script,style,textarea,option,.bmnote,code,title"))return NodeFilter.FILTER_REJECT;re.lastIndex=0;return re.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split(re).forEach((part,i)=>{if(i%2){const s=document.createElement("span");s.className="chk";s.title="Istilah draf: perlu disemak oleh penutur asli";s.textContent=part;f.append(s)}else if(part)f.append(part)});n.replaceWith(f)});
+}
+function applyLang(){
+  document.documentElement.lang=L==="bm"?"ms":"en";
+  document.body.classList.toggle("bm",L==="bm");
+  $("l-en").setAttribute("aria-pressed",L==="en");$("l-bm").setAttribute("aria-pressed",L==="bm");
+  document.querySelectorAll("[data-t]").forEach(el=>el.innerHTML=t(el.dataset.t));
+  $("gloss").innerHTML=GLOSS.map(g=>`<tr><td>${esc(g[0])}</td><td><b>${esc(g[1])}</b></td><td>${esc(g[2])}</td></tr>`).join("");
+}
+function setLang(l){L=l;try{localStorage.setItem("sbsi-lang",l)}catch{}applyLang();show()}
+$("l-en").onclick=()=>setLang("en");$("l-bm").onclick=()=>setLang("bm");
+
+/* ---------- routing ---------- */
+const VIEWS=["start","form","result","shared","dashboard","burden"];
+function enc(a,m,b1,n){let s=`v=1&m=${m}&a=${a.join?a.join(""):a}`;if(m==="ke")s+=`&b=${b1==="y"?1:0}`+(b1==="y"&&n?`&n=${encodeURIComponent(n)}`:"");return s}
+function addrFor(v){
+  if(v==="start")return"sbsi.vercel.app/";
+  if(v==="form")return"sbsi.vercel.app/"+(st.mode==="pbt"?"?mode=pbt":"");
+  if(v==="result")return"sbsi.vercel.app/result#"+enc(st.ans,st.mode,st.b1,note());
+  if(v==="shared")return"sbsi.vercel.app/result#"+(st.sharedBad?"v=1&m=pbt&a=nyunyn":enc(SHARED_ANS,"pbt"));
+  if(v==="dashboard")return"sbsi.vercel.app/pilot   "+t("pilot_url");
+  return"sbsi.vercel.app/burden   "+t("pilot_url");
+}
+function show(){
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v="start";
+  if(v==="result"&&!complete()){history.replaceState(null,"","#form");v="form"}
+  document.querySelectorAll("section.screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+v));
+  document.querySelectorAll("#tabs a").forEach(a=>{if(a.hash==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  ({form:renderForm,result:renderResult,shared:renderShared,dashboard:renderDash,burden:renderWS})[v]?.();
+  $("addr").textContent=addrFor(v);
+  markTerms(document.querySelector("main"));
+}
+function go(v){if(location.hash==="#"+v)show();else location.hash=v;window.scrollTo(0,0)}
+addEventListener("hashchange",()=>{if(st.printing&&location.hash!=="#result"){st.printing=false;document.body.classList.remove("print")}show()});
+
+/* ---------- start ---------- */
+$("pick-ke").onclick=()=>{st.mode="ke";go("form")};
+$("pick-pbt").onclick=()=>{st.mode="pbt";go("form")};
+
+/* ---------- form ---------- */
+function complete(){return st.ans.every(Boolean)&&(st.mode==="pbt"||!!st.b1)}
+function opt(name,v,label,checked){return`<label class="opt ${v}"><input type="radio" name="${name}" value="${v}"${checked?" checked":""}><span>${label}</span></label>`}
+function renderForm(){
+  const ke=st.mode==="ke";
+  $("f-pill").textContent=t(ke?"mode_ke":"mode_pbt");$("f-pill").className="pill"+(ke?"":" pbt");
+  $("f-modetext").textContent=t(ke?"mt_ke":"mt_pbt");
+  $("f-switch").textContent=t(ke?"sw_pbt":"sw_ke");
+  $("groups").innerHTML=DIMS.map((d,gi)=>`<fieldset><legend>${gi+1}. ${dl(d)}</legend>${Q.map((q,i)=>q.dim!==d.id?"":`
+    <div class="q" role="radiogroup" aria-labelledby="ql-${q.id}"><span class="id">${q.id}</span><div><div id="ql-${q.id}">${esc(qt(q))}</div><div class="help">${t("help")}${esc(qh(q))}</div></div>
+    <div class="opts">${["y","n","u"].map(c=>opt("q"+i,c,val(c),st.ans[i]===c)).join("")}</div></div>`).join("")}</fieldset>`).join("");
+  $("b1box").style.display=ke?"":"none";
+  $("b1q").textContent=B1Q[L];
+  $("b1opts").innerHTML=opt("b1","y",val("y"),st.b1==="y")+opt("b1","n",val("n"),st.b1==="n");
+  $("b1text").value=note();
+  progress();
+}
+function progress(){
+  const n=st.ans.filter(Boolean).length,ke=st.mode==="ke";
+  $("p-count").textContent=t("answered",{n})+(ke?t(st.b1?"b1done":"b1todo"):"");
+  $("p-bar").style.width=(n/15*100)+"%";
+  const miss=Q.filter((q,i)=>!st.ans[i]).map(q=>q.id);if(ke&&!st.b1)miss.push("B1");
+  $("p-missing").textContent=miss.length?t("still")+miss.join(", "):t("allans");
+  $("see").disabled=!complete();
+  $("b1note").style.display=st.b1==="y"?"":"none";
+  $("b1count").textContent=`${note().length}/280`;
+}
+$("qform").addEventListener("change",e=>{const x=e.target;if(x.name==="b1")st.b1=x.value;else if(x.name?.[0]==="q")st.ans[+x.name.slice(1)]=x.value;progress()});
+$("b1text").addEventListener("input",e=>{st.noteKey=false;st.note=e.target.value;progress()});
+$("f-switch").onclick=()=>{st.mode=st.mode==="ke"?"pbt":"ke";renderForm();$("addr").textContent=addrFor("form");markTerms($("s-form"))};
+$("clear").onclick=()=>{st.ans=Array(15).fill(null);st.b1=null;st.noteKey=false;st.note="";renderForm()};
+$("see").onclick=()=>go("result");
+
+/* ---------- result ---------- */
+function resultHTML(a,mode,b1,nt,opts={}){
+  const r=screen(a),ke=mode==="ke";
+  const dims=DIMS.map(d=>{const p=r.per[d.id];return`<div class="dim ${p.rating}"><span>${dl(d)}</span><div class="bar" aria-label="${t("ofthree",{n:p.score})}">${[0,1,2].map(k=>`<i class="${k<p.score?"f":""}"></i>`).join("")}</div><span class="tag ${p.rating}">${rat(p.rating)}</span></div>`}).join("");
+  const trig=r.triggers.map(id=>{const i=Q.findIndex(q=>q.id===id);return`<li><b>${id}</b><span>${esc(qt(qById[id]))}</span><span class="ans ${a[i]}">${val(a[i])}</span></li>`}).join("");
+  const fu=r.followUp.length?`<ul class="trig follow">${r.followUp.map(id=>`<li><b>${id}</b><span>${t("ask")}${esc(qt(qById[id]))}</span></li>`).join("")}</ul>`:`<p class="note">${t("fu_none")}</p>`;
+  const why=r.low?t("why_lo",{x:LOW_MAX}):(r.anyHigh?t("why_hi"):t("why_tot",{x:LOW_MAX}))+t("why_focus");
+  const date=new Date().toLocaleDateString(L==="bm"?"ms-MY":"en-GB",{day:"numeric",month:"long",year:"numeric"});
+  return`
+  <div class="modebar"><span class="pill${ke?"":" pbt"}">${t(ke?"mode_ke":"mode_pbt")}</span><span>${opts.shared?t("opened"):t("today")+date}</span></div>
+  <div class="resgrid">
+    <div>
+      <div class="stamp${r.low?"":" hi"}"><div class="note" style="font-weight:600">${t("route")}</div><div class="route">${rt(r.low)}</div><div class="tot">${r.total}<small> / 15</small></div><p>${why}</p></div>
+      <div class="card" style="margin-top:18px"><h3>${t("dimr")}</h3><div class="dims">${dims}</div><p class="note" style="margin-top:8px">${t("dimleg",{x:LOW_MAX})}</p></div>
+      ${ke&&!opts.shared?`<div class="card"><h3>${t("b1_h")}</h3><p><b>${val(b1)}</b>${b1==="y"?`: ${esc(nt||t("nonote"))}`:t("noinfo")}</p><p class="note">${t("b1feeds")}</p></div>`:""}
+      ${opts.shared?`<div class="card"><h3>${t("b1_h")}</h3><p><b>${t("notans")}</b>${t("notans2")}</p><button class="btn pri noprint" type="button" id="cont-ke">${t("cont")}</button><p class="note">${t("cont_n")}</p></div>`:""}
+    </div>
+    <div>
+      <div class="card"><h3>${t("fu_h")} (${r.followUp.length})</h3>${fu}</div>
+      <div class="card"><h3>${t("tr_h")} (${r.triggers.length})</h3><ul class="trig">${trig||`<li>${t("none")}</li>`}</ul></div>
+      <div class="noprint">${opts.shared?"":`<div class="row"><button class="btn pri" type="button" id="copy">${t("copy")}</button><button class="btn" type="button" id="print">${t(st.printing?"closeprint":"print")}</button><button class="btn" type="button" id="again">${t("again")}</button></div>
+        <div class="toast" id="copymsg"></div>`}</div>
+      <p class="note">${t("aid")}</p>
+    </div>
+  </div>`;
+}
+function renderResult(){
+  $("result-body").innerHTML=resultHTML(st.ans,st.mode,st.b1,note());
+  $("copy").onclick=async()=>{const url="https://"+addrFor("result");
+    try{await navigator.clipboard.writeText(url);$("copymsg").textContent=t("copied")}
+    catch{$("copymsg").innerHTML=esc(t("copyfail"))+'<div class="linkbox">'+esc(url)+"</div>"}};
+  $("print").onclick=()=>{st.printing=!st.printing;document.body.classList.toggle("print",st.printing);renderResult();markTerms($("s-result"))};
+  $("again").onclick=()=>{st.printing=false;document.body.classList.remove("print");st.ans=Array(15).fill(null);st.b1=null;st.noteKey=false;st.note="";go("start")};
+}
+
+/* ---------- shared ---------- */
+function renderShared(){
+  if(st.sharedBad){$("shared-body").innerHTML=`<div class="err"><h2>${t("err_h")}</h2><p class="note">${t("err_p")}</p><button class="btn pri" type="button" id="sh-new">${t("again")}</button></div>`;$("sh-new").onclick=()=>go("start");return}
+  $("shared-body").innerHTML=`<div class="banner">${t("banner")}</div>`+resultHTML(SHARED_ANS.split(""),"pbt",null,"",{shared:true});
+  $("cont-ke").onclick=()=>{st.mode="ke";st.ans=SHARED_ANS.split("");st.b1=null;st.noteKey=false;st.note="";go("form");setTimeout(()=>{const b=$("b1box");b.scrollIntoView({block:"center"});b.classList.remove("flash");void b.offsetWidth;b.classList.add("flash")},60)};
+}
+$("sh-ok").onclick=()=>{st.sharedBad=false;show()};$("sh-bad").onclick=()=>{st.sharedBad=true;show()};
+
+/* ---------- dashboard ---------- */
+const SAMPLE_CSV=`P01,Multipurpose hall,PBT A,yynnyyynunyyyny,6.5,higher
+P02,LED street lighting retrofit,PBT B,nnnnnnnnnnnnnny,3.0,low
+P03,Wet market upgrade,PBT C,ynnyyyyyunnnnyn,5.0,higher
+P04,Community park and jogging track,PBT A,nnnnynnnnnnnnnn,2.5,low
+P05,Monsoon drain widening,PBT D,nnnnynynuuynnyn,4.5,higher
+P06,Public toilet refurbishment,PBT E,nnnyynnnnnnnnnn,3.0,low
+P07,Futsal and sports complex,PBT B,yyunnyuyunnyyyu,7.5,higher
+P08,Recycling drop-off centre,PBT F,nnnnnnnnnnnuuun,4.0,low
+P09,Road resurfacing package,PBT C,nnnnnnynunnynnn,3.5,low
+P10,Bus terminal shelter upgrade,PBT D,nnunnnnnnunnynn,3.0,higher
+P11,Library energy retrofit,PBT E,ynnnnnnnnnnnynn,2.5,low
+P12,Flood retention pond,PBT F,nnnnyyynnyyynny,5.5,higher`;
+const SAMPLE_BM={P01:"Dewan serbaguna",P02:"Penggantian lampu jalan LED",P03:"Naik taraf pasar basah",P04:"Taman komuniti dan trek joging",P05:"Pelebaran longkang monsun",P06:"Baik pulih tandas awam",P07:"Kompleks futsal dan sukan",P08:"Pusat serahan kitar semula",P09:"Pakej penurapan semula jalan",P10:"Naik taraf perhentian terminal bas",P11:"Penambahbaikan tenaga perpustakaan",P12:"Kolam takungan banjir"};
+let pilot=[],pilotSrc="sample";
+function parse(csv){const rows=[],bad=[];csv.trim().split(/\r?\n/).forEach((line,k)=>{const f=line.split(",").map(s=>s.trim());if(!line.trim()||/^ref$/i.test(f[0]))return;
+  const a=(f[3]||"").toLowerCase();if(f.length<6||!/^[ynu]{15}$/.test(a)||isNaN(+f[4])||!/^(low|higher)$/i.test(f[5])){bad.push(k+1);return}
+  rows.push({ref:f[0],name:f[1],pbt:f[2],a,min:+f[4],off:f[5].toLowerCase()})});return{rows,bad}}
+pilot=parse(SAMPLE_CSV).rows;
+const pname=p=>pilotSrc==="sample"&&L==="bm"&&SAMPLE_BM[p.ref]||p.name;
+function stats(){return pilot.map(p=>{const r=screen(p.a),noU=screen(p.a.replace(/u/g,"n"));return{...p,r,low:r.low,uDrove:r.low!==noU.low,agree:r.low===(p.off==="low")}})}
+function median(xs){const s=[...xs].sort((a,b)=>a-b),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+const fmtMin=m=>{const s=Math.round((m%1)*60);return s?t("min",{m:Math.floor(m),s}):`${Math.floor(m)} min`};
+function renderDash(){
+  const S=stats(),n=S.length;if(!n){$("d-kpis").innerHTML="";return}
+  const low=S.filter(s=>s.low).length,agree=S.filter(s=>s.agree).length,drove=S.filter(s=>s.uDrove).length,med=median(S.map(s=>s.min));
+  const uCount=S.reduce((x,s)=>x+[...s.a].filter(c=>c==="u").length,0);
+  $("d-sub").textContent=t("d_sub",{low,n,x:LOW_MAX,a:agree});
+  $("d-src").textContent=pilotSrc==="sample"?t("d_src_s"):t("d_src_f",{n});
+  const k=[[n,t("k1"),""],[`${Math.round(low/n*100)}%`,t("k2",{low,n}),""],[t("of",{a:agree,n}),t("k3"),t("k3c")],[fmtMin(med),t("k4"),t(med<=5?"under5":"over5")],[drove,t("k5"),t("k5c",{u:uCount})]];
+  $("d-kpis").innerHTML=k.map(([v,l,c])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span>${c?`<br><em>${c}</em>`:""}</div>`).join("");
+  $("d-routes").innerHTML=S.slice().sort((a,b)=>b.r.total-a.r.total).map(s=>`<div class="hbar"><span title="${esc(pname(s))}">${esc(s.ref)}</span><div class="t"><i class="${s.low?"":"c"}" style="width:${s.r.total/15*100}%"></i></div><span class="v">${s.r.total}</span></div>`).join("")+`<p class="note">${t("d_routes_n")}</p>`;
+  $("d-dims").innerHTML=DIMS.map(d=>{const c={High:0,Moderate:0};S.forEach(s=>{const x=s.r.per[d.id].rating;if(x in c)c[x]++});return`<div class="hbar"><span>${dl(d)}</span><div class="t" style="display:flex"><i class="c" style="width:${c.High/n*100}%"></i><i class="m" style="width:${c.Moderate/n*100}%"></i></div><span class="v">${c.High}+${c.Moderate}</span></div>`}).join("")+`<p class="note">${t("d_dims_n")}</p>`;
+  const uq=Q.map((q,i)=>({id:q.id,c:S.filter(s=>s.a[i]==="u").length})).sort((a,b)=>b.c-a.c),mx=Math.max(1,...uq.map(x=>x.c));
+  $("d-unsure").innerHTML=uq.map(x=>`<div class="hbar"><span title="${esc(qt(qById[x.id]))}">${x.id}</span><div class="t"><i class="m" style="width:${x.c/mx*100}%"></i></div><span class="v">${x.c}</span></div>`).join("")+`<p class="note">${uq[0].c?t("d_uins",{a:uq[0].id,b:uq[1].id}):t("d_unone")}</p>`;
+  $("d-table").innerHTML=`<thead><tr><th>${t("th_ref")}</th><th>${t("th_proj")}</th><th>PBT</th>${DIMS.map(d=>`<th>${ds(d)}</th>`).join("")}<th class="n">${t("th_tot")}</th><th>${t("th_tool")}</th><th>${t("th_off")}</th><th class="n">${t("th_time")}</th></tr></thead><tbody>${S.map(s=>`<tr><td>${esc(s.ref)}</td><td>${esc(pname(s))}${s.uDrove?` <span class="tag Moderate">${t("usd")}</span>`:""}</td><td>${esc(s.pbt)}</td>${DIMS.map(d=>{const x=s.r.per[d.id].rating;return`<td class="c"><span class="tag ${x}">${rat(x)}</span></td>`}).join("")}<td class="n">${s.r.total}</td><td class="${s.low?"r-lo":"r-hi"}">${t(s.low?"lo_s":"hi_s")}</td><td>${t(s.off==="low"?"lo_s":"hi_s")}${s.agree?"":` <span class="tag High">${t("differs")}</span>`}</td><td class="n">${esc(s.min)} min</td></tr>`).join("")}</tbody>`;
+}
+function useCSV(text,src){const {rows,bad}=parse(text);if(!rows.length){$("d-msg").textContent=t("d_nov");return}pilot=rows;pilotSrc=src;$("d-msg").textContent=t("d_ld",{n:rows.length})+(bad.length?t("d_skip",{l:bad.join(", ")}):"");renderDash()}
+$("d-file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(x=>useCSV(x,"file"))};
+$("d-apply").onclick=()=>useCSV($("d-paste").value,"paste");
+$("d-reset").onclick=()=>{pilot=parse(SAMPLE_CSV).rows;pilotSrc="sample";$("d-msg").textContent=t("d_back");renderDash();markTerms($("s-dashboard"))};
+$("d-paste").value="ref,project,pbt,answers,minutes,officer_route\n"+SAMPLE_CSV.split("\n").slice(0,3).join("\n");
+
+/* ---------- net burden ---------- */
+const WS0=[{key:"s1",kind:"Added",t:0.08,c:120,o:1},{key:"s2",kind:"Added",t:0.25,c:70,o:1},{key:"s3",kind:"Added",t:0.5,c:25,o:1},{key:"s4",kind:"Saved",t:1.5,c:40,o:1},{key:"s5",kind:"Saved",t:2,c:30,o:1}];
+let ws=WS0.map(r=>({...r})),wsHint={k:"w_hint"};
+const hrs=r=>(+r.t||0)*(+r.c||0)*(+r.o||0);
+const f1=x=>(Math.round(x*10)/10).toLocaleString(L==="bm"?"ms-MY":"en-GB");
+const stepText=r=>r.key?t(r.key):r.step;
+function renderWS(){
+  $("ws").innerHTML=`<thead><tr><th>${t("w_step")}</th><th>${t("w_kind")}</th><th class="n">${t("w_t")}</th><th class="n">${t("w_c")}</th><th class="n">${t("w_o")}</th><th class="n">${t("w_h")}</th><th></th></tr></thead><tbody>${ws.map((r,i)=>`<tr>
+   <td><input type="text" id="ws-s${i}" data-i="${i}" data-k="step" value="${esc(stepText(r))}" aria-label="${t("w_step")}"></td>
+   <td><select id="ws-k${i}" data-i="${i}" data-k="kind" aria-label="${t("w_kind")}"><option value="Added"${r.kind==="Added"?" selected":""}>${t("Added")}</option><option value="Saved"${r.kind==="Saved"?" selected":""}>${t("Saved")}</option></select></td>
+   <td class="n"><input type="number" id="ws-t${i}" data-i="${i}" data-k="t" min="0" step="0.01" value="${r.t}" aria-label="${t("w_t")}"></td>
+   <td class="n"><input type="number" id="ws-c${i}" data-i="${i}" data-k="c" min="0" step="1" value="${r.c}" aria-label="${t("w_c")}"></td>
+   <td class="n"><input type="number" id="ws-o${i}" data-i="${i}" data-k="o" min="0" step="1" value="${r.o}" aria-label="${t("w_o")}"></td>
+   <td class="n" id="ws-h${i}">${f1(hrs(r))}</td>
+   <td><button class="x" type="button" data-del="${i}" aria-label="${t("w_del")}">×</button></td></tr>`).join("")}</tbody>`;
+  $("ws-hint").textContent=t(wsHint.k,wsHint.v||{});
+  netWS();
+}
+function netWS(){
+  ws.forEach((r,i)=>{const c=$("ws-h"+i);if(c)c.textContent=f1(hrs(r))});
+  const add=ws.filter(r=>r.kind==="Added").reduce((x,r)=>x+hrs(r),0),sav=ws.filter(r=>r.kind==="Saved").reduce((x,r)=>x+hrs(r),0),net=add-sav,ok=net<=0,mx=Math.max(add,sav,1);
+  $("net").className="net"+(ok?"":" fail");
+  $("net").innerHTML=`<div class="note" style="font-weight:600">${t("n_h")}</div><div class="big">${net>0?"+":""}${f1(net)} ${t("h")}</div><div class="verdict" style="color:var(${ok?"--lo":"--hi"})">${t(ok?"n_ok":"n_bad")}</div>
+   <div class="scale"><div><span>${t("Added")}</span><i style="width:${add/mx*100}%;background:var(--coral)"></i></div><div><span>${t("Saved")}</span><i style="width:${sav/mx*100}%;background:var(--g2)"></i></div></div>
+   <p style="font-variant-numeric:tabular-nums">${t("n_sum",{a:f1(add),s:f1(sav)})}</p>
+   <p class="note">${t(ok?"n_okp":"n_badp")}</p>`;
+  markTerms($("net"));
+}
+$("ws").addEventListener("input",e=>{const x=e.target,i=x.dataset.i;if(i==null)return;if(x.dataset.k==="step"){ws[i].key=null}ws[i][x.dataset.k]=x.value;netWS()});
+$("ws").addEventListener("change",e=>{const x=e.target,i=x.dataset.i;if(i!=null&&x.dataset.k==="kind"){ws[i].kind=x.value;netWS()}});
+$("ws").addEventListener("click",e=>{const d=e.target.dataset.del;if(d!=null){ws.splice(+d,1);renderWS()}});
+$("ws-add").onclick=()=>{ws.push({key:null,step:"",kind:"Saved",t:0,c:0,o:1});renderWS();$("ws-s"+(ws.length-1)).focus()};
+$("ws-reset").onclick=()=>{ws=WS0.map(r=>({...r}));wsHint={k:"w_restored"};renderWS()};
+$("ws-pilot").onclick=()=>{const S=stats(),n=S.length;if(!n)return;const med=median(S.map(s=>s.min)),lowShare=S.filter(s=>s.low).length/n,uShare=S.filter(s=>s.r.followUp.length).length/n;
+  const first=ws.find(r=>r.key==="s1")||ws[0];const cases=+first.c||120;first.t=Math.round(med/60*100)/100;
+  const fu=ws.find(r=>r.key==="s2");if(fu)fu.c=Math.round(cases*uShare);
+  const lo=ws.find(r=>r.key==="s5");if(lo)lo.c=Math.round(cases*lowShare);
+  wsHint={k:"w_filled",v:{m:fmtMin(med),h:first.t,u:Math.round(uShare*100),l:Math.round(lowShare*100),c:cases}};renderWS()};
+
+applyLang();show();
+}
+</script>
+</body>
+</html>
