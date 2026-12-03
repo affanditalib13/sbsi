@@ -8,6 +8,7 @@ Clickable screen mockups for SBSI, a small tool that screens local authority (PB
 - `mockups/`: every mockup file, also served at `/mockups/<file>.html`.
 - `docs/BRIEF.md`: the one-page brief and build reference.
 - `docs/ARCHITECTURE.md`: how the parts fit together.
+- `docs/TICKETS.md`: the 14 build tickets, linked to their GitHub issues.
 - `docs/SBSI_MVP_Brief_v3.md`: background, personas and the manual net burden worksheet.
 
 ## Deploy
