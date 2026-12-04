@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import ts from "typescript";
 import nextConfig from "../../next.config";
 import { GATED_ROUTES } from "../config/access";
 
@@ -33,13 +35,26 @@ describe("project setup", () => {
   });
 
   // A page inside RoleGate must show only the link the gate checked (useCheckedHash), so a PBT
-  // officer can never see a KE-mode result the gate has not yet re-checked.
-  it("reads the result link only through RoleGate's useCheckedHash", () => {
-    for (const f of ["src/app/result/page.tsx"]) {
-      const src = readFileSync(f, "utf8").replace(/\/\/.*$/gm, "");
-      expect(src, f).toContain("useCheckedHash()");
-      expect(src, f).not.toMatch(/location\.hash|window\.location/);
+  // officer can never see a KE-mode result the gate has not checked. Only RoleGate may read the
+  // address. Comments are removed by the TypeScript compiler first, so a "//" inside a string or
+  // a /* comment */ cannot hide or fake a match.
+  it("lets only RoleGate read the address, and the result page use useCheckedHash()", () => {
+    const code = (file: string) =>
+      ts.transpileModule(readFileSync(file, "utf8"), {
+        compilerOptions: { removeComments: true, jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.ESNext },
+        fileName: file,
+      }).outputText;
+    const files = readdirSync("src/app", { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.tsx?$/.test(f))
+      .map((f) => join("src/app", f));
+    expect(files.length).toBeGreaterThan(10);
+    for (const f of files) {
+      if (f.endsWith(join("components", "RoleGate.tsx"))) continue;
+      const src = code(f);
+      expect(src, f).not.toMatch(/\blocation\b/);
+      expect(src, f).not.toMatch(/\.hash\b|\bhash\s*[,}]\s*=/);
     }
+    expect(code("src/app/result/page.tsx")).toContain("useCheckedHash()");
   });
 
   it("loads no font or script from another site at run time", () => {

@@ -53,6 +53,9 @@ function Gate({ route, children }: Props) {
   // to a PBT officer. A layout effect runs after Next.js has updated the address and before
   // paint, and a change re-renders at once, so no frame shows the old decision. Re-read after
   // every commit (no dependency list) because a Next.js move fires no "hashchange" event.
+  // This relies on Next.js re-rendering the gate on a move that changes only the "#" part (it
+  // does in Next.js 16: useSearchParams gets a new value whenever the address changes). After a
+  // Next.js upgrade, re-run the PBT -> KE same-page check from ticket 7 (PR #28).
   // null = not read yet.
   const [hash, setHash] = useState<string | null>(null);
   // The lint rules below are switched off on purpose: this effect copies an outside value (the
