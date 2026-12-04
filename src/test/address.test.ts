@@ -50,6 +50,17 @@ function isValueReference(id: ts.Identifier): boolean {
   if (ts.isQualifiedName(p) && p.right === id) return false;
   if ((ts.isPropertyAssignment(p) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p)) && p.name === id) return false;
   if ((ts.isMethodDeclaration(p) || ts.isMethodSignature(p) || ts.isEnumMember(p)) && p.name === id) return false;
+  if ((ts.isGetAccessor(p) || ts.isSetAccessor(p)) && p.name === id) return false;
+  if (
+    (ts.isEnumDeclaration(p) ||
+      ts.isTypeAliasDeclaration(p) ||
+      ts.isInterfaceDeclaration(p) ||
+      ts.isModuleDeclaration(p) ||
+      ts.isClassDeclaration(p) ||
+      ts.isFunctionDeclaration(p)) &&
+    p.name === id
+  )
+    return false;
   if (ts.isBindingElement(p) && p.propertyName === id) return false;
   if ((ts.isVariableDeclaration(p) || ts.isParameter(p) || ts.isBindingElement(p)) && p.name === id) return false;
   if (ts.isJsxAttribute(p) || ts.isTypeReferenceNode(p) || ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) return false;
@@ -63,10 +74,14 @@ function isValueReference(id: ts.Identifier): boolean {
  * Caught: window/self/top/parent/opener/frames[i]/document .location (casts and parentheses
  * included, and through an alias such as `const w = window`), a bare global `location`,
  * document.URL/documentURI/baseURI, the Navigation API, and those destructured.
- * Not caught (an accident guard, not a sandbox): computed keys such as window[k], an event's
- * e.view.location, element.href, performance entries, and a bare `location` in a file that also
- * declares its own `location` (names are tracked per file, not per scope; window.location is
- * still caught there).
+ * Also caught: the "hashchange" event's newURL and oldURL, `c ? window : x`, `window || x`,
+ * `(0, window)`, `f(w = window)`, and window properties destructured (`const { document } = window`).
+ * Not caught (an accident guard, not a sandbox): computed keys such as window[k];
+ * e.view.location, document.defaultView.location and el.ownerDocument.location; element.href;
+ * performance entries; aliases made by assignment (`let w; w = window`) or from arrays or loops.
+ * Names are tracked per file, not per scope: a bare `location` in a file that also declares its
+ * own `location` is not flagged (window.location still is), and an alias such as `const w =
+ * window` is not tracked if a parameter elsewhere in the file is also named `w`.
  */
 export function addressReads(fileName: string, code: string): string[] {
   const kind = /\.[jt]sx$/.test(fileName) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
@@ -90,6 +105,14 @@ export function addressReads(fileName: string, code: string): string[] {
   const aliases = new Set<string>();
   const isWindowish = (e: ts.Expression): boolean => {
     e = strip(e);
+    // c ? window : x, window || x, window ?? x, (0, window)
+    if (ts.isConditionalExpression(e)) return isWindowish(e.whenTrue) || isWindowish(e.whenFalse);
+    if (ts.isBinaryExpression(e)) {
+      const op = e.operatorToken.kind;
+      if (op === ts.SyntaxKind.CommaToken) return isWindowish(e.right);
+      if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken || op === ts.SyntaxKind.AmpersandAmpersandToken)
+        return isWindowish(e.left) || isWindowish(e.right);
+    }
     if (ts.isIdentifier(e)) return aliases.has(e.text) || (ROOTS.has(e.text) && !local.has(e.text));
     if (ts.isPropertyAccessExpression(e) || ts.isElementAccessExpression(e)) {
       const name = propName(e);
@@ -101,16 +124,47 @@ export function addressReads(fileName: string, code: string): string[] {
   };
   const isDocumentish = (e: ts.Expression): boolean => {
     e = strip(e);
+    if (ts.isConditionalExpression(e)) return isDocumentish(e.whenTrue) || isDocumentish(e.whenFalse);
     if (ts.isIdentifier(e)) return (e.text === "document" && !local.has(e.text)) || aliases.has(e.text);
     return propName(e) === "document" && isWindowish((e as ts.PropertyAccessExpression).expression);
   };
-  for (let changed = true; changed; ) {
+  // Names a function parameter or destructured binding also uses: an alias with such a name is
+  // not tracked, so `const w = window; function g(w: Row) { w.location }` is not flagged.
+  const shadowed = new Set<string>();
+  const collectShadowed = (n: ts.Node) => {
+    if ((ts.isParameter(n) && !n.initializer) || (ts.isBindingElement(n) && ts.isIdentifier(n.name)))
+      if (ts.isIdentifier(n.name)) shadowed.add(n.name.text);
+    ts.forEachChild(n, collectShadowed);
+  };
+  collectShadowed(sf);
+
+  let changed = true;
+  const addAlias = (name: ts.BindingName) => {
+    if (ts.isIdentifier(name) && !aliases.has(name.text)) {
+      aliases.add(name.text);
+      changed = true;
+    }
+  };
+  // const { document } = window; const { top: t } = window; const { document: d } = window.top
+  const aliasFromPattern = (pattern: ts.ObjectBindingPattern) => {
+    for (const el of pattern.elements) {
+      const key = el.propertyName ?? el.name;
+      if (!ts.isIdentifier(key) || !WINDOW_PROPS.has(key.text)) continue;
+      if (ts.isObjectBindingPattern(el.name)) aliasFromPattern(el.name);
+      else addAlias(el.name);
+    }
+  };
+  while (changed) {
     changed = false;
     const findAliases = (n: ts.Node) => {
-      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && !aliases.has(n.name.text)) {
-        if (isWindowish(n.initializer) || isDocumentish(n.initializer)) {
-          aliases.add(n.name.text);
-          changed = true;
+      const decl = ts.isVariableDeclaration(n) || ts.isParameter(n) ? n : undefined; // includes f(w = window)
+      if (decl && decl.initializer) {
+        const windowish = isWindowish(decl.initializer);
+        if (ts.isIdentifier(decl.name)) {
+          const ok = ts.isParameter(decl) || !shadowed.has(decl.name.text);
+          if (ok && (windowish || isDocumentish(decl.initializer))) addAlias(decl.name);
+        } else if (ts.isObjectBindingPattern(decl.name) && windowish) {
+          aliasFromPattern(decl.name);
         }
       }
       ts.forEachChild(n, findAliases);
@@ -130,15 +184,25 @@ export function addressReads(fileName: string, code: string): string[] {
       if (name !== undefined && WINDOW_ADDRESS.has(name) && isWindowish(n.expression)) hit(n);
       if (name !== undefined && DOCUMENT_ADDRESS.has(name) && isDocumentish(n.expression)) hit(n);
     }
-    // const { location } = window; const { URL } = document (casts included)
+    // const { location } = window; const { URL } = document; const { document: { URL } } = window
     if (ts.isVariableDeclaration(n) && ts.isObjectBindingPattern(n.name) && n.initializer) {
-      for (const el of n.name.elements) {
-        const key = el.propertyName ?? el.name;
-        if (!ts.isIdentifier(key)) continue;
-        if (WINDOW_ADDRESS.has(key.text) && isWindowish(n.initializer)) hit(el);
-        if (DOCUMENT_ADDRESS.has(key.text) && isDocumentish(n.initializer)) hit(el);
-      }
+      const check = (pattern: ts.ObjectBindingPattern, from: "window" | "document") => {
+        for (const el of pattern.elements) {
+          const key = el.propertyName ?? el.name;
+          if (!ts.isIdentifier(key)) continue;
+          if (from === "window" && WINDOW_ADDRESS.has(key.text)) hit(el);
+          if (from === "document" && DOCUMENT_ADDRESS.has(key.text)) hit(el);
+          if (ts.isObjectBindingPattern(el.name)) {
+            if (from === "window" && key.text === "document") check(el.name, "document");
+            else if (from === "window" && WINDOW_PROPS.has(key.text)) check(el.name, "window");
+          }
+        }
+      };
+      if (isWindowish(n.initializer)) check(n.name, "window");
+      if (isDocumentish(n.initializer)) check(n.name, "document");
     }
+    // The "hashchange" event's newURL and oldURL hold the whole address.
+    if (ts.isPropertyAccessExpression(n) && (n.name.text === "newURL" || n.name.text === "oldURL")) hit(n);
     // A bare global: location.hash, location, navigation.currentEntry
     if (ts.isIdentifier(n) && WINDOW_ADDRESS.has(n.text) && !local.has(n.text) && isValueReference(n)) hit(n);
     ts.forEachChild(n, visit);
@@ -188,6 +252,15 @@ describe("address guard: what it catches", () => {
     "export const h = window.frames[0].location.hash;",
     "export const h = top.location.hash;",
     "export const h = typeof location !== 'undefined' && location.hash;",
+    "const { document } = window; export const u = document.URL;",
+    "const { document: d } = window; export const u = d.URL;",
+    "export const { document: { URL } } = window;",
+    "export const { top: { location } } = window;",
+    "const w = c ? window : x; export const h = w.location.hash;",
+    "const w = window || x; export const h = w.location.hash;",
+    "export const h = (0, window).location.hash;",
+    "export function f(w = window) { return w.location.hash; }",
+    'window.addEventListener("hashchange", (e) => setH(e.newURL));',
   ]) {
     it(`flags: ${code}`, () => expect(reads(code), code).not.toEqual([]));
   }
@@ -223,6 +296,13 @@ describe("address guard: what it leaves alone", () => {
     "export const ok = typeof location !== 'undefined';",
     "export enum Field { location = 1 }",
     "export function F(p: { document: { URL: string } }) { return p.document.URL; }",
+    "export class A { get location() { return 1; } }",
+    "export const o = { get location() { return 1; } };",
+    "export enum location { A }",
+    "export type location = string;",
+    "export interface location { a: string }",
+    "const w = window; export function g(w: { location: string }) { return w.location; }",
+    "export const { location, top, parent, document, URL } = row;",
   ]) {
     it(`allows: ${code}`, () => expect(reads(code), code).toEqual([]));
   }
