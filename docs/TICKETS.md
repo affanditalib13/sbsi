@@ -11,7 +11,7 @@ Issue numbers run two ahead of ticket numbers (ticket 1 is issue #3). Update the
 | 3 | [#5](https://github.com/affanditalib13/sbsi/issues/5) | Put the 15 questions, B1 and the shared labels in config (EN and BM) | #4 | early Dec | Done (PR #21) |
 | 4 | [#6](https://github.com/affanditalib13/sbsi/issues/6) | Build the scoring rules, screen(), with tests | #5 | early Dec | Done (PR #22) |
 | 5 | [#7](https://github.com/affanditalib13/sbsi/issues/7) | Build the share link, encode and decode, with tests | #5 | early Dec | Done (PR #23) |
-| 6 | [#8](https://github.com/affanditalib13/sbsi/issues/8) | Build the page frame, start page and error pages | #5 | by 16 Dec | Open |
+| 6 | [#8](https://github.com/affanditalib13/sbsi/issues/8) | Build the page frame, start page and error pages | #5 | by 16 Dec | Done (PR #24) |
 | 7 | [#9](https://github.com/affanditalib13/sbsi/issues/9) | Add the demo sign-in and the three roles | #8 | by 16 Dec | Open |
 | 8 | [#10](https://github.com/affanditalib13/sbsi/issues/10) | Build the screening form in KE mode | #6, #7, #9 | by 16 Dec | Open |
 | 9 | [#11](https://github.com/affanditalib13/sbsi/issues/11) | Build the result page with copy link and print | #10 | by 16 Dec | Open |
