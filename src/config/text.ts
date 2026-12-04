@@ -86,6 +86,97 @@ export const TEXT = {
     bm: "Cuba lagi. Jika ia berulang, kembali ke halaman mula.",
   },
   error_retry: { en: "Try again", bm: "Cuba lagi" },
+
+  // Ticket 7: demo sign-in, header and "Your role cannot open this screen".
+  // The mockup's sign-in text says a code is sent; the prototype sends nothing, so those labels
+  // are reworded to say so (AGENTS.md: sign-in is a labelled demo, never presented as security).
+  demo_badge: { en: "Demo sign-in", bm: "Log masuk demo" },
+  who_out: { en: "Sign out", bm: "Log keluar" },
+  li_h1: { en: "Sign in to SBSI", bm: "Log masuk ke SBSI" },
+  li_lede: {
+    en: "Choose a demo officer, or use a work email. This is a demo: no email is sent and nothing is checked. Your role decides which screens you can open.",
+    bm: "Pilih pegawai demo, atau gunakan e-mel kerja. Ini ialah demo: tiada e-mel dihantar dan tiada apa-apa disemak. Peranan anda menentukan skrin yang boleh dibuka.",
+  },
+  li_next: { en: "Sign in to open {s}.", bm: "Log masuk untuk membuka {s}." },
+  li_email: { en: "Work email", bm: "E-mel kerja" },
+  li_send: { en: "Continue", bm: "Teruskan" },
+  li_empty: { en: "Enter your work email.", bm: "Masukkan e-mel kerja anda." },
+  li_bad: {
+    en: "Enter a full email address, for example name@ekonomi.gov.my.",
+    bm: "Masukkan alamat e-mel penuh, contohnya nama@ekonomi.gov.my.",
+  },
+  li_gov: {
+    en: "SBSI is for government officers. Use your work email ending in .gov.my.",
+    bm: "SBSI adalah untuk pegawai kerajaan. Gunakan e-mel kerja anda yang berakhir dengan .gov.my.",
+  },
+  li_sent: {
+    en: "Demo: no email is sent to {e}. Enter any 6 digits.",
+    bm: "Demo: tiada e-mel dihantar ke {e}. Masukkan sebarang 6 digit.",
+  },
+  li_code: { en: "Sign-in code", bm: "Kod log masuk" },
+  li_go: { en: "Sign in", bm: "Log masuk" },
+  li_badcode: { en: "Enter 6 digits.", bm: "Masukkan 6 digit." },
+  li_other: { en: "Use a different email", bm: "Guna e-mel lain" },
+  li_demo_note: {
+    en: "Demo sign-in. It runs in this browser and protects nothing: no email is sent and no code is checked. Your role is kept in this page only, so a refresh or a typed address signs you out. Real sign-in, with every role check on a server, comes after 7 January 2027.",
+    bm: "Log masuk demo. Ia berjalan dalam pelayar ini dan tidak melindungi apa-apa: tiada e-mel dihantar dan tiada kod disemak. Peranan anda disimpan dalam halaman ini sahaja, jadi muat semula atau alamat yang ditaip akan melog keluar anda. Log masuk sebenar, dengan setiap semakan peranan di pelayan, akan datang selepas 7 Januari 2027.",
+  },
+  li_demo: { en: "Demo: sign in as", bm: "Demo: log masuk sebagai" },
+  li_demo_n: {
+    en: "One click, so a reviewer can see each role. Illustrative personas.",
+    bm: "Satu klik, supaya penyemak dapat melihat setiap peranan. Persona ilustrasi.",
+  },
+  li_acc: { en: "Who can open what", bm: "Siapa boleh membuka apa" },
+  // Reworded from the mockup so the allow list does not read as a working control in the demo.
+  li_accn: {
+    en: "In the real tool, a .gov.my email gets the PBT officer role, and KE officers and the pilot lead are on an allow list kept by the pilot lead. In this demo, anyone can type the demo emails above.",
+    bm: "Dalam alat sebenar, e-mel .gov.my diberi peranan pegawai PBT, dan pegawai KE serta ketua rintis disenaraikan dalam senarai dibenarkan yang diselenggara oleh ketua rintis. Dalam demo ini, sesiapa sahaja boleh menaip e-mel demo di atas.",
+  },
+  ac_h: { en: "Screen", bm: "Skrin" },
+  ac1: { en: "PBT self-check and its result", bm: "Semakan kendiri PBT dan keputusannya" },
+  ac2: { en: "KE mode with B1", bm: "Mod KE dengan B1" },
+  // The mockup's row "Open a shared PBT result" (KE and pilot lead only) is replaced: ARCHITECTURE.md
+  // section 12 lets every role open a PBT-mode link and keeps KE-mode results from PBT officers.
+  ac_keres: { en: "Open a KE-mode result", bm: "Buka keputusan mod KE" },
+  ac4: { en: "Pilot dashboard", bm: "Papan pemuka rintis" },
+  ac5: { en: "Net burden worksheet", bm: "Lembaran kerja beban bersih" },
+  rd_pbt: {
+    en: "Local authority project officer. Self-checks before submitting to KE.",
+    bm: "Pegawai projek pihak berkuasa tempatan. Membuat semakan kendiri sebelum menghantar kepada KE.",
+  },
+  rd_ke: {
+    en: "Ministry of Economy appraisal officer. Screens proposals received from PBTs.",
+    bm: "Pegawai penilai Kementerian Ekonomi. Menyaring cadangan yang diterima daripada PBT.",
+  },
+  rd_lead: {
+    en: "Runs the pilot. Also sees the dashboard and the net burden worksheet.",
+    bm: "Mengendalikan rintis. Turut melihat papan pemuka dan lembaran kerja beban bersih.",
+  },
+  dn_h: { en: "Your role cannot open this screen", bm: "Peranan anda tidak boleh membuka skrin ini" },
+  dn_p: {
+    en: "You are signed in as {r}. This screen is open to: {list}.",
+    bm: "Anda log masuk sebagai {r}. Skrin ini dibuka kepada: {list}.",
+  },
+  dn_demo: {
+    en: "This is a demo: the check runs in this browser and protects nothing. In the real tool, the server refuses this page too.",
+    bm: "Ini ialah demo: semakan dijalankan dalam pelayar ini dan tidak melindungi apa-apa. Dalam alat sebenar, pelayan juga menolak halaman ini.",
+  },
+  dn_sw: { en: "Sign in as another role", bm: "Log masuk sebagai peranan lain" },
+
+  // Ticket 7: screen names, for "Sign in to open {s}".
+  scr_screenPbt: { en: "the PBT self-check", bm: "semakan kendiri PBT" },
+  scr_screenKe: { en: "KE mode", bm: "mod KE" },
+  scr_result: { en: "the result", bm: "keputusan" },
+  scr_pilot: { en: "the pilot dashboard", bm: "papan pemuka rintis" },
+  scr_burden: { en: "the net burden worksheet", bm: "lembaran kerja beban bersih" },
+
+  // Ticket 7: placeholder pages until tickets 8 to 12 build them. Each ticket removes its own.
+  stub_screen: { en: "Screening form", bm: "Borang saringan" },
+  stub_result: { en: "Result", bm: "Keputusan" },
+  stub_p: {
+    en: "This screen is built in ticket {n}. Until then, the clickable mockup shows how it works.",
+    bm: "Skrin ini dibina dalam tiket {n}. Sehingga itu, mockup boleh klik menunjukkan cara ia berfungsi.",
+  },
 } satisfies Record<string, Text>;
 
 // Labels that are not in the mockup (new, or reworded on purpose). Their BM is a draft for
@@ -101,6 +192,25 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "error_h",
   "error_p",
   "error_retry",
+  // Ticket 7
+  "demo_badge",
+  "li_lede",
+  "li_send",
+  "li_sent",
+  "li_badcode",
+  "li_demo_note",
+  "ac_keres",
+  "dn_p",
+  "dn_demo",
+  "li_accn",
+  "scr_screenPbt",
+  "scr_screenKe",
+  "scr_result",
+  "scr_pilot",
+  "scr_burden",
+  "stub_screen",
+  "stub_result",
+  "stub_p",
 ];
 
 export type TextKey = keyof typeof TEXT;

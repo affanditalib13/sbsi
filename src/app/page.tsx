@@ -2,9 +2,18 @@
 
 import Link from "next/link";
 import { useLang } from "./providers";
+import { RoleGate } from "./components/RoleGate";
 
 // Start page (ARCHITECTURE.md section 3): what SBSI does, then KE mode or PBT self-check.
 export default function StartPage() {
+  return (
+    <RoleGate route="/">
+      <Start />
+    </RoleGate>
+  );
+}
+
+function Start() {
   const { t } = useLang();
   return (
     <>
@@ -12,7 +21,7 @@ export default function StartPage() {
       <p className="lede">{t("st_lede")}</p>
 
       <div className="choices">
-        {/* prefetch off until ticket 8 builds /screen; ticket 8 can remove it. */}
+        {/* prefetch off until ticket 8 builds the real /screen; ticket 8 can remove it. */}
         <Link className="choice" href="/screen" prefetch={false}>
           <span className="pill">{t("mode_ke")}</span>
           <h2>{t("ke_h")}</h2>

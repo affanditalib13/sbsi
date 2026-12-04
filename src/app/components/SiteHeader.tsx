@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLang } from "../providers";
 import { LangSwitch } from "./LangSwitch";
+import { WhoIsSignedIn } from "./WhoIsSignedIn";
 
 export function SiteHeader() {
   const { t } = useLang();
@@ -23,7 +24,7 @@ export function SiteHeader() {
         </Link>
         <div className="tools">
           <LangSwitch />
-          {/* Ticket 7: the signed-in demo role and "Sign out" go here. */}
+          <WhoIsSignedIn />
         </div>
       </div>
     </header>
