@@ -14,7 +14,7 @@ function rate(score: number): Rating {
 }
 
 /**
- * Scores one screen. Throws if the answers do not cover exactly the 15 configured question IDs,
+ * Scores one screen. Throws if the answers do not cover exactly the configured question IDs (15),
  * once each, with a value of yes, no or notSure. That is a programming error: the form and
  * decode() both guarantee complete answers. Burden is passed through; omit it in PBT mode.
  */
@@ -24,7 +24,7 @@ export function screen(answers: Answer[], burden?: BurdenInput): ScreenResult {
 
   for (const a of answers) {
     if (byId.has(a.questionId)) problems.push(`duplicate ${a.questionId}`);
-    if (!VALUES.includes(a.value)) problems.push(`bad value for ${a.questionId}`);
+    if (!VALUES.includes(a.value)) problems.push(`bad value ${JSON.stringify(a.value)} for ${a.questionId}`);
     byId.set(a.questionId, a.value);
   }
   const known = new Set(QUESTIONS.map((q) => q.id));
@@ -32,7 +32,7 @@ export function screen(answers: Answer[], burden?: BurdenInput): ScreenResult {
   for (const q of QUESTIONS) if (!byId.has(q.id)) problems.push(`missing ${q.id}`);
 
   if (problems.length > 0) {
-    throw new Error(`screen() needs one answer for each of the 15 questions: ${problems.join(", ")}`);
+    throw new Error(`screen() needs one answer for each of the ${QUESTIONS.length} questions: ${problems.join(", ")}`);
   }
 
   const scores = Object.fromEntries(DIMENSIONS.map((d) => [d.id, 0])) as Record<Dimension, number>;

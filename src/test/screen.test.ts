@@ -74,6 +74,22 @@ describe("screen(): main paths", () => {
   });
 });
 
+describe("screen(): mixed answers", () => {
+  it("puts each point in the right dimension and adds them up", () => {
+    const r = screen(answers("no", { E1: "yes", W1: "notSure", WS1: "yes", WS2: "yes", L3: "notSure" }));
+    expect(r.perDimension).toEqual({
+      energy: { score: 1, rating: "Low" },
+      water: { score: 1, rating: "Low" },
+      waste: { score: 2, rating: "Moderate" },
+      climate: { score: 0, rating: "Low" },
+      lifecycle: { score: 1, rating: "Low" },
+    });
+    expect(r.total).toBe(5);
+    expect(r.triggers).toEqual(["E1", "W1", "WS1", "WS2", "L3"]);
+    expect(r.followUp).toEqual(["W1", "L3"]);
+  });
+});
+
 describe("screen(): ratings", () => {
   it.each([
     [0, "Low"],
@@ -88,6 +104,8 @@ describe("screen(): ratings", () => {
 });
 
 describe("screen(): route", () => {
+  // spreadYes() puts at most 2 Yes in a dimension, so it reaches 10 at most. Above 10, a total with no
+  // High dimension cannot exist, so these two boundary cases cannot be built and are skipped.
   it.skipIf(LOW_MAX > 10)("total equal to LOW_MAX with no High is Low exposure", () => {
     const r = screen(answers("no", spreadYes(LOW_MAX)));
     expect(r.total).toBe(LOW_MAX);
@@ -102,10 +120,12 @@ describe("screen(): route", () => {
     expect(r.route).toBe("Higher exposure");
   });
 
-  it("one dimension at 3 with a low total is still Higher exposure", () => {
+  // Needs LOW_MAX >= 3: below that, total 3 is above LOW_MAX anyway and the High rule is not tested.
+  it.skipIf(LOW_MAX < 3)("one dimension at 3 with a total within LOW_MAX is still Higher exposure", () => {
     for (const d of DIMS) {
       const r = screen(answers("no", yesIn(d, 3)));
       expect(r.total).toBe(3);
+      expect(r.total).toBeLessThanOrEqual(LOW_MAX);
       expect(r.perDimension[d].rating).toBe("High");
       expect(r.route).toBe("Higher exposure");
     }
@@ -153,7 +173,7 @@ describe("screen(): bad input throws", () => {
 
   it("throws on a value other than yes, no or notSure", () => {
     const a = answers("no").map((x) => (x.questionId === "E2" ? { ...x, value: "maybe" as AnswerValue } : x));
-    expect(() => screen(a)).toThrow(/bad value for E2/);
+    expect(() => screen(a)).toThrow(/bad value "maybe" for E2/);
   });
 });
 
