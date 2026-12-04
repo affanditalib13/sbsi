@@ -28,7 +28,7 @@ function charCount(s: string): number {
  *
  * Throws on input the form should never produce, so a bad link is never made: an unknown mode,
  * answers that do not cover each configured question exactly once with yes, no or notSure,
- * KE mode without a burden answer, or a note over NOTE_MAX characters.
+ * KE mode without a burden answer, or a note over NOTE_MAX characters or not valid text.
  */
 export function encode(s: SharedScreen): string {
   if (!MODES.includes(s.mode)) throw new Error(`encode() got an unknown mode: ${JSON.stringify(s.mode)}`);
@@ -37,7 +37,7 @@ export function encode(s: SharedScreen): string {
   const problems: string[] = [];
   for (const a of s.answers) {
     if (byId.has(a.questionId)) problems.push(`duplicate ${a.questionId}`);
-    if (!(a.value in TO_LETTER)) problems.push(`bad value ${JSON.stringify(a.value)} for ${a.questionId}`);
+    if (!Object.hasOwn(TO_LETTER, a.value)) problems.push(`bad value ${JSON.stringify(a.value)} for ${a.questionId}`);
     byId.set(a.questionId, a.value);
   }
   const known = new Set(QUESTIONS.map((q) => q.id));
@@ -58,7 +58,13 @@ export function encode(s: SharedScreen): string {
       if (charCount(note) > NOTE_MAX) {
         throw new Error(`encode() got a B1 note of ${charCount(note)} characters; the limit is ${NOTE_MAX}`);
       }
-      parts.push(`n=${encodeURIComponent(note)}`);
+      let escaped: string;
+      try {
+        escaped = encodeURIComponent(note);
+      } catch {
+        throw new Error("encode() got a B1 note that is not valid text (a broken emoji or symbol)");
+      }
+      parts.push(`n=${escaped}`);
     }
   }
 

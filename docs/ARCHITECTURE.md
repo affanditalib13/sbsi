@@ -265,13 +265,13 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 | `b` | B1 flag | KE mode only: `1` or `0`. Required in KE mode, ignored in PBT mode. |
 | `n` | B1 note | KE mode only, and only with `b=1`. URL-encoded, at most 280 characters after decoding. Optional. |
 
-`encode()` writes the keys in the order above, and writes `b` and `n` only in KE mode. It writes `n` only when `b=1` and the note is not empty. It throws (a programming error, as with `screen()`) if the answers do not cover each question once, if KE mode has no B1 answer, or if the note is over 280 characters, so it never makes a link that `decode()` rejects. Characters are counted as a person sees them: an emoji or accented letter counts as 1.
+`encode()` writes the keys in the order above, and writes `b` and `n` only in KE mode. It writes `n` only when `b=1` and the note is not empty. It throws (a programming error, as with `screen()`) if the answers do not cover each question once, if KE mode has no B1 answer, or if the note is over 280 characters or is not valid text, so it never makes a link that `decode()` rejects. Characters are counted as a person sees them: an emoji or accented letter counts as 1.
 
 `decode()` accepts the fragment with or without the leading `#`, and checks in this order, returning the first failure:
 
 | Fragment | Result |
 |---|---|
-| Empty, or no `v` | `missing` |
+| Empty, or no `v` (a bare `v` without `=` counts as no `v`) | `missing` |
 | A key appears twice, or a part has no `=` | `badFormat` |
 | `v` is not `1` | `badVersion` (shows the different-version message) |
 | `m` missing, or not `ke` / `pbt` | `badMode` |

@@ -70,6 +70,10 @@ describe("encode()", () => {
     );
     const bad = ANSWERS.map((a, i) => (i === 0 ? { ...a, value: "maybe" as AnswerValue } : a));
     expect(() => encode({ mode: "pbt", answers: bad })).toThrow(/bad value/);
+    for (const v of ["toString", "constructor", "hasOwnProperty"]) {
+      const inherited = ANSWERS.map((a, i) => (i === 0 ? { ...a, value: v as AnswerValue } : a));
+      expect(() => encode({ mode: "pbt", answers: inherited })).toThrow(/bad value/);
+    }
   });
 
   it("throws on an unknown mode, or KE mode without B1", () => {
@@ -83,6 +87,12 @@ describe("encode()", () => {
     expect(() => encode(ok)).not.toThrow();
     const long = { ...ok, burden: { flag: true, note: "a".repeat(NOTE_MAX + 1) } };
     expect(() => encode(long)).toThrow(/280/);
+  });
+
+  it("throws on a note that is not valid text (a lone half of an emoji)", () => {
+    expect(() => encode({ mode: "ke", answers: ANSWERS, burden: { flag: true, note: "a\uD800" } })).toThrow(
+      /not valid text/,
+    );
   });
 
   it("counts an emoji as one character towards the limit", () => {
@@ -231,6 +241,16 @@ describe("decode(): the section 6 table, in check order", () => {
     const note = "😀".repeat(NOTE_MAX);
     const r = decode(`v=1&m=ke&a=${LETTERS}&b=1&n=${encodeURIComponent(note)}`);
     expect(r).toEqual({ ok: true, value: { mode: "ke", answers: ANSWERS, burden: { flag: true, note } } });
+  });
+
+  it("rejects a note of 281 emoji (counted as 281 characters)", () => {
+    const note = "😀".repeat(NOTE_MAX + 1);
+    expect(reason(decode(`v=1&m=ke&a=${LETTERS}&b=1&n=${encodeURIComponent(note)}`))).toBe("badBurden");
+  });
+
+  it("keeps a literal + in the note as +, not a space", () => {
+    const r = decode(`v=1&m=ke&a=${LETTERS}&b=1&n=a+b`);
+    expect(r.ok && r.value.burden?.note).toBe("a+b");
   });
 
   it("treats an empty note as no note, with b=1 or b=0", () => {
