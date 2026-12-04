@@ -45,9 +45,10 @@ describe("other config", () => {
     expect(LOW_MAX).toBeLessThanOrEqual(15);
   });
 
-  it("starts on the 'lack' wording, with the BM 'missing' wording marked as a draft", () => {
-    expect(WORDING).toBe("lack");
-    expect(ALT_TEXT_BM_IS_DRAFT).toBe(true);
+  it("does not show the draft BM 'missing' wording", () => {
+    // Switching WORDING to "missing" needs the BM draft confirmed first (ALT_TEXT_BM_IS_DRAFT = false).
+    expect(["lack", "missing"]).toContain(WORDING);
+    if (WORDING === "missing") expect(ALT_TEXT_BM_IS_DRAFT).toBe(false);
   });
 
   it("has B1 and every dimension name (and short name) in EN and BM", () => {
@@ -79,7 +80,7 @@ describe("text.ts", () => {
 
 // The BM (and EN) text is copied from the mockup as it stands. These checks fail if config and the
 // mockup drift apart. If the mockup is changed on purpose, decide which side is right first.
-describe("matches the mockup", () => {
+describe("matches its source (mockup, BRIEF.md)", () => {
   const mockup = readFileSync("public/mockups/index.html", "utf8");
   const pair = (t: Text) => `["${t.en}","${t.bm}"]`;
 
@@ -96,6 +97,14 @@ describe("matches the mockup", () => {
       expect(mockup, d.id).toContain(`{id:"${d.id}",en:"${d.label.en}",bm:"${d.label.bm}"${short}}`);
     }
     expect(mockup).toContain(`{en:"${BURDEN_QUESTION.en}",bm:"${BURDEN_QUESTION.bm}"}`);
+  });
+
+  it("the 'missing' wording matches BRIEF.md Part B word for word", () => {
+    const brief = readFileSync("docs/BRIEF.md", "utf8");
+    for (const q of QUESTIONS) {
+      if (!q.altText) continue;
+      expect(brief, `${q.id} altText`).toContain(`| ${q.id} | ${q.altText.en} | ${q.altText.bm} |`);
+    }
   });
 
   it("shared labels match the mockup", () => {
