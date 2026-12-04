@@ -265,7 +265,9 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 | `b` | B1 flag | KE mode only: `1` or `0`. Required in KE mode, ignored in PBT mode. |
 | `n` | B1 note | KE mode only, and only with `b=1`. URL-encoded, at most 280 characters after decoding. Optional. |
 
-`encode()` writes the keys in the order above, and writes `b` and `n` only in KE mode. `decode()` checks in this order and returns the first failure:
+`encode()` writes the keys in the order above, and writes `b` and `n` only in KE mode. It writes `n` only when `b=1` and the note is not empty. It throws (a programming error, as with `screen()`) if the answers do not cover each question once, if KE mode has no B1 answer, or if the note is over 280 characters, so it never makes a link that `decode()` rejects. Characters are counted as a person sees them: an emoji or accented letter counts as 1.
+
+`decode()` accepts the fragment with or without the leading `#`, and checks in this order, returning the first failure:
 
 | Fragment | Result |
 |---|---|
@@ -277,7 +279,9 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 | `a` has a letter other than `y`, `n`, `u` | `badLetter` |
 | KE mode: `b` missing or not `0` / `1`; `n` with `b=0`; `n` over 280 characters or badly encoded | `badBurden` |
 | PBT mode with `b` or `n` | Ignored, still `ok` |
-| Unknown keys | Ignored, still `ok` |
+| Unknown keys, empty parts (such as a trailing `&`) | Ignored, still `ok` |
+| `n=` with nothing after it | Treated as no note, still `ok` |
+| Capital letters in `a` or `m` (such as `Y` or `KE`) | Not accepted: `badLetter` / `badMode` |
 | Anything else | `ok` |
 
 **Why a fragment (`#`) and not a query string (`?`).** The part after `#` is never sent to the server. So the answers and the note never reach Vercel's request logs, and no third party sees them.
