@@ -1,0 +1,171 @@
+import { describe, expect, it } from "vitest";
+import { DIMENSIONS, LOW_MAX, QUESTIONS } from "../config/criteria";
+import { screen } from "../lib/screen";
+import type { Answer, AnswerValue, Dimension } from "../lib/types";
+
+// Tests read LOW_MAX from config, so they still hold after ticket 14 calibrates it.
+
+const IDS = QUESTIONS.map((q) => q.id);
+const DIMS = DIMENSIONS.map((d) => d.id);
+
+/** All 15 answers set to `value`, with `overrides` by question ID. */
+function answers(value: AnswerValue, overrides: Record<string, AnswerValue> = {}): Answer[] {
+  return IDS.map((id) => ({ questionId: id, value: overrides[id] ?? value }));
+}
+
+/** Overrides giving `n` Yes answers in dimension `d` (n from 0 to 3). */
+function yesIn(d: Dimension, n: number): Record<string, AnswerValue> {
+  const ids = QUESTIONS.filter((q) => q.dimension === d).slice(0, n).map((q) => q.id);
+  return Object.fromEntries(ids.map((id) => [id, "yes" as const]));
+}
+
+/** Overrides giving a total of `total` Yes answers, at most 2 per dimension (so none is High). */
+function spreadYes(total: number): Record<string, AnswerValue> {
+  let left = total;
+  const out: Record<string, AnswerValue> = {};
+  for (const d of DIMS) {
+    const n = Math.min(2, left);
+    Object.assign(out, yesIn(d, n));
+    left -= n;
+  }
+  return out;
+}
+
+describe("screen(): main paths", () => {
+  it("all No: total 0, every dimension Low, Low exposure, nothing flagged", () => {
+    const r = screen(answers("no"));
+    expect(r.total).toBe(0);
+    for (const d of DIMS) expect(r.perDimension[d]).toEqual({ score: 0, rating: "Low" });
+    expect(r.route).toBe("Low exposure");
+    expect(r.triggers).toEqual([]);
+    expect(r.followUp).toEqual([]);
+  });
+
+  it("all Yes: total 15, every dimension High, Higher exposure", () => {
+    const r = screen(answers("yes"));
+    expect(r.total).toBe(15);
+    for (const d of DIMS) expect(r.perDimension[d]).toEqual({ score: 3, rating: "High" });
+    expect(r.route).toBe("Higher exposure");
+    expect(r.triggers).toEqual(IDS);
+    expect(r.followUp).toEqual([]);
+  });
+
+  it("Not sure scores 1 and appears in both triggers and followUp", () => {
+    const r = screen(answers("no", { C1: "notSure" }));
+    expect(r.total).toBe(1);
+    expect(r.perDimension.climate).toEqual({ score: 1, rating: "Low" });
+    expect(r.triggers).toEqual(["C1"]);
+    expect(r.followUp).toEqual(["C1"]);
+  });
+
+  it("all Not sure scores the same as all Yes, and every ID needs follow-up", () => {
+    const r = screen(answers("notSure"));
+    expect(r.total).toBe(15);
+    expect(r.route).toBe("Higher exposure");
+    expect(r.triggers).toEqual(IDS);
+    expect(r.followUp).toEqual(IDS);
+  });
+
+  it("lists triggers and followUp in question order, whatever order the answers come in", () => {
+    const shuffled = [...answers("no", { L3: "yes", E1: "notSure", WS2: "notSure", C3: "yes" })].reverse();
+    const r = screen(shuffled);
+    expect(r.triggers).toEqual(["E1", "WS2", "C3", "L3"]);
+    expect(r.followUp).toEqual(["E1", "WS2"]);
+  });
+});
+
+describe("screen(): ratings", () => {
+  it.each([
+    [0, "Low"],
+    [1, "Low"],
+    [2, "Moderate"],
+    [3, "High"],
+  ] as const)("a dimension score of %i is %s", (n, rating) => {
+    for (const d of DIMS) {
+      expect(screen(answers("no", yesIn(d, n))).perDimension[d]).toEqual({ score: n, rating });
+    }
+  });
+});
+
+describe("screen(): route", () => {
+  it.skipIf(LOW_MAX > 10)("total equal to LOW_MAX with no High is Low exposure", () => {
+    const r = screen(answers("no", spreadYes(LOW_MAX)));
+    expect(r.total).toBe(LOW_MAX);
+    expect(Object.values(r.perDimension).some((p) => p.rating === "High")).toBe(false);
+    expect(r.route).toBe("Low exposure");
+  });
+
+  it.skipIf(LOW_MAX + 1 > 10)("total of LOW_MAX + 1 with no High is Higher exposure", () => {
+    const r = screen(answers("no", spreadYes(LOW_MAX + 1)));
+    expect(r.total).toBe(LOW_MAX + 1);
+    expect(Object.values(r.perDimension).some((p) => p.rating === "High")).toBe(false);
+    expect(r.route).toBe("Higher exposure");
+  });
+
+  it("one dimension at 3 with a low total is still Higher exposure", () => {
+    for (const d of DIMS) {
+      const r = screen(answers("no", yesIn(d, 3)));
+      expect(r.total).toBe(3);
+      expect(r.perDimension[d].rating).toBe("High");
+      expect(r.route).toBe("Higher exposure");
+    }
+  });
+});
+
+describe("screen(): burden", () => {
+  it("passes the burden flag and note through in KE mode", () => {
+    expect(screen(answers("no"), { flag: true, note: "Needs a site survey & 3 quotes" }).burden).toEqual({
+      flag: true,
+      note: "Needs a site survey & 3 quotes",
+    });
+    expect(screen(answers("no"), { flag: false }).burden).toEqual({ flag: false });
+  });
+
+  it("leaves burden undefined in PBT mode", () => {
+    expect(screen(answers("yes")).burden).toBeUndefined();
+  });
+
+  it("does not let burden change the score or route", () => {
+    const without = screen(answers("no"));
+    const withFlag = screen(answers("no"), { flag: true, note: "x" });
+    expect({ ...withFlag, burden: undefined }).toEqual(without);
+  });
+});
+
+describe("screen(): bad input throws", () => {
+  it("throws when an answer is missing", () => {
+    expect(() => screen(answers("no").slice(1))).toThrow(/missing E1/);
+    expect(() => screen([])).toThrow(/missing/);
+  });
+
+  it("throws on a duplicate answer", () => {
+    expect(() => screen([...answers("no"), { questionId: "W2", value: "yes" }])).toThrow(/duplicate W2/);
+  });
+
+  it("throws on an unknown question ID", () => {
+    expect(() => screen([...answers("no"), { questionId: "X9", value: "no" }])).toThrow(/unknown X9/);
+  });
+
+  it("throws on an unknown ID that replaces a real one", () => {
+    const a = answers("no").map((x) => (x.questionId === "L2" ? { ...x, questionId: "l2" } : x));
+    expect(() => screen(a)).toThrow(/unknown l2.*missing L2/);
+  });
+
+  it("throws on a value other than yes, no or notSure", () => {
+    const a = answers("no").map((x) => (x.questionId === "E2" ? { ...x, value: "maybe" as AnswerValue } : x));
+    expect(() => screen(a)).toThrow(/bad value for E2/);
+  });
+});
+
+describe("screen(): purity", () => {
+  it("does not change its inputs and gives the same result twice", () => {
+    const a = answers("no", { E1: "yes", C1: "notSure" });
+    const b = { flag: true, note: "n" };
+    const aCopy = structuredClone(a);
+    const bCopy = structuredClone(b);
+    const first = screen(a, b);
+    expect(screen(a, b)).toEqual(first);
+    expect(a).toEqual(aCopy);
+    expect(b).toEqual(bCopy);
+  });
+});
