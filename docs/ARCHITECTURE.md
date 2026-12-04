@@ -4,6 +4,8 @@ How SBSI is put together: which parts exist, what runs where, and how data moves
 
 Following *Build With Me* (2.1, 2.2, 4.3): start with the fewest parts that do the job, and add one only when you can say what it is for.
 
+The parts are built in the 14 tickets listed in `BRIEF.md` Part C3 and `TICKETS.md`, one GitHub issue each.
+
 ---
 
 ## 1. The system on one page
@@ -32,7 +34,7 @@ Following *Build With Me* (2.1, 2.2, 4.3): start with the fewest parts that do t
 | Part | What it is for SBSI | Used? |
 |---|---|---|
 | Client | The officer's browser, phone or laptop | Yes. All logic runs here. |
-| Web (front end) | Seven Next.js pages: sign-in, start, form, result, pilot dashboard, net burden worksheet, not found | Yes |
+| Web (front end) | Seven Next.js pages: sign-in, start, form, result (which also shows shared results), pilot dashboard, net burden worksheet, not found. These are the six screens plus demo sign-in in `BRIEF.md`. | Yes |
 | Server | Server code that runs on each request | **No** in the prototype. Real sign-in after the defence (D7) would add middleware that checks the session and role before a page is served. It would never see answers. |
 | Database | Where facts are stored | **No.** Nothing is stored. |
 | Storage | Files such as uploads | **No** |
@@ -234,7 +236,7 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 | `b` | B1 flag | KE mode only: `1` or `0`. Required in KE mode, ignored in PBT mode. |
 | `n` | B1 note | KE mode only, URL-encoded, at most 280 characters |
 
-**Why a fragment (`#`) and not a query string (`?`).** The part after `#` is never sent to the server. So the answers and the note never reach Vercel's request logs, and no third party sees them. This is a change from the `?` example in `BRIEF.md`, which said the format could be improved.
+**Why a fragment (`#`) and not a query string (`?`).** The part after `#` is never sent to the server. So the answers and the note never reach Vercel's request logs, and no third party sees them. An early draft of the brief used `?`; `BRIEF.md` now uses `#` too.
 
 **Privacy note.** The link still sits in browser history and in whatever chat or email it is sent through. The form tells officers not to type names or personal details in the note.
 
@@ -291,7 +293,10 @@ AGENTS.md                house rules for the coding agent
 CLAUDE.md                one line: "Read AGENTS.md"
 docs/BRIEF.md            what and for whom
 docs/ARCHITECTURE.md     this file
+docs/TICKETS.md          the 14 tickets and their GitHub issues
+docs/SBSI_MVP_Brief_v3.md  background, personas, manual net burden worksheet
 next.config.ts           output: "export"
+vercel.json              build settings, and the /mockups rewrite
 vitest.config.ts
 public/mockups/          the clickable mockup, still served at /mockups
 src/
@@ -318,6 +323,7 @@ src/
     pilot.ts
     burden.ts
   test/
+    setup.test.ts        ticket 2 guards: static export, mockup in place
     screen.test.ts
     share.test.ts
     criteria.test.ts

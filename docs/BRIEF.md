@@ -48,7 +48,7 @@ Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B
 - As a PBT officer, I can run the same screen in self-check mode, so that I know the likely route before I submit.
 - As a PBT officer, I can copy a link to my result and send it to KE, so that KE sees what I screened without any database.
 - As either officer, I can print the result, so that it can go in the file.
-- As any officer, I can sign in with a code sent to my work email, so that I need no new password.
+- As any officer, I can sign in as a demo officer (PBT, KE or pilot lead), so that the panel can see how access is separated. After the defence, real sign-in uses a code sent to the work email, so no new password is needed (D7).
 - As a PBT officer, I only see the self-check, so that I cannot fill in B1 or see other PBTs' pilot data.
 - As a KE officer, I can open a result shared by a PBT, so that I can review it before appraisal.
 - As the pilot lead, I can open the pilot dashboard and the net burden worksheet, so that pilot figures stay with the people running the pilot.
