@@ -247,7 +247,7 @@ This goes in the repo root as `AGENTS.md`. If the agent is Claude Code, add a `C
 - screen() stays pure, and every change to it comes with a Vitest test.
 - Don't add a new library without asking.
 - Before any delete, overwrite or bulk edit, tell me what changes, what could be lost and how to undo it.
-- Explain each change in plain English before committing. Never merge to main yourself.
+- Explain each change in plain English before committing. You may merge a pull request to main yourself once lint and tests pass, the Vercel preview builds, and a different model's review is clean (every finding fixed or answered). Then tell me what went live. Never merge with a failing check, and never push or force-push straight to main.
 ```
 
 ## C3. Tickets, small and in order
@@ -276,10 +276,10 @@ Before building each ticket, a second chat reads it cold and lists gaps.
 - Each ticket is built on its own branch and opened as a pull request. Vercel posts a preview link.
 - **A different model reviews the raw diff and the ticket**, never the builder reviewing itself. If you only have one plan, use a fresh chat on a different tier (for example Sonnet builds, Opus reviews). Review prompt: "Review this diff against this ticket. List problems by severity, with file, line and fix. Do not praise."
 - The builder fixes each finding or explains why not. Repeat until clean.
-- **Merging to main is the production button.** Merge only after the preview passes the smoke test.
+- **Merging to main is the production button.** The agent may merge once lint and tests pass, the preview builds, the review is clean and it has checked the preview. It then tells Affandi what went live, and Affandi runs the smoke test on production (Instant Rollback if it fails).
 
 ## C5. Definition of done (every ticket)
-- It does what the ticket says, and you saw it work on the preview link.
+- It does what the ticket says, and it was seen working on the preview link (by the agent before merging, by Affandi on production after).
 - Tests cover the main path and at least one failure path, and `npm run lint` and `npm run test` pass.
 - A broken input shows a helpful message, not a crash.
 - A different model reviewed it, and every finding is fixed or answered.

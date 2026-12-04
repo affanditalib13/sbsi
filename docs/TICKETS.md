@@ -28,4 +28,4 @@ Issue numbers run two ahead of ticket numbers (ticket 1 is issue #3). Update the
 **After the defence (not ticketed):** real sign-in with a work-email code or KE's own sign-in (`ARCHITECTURE.md` section 12, D7).
 
 ## How each ticket is built
-One branch and one pull request per ticket, with a Vercel preview link. A different model reviews the diff. Affandi checks the preview and merges (`BRIEF.md` C4, C5).
+One branch and one pull request per ticket, with a Vercel preview link. A different model reviews the diff. When checks pass and the review is clean, the agent merges and tells Affandi, who runs the smoke test on production (`BRIEF.md` C4, C5).
