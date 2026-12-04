@@ -4,7 +4,7 @@ How SBSI is put together: which parts exist, what runs where, and how data moves
 
 Following *Build With Me* (2.1, 2.2, 4.3): start with the fewest parts that do the job, and add one only when you can say what it is for.
 
-The parts are built in the 14 tickets listed in `BRIEF.md` Part C3 and `TICKETS.md`, one GitHub issue each.
+The parts are built in the 14 tickets listed in `BRIEF.md` Part C3. `TICKETS.md` has the full list with GitHub issues, dependencies and status.
 
 ---
 
@@ -34,8 +34,8 @@ The parts are built in the 14 tickets listed in `BRIEF.md` Part C3 and `TICKETS.
 | Part | What it is for SBSI | Used? |
 |---|---|---|
 | Client | The officer's browser, phone or laptop | Yes. All logic runs here. |
-| Web (front end) | Seven Next.js pages: sign-in, start, form, result (which also shows shared results), pilot dashboard, net burden worksheet, not found. These are the six screens plus demo sign-in in `BRIEF.md`. | Yes |
-| Server | Server code that runs on each request | **No** in the prototype. Real sign-in after the defence (D7) would add middleware that checks the session and role before a page is served. It would never see answers. |
+| Web (front end) | Six routes: `/login`, `/`, `/screen`, `/result`, `/pilot`, `/burden`. They give the six screens plus demo sign-in in `BRIEF.md`, because `/result` is also the shared-result view. Plus a not-found page and a "Something went wrong" page. | Yes |
+| Server | Server code that runs on each request | **No** in the prototype. Real sign-in after the defence (D7) would add a request check (`proxy.ts`, which Next.js 16 uses in place of `middleware.ts`) that checks the session and role before a page is served. It would never see answers. |
 | Database | Where facts are stored | **No.** Nothing is stored. |
 | Storage | Files such as uploads | **No** |
 | Third parties | Other companies' services the app calls | **No** in the prototype. Real sign-in after the defence (D7) would add one sign-in service, which holds officer emails and roles, never answers. |
@@ -66,18 +66,18 @@ Two arrows only: GitHub to Vercel (code), and Vercel to the browser (static file
 
 | Route | File | What it does | Who can open it |
 |---|---|---|---|
-| `/login` | `src/app/login/page.tsx` | Demo sign-in: three demo officers, an email step and a code step where any 6 digits work. Labelled "Demo sign-in" on screen. Returns to `?next=` after sign-in. | Everyone |
+| `/login` | `src/app/login/page.tsx` | Demo sign-in: three demo officers in one click, or an email step (checks only that it looks like a `.gov.my` address) and a code step where any 6 digits work. Labelled "Demo sign-in" on screen. Returns to `?next=` after sign-in (section 5). | Everyone |
 | `/` | `src/app/page.tsx` | Start page: what SBSI does, choose KE mode or PBT self-check. | All roles |
-| `/screen` | `src/app/screen/page.tsx` | The form. Reads `?mode=pbt` to choose the mode. Shows 15 questions grouped by dimension, plus B1 in KE mode. "See result" is disabled until every required answer is given. | All roles. PBT officers are kept in PBT mode. |
+| `/screen` | `src/app/screen/page.tsx` | The form. Reads `?mode=pbt` to choose the mode. Shows 15 questions grouped by dimension, plus B1 in KE mode. "See result" is disabled until every required answer is given. | All roles. A PBT officer without `?mode=pbt` is moved to PBT mode (the address is replaced with `?mode=pbt` and the banner shows it). |
 | `/screen?mode=pbt` | same | PBT self-check mode. B1 is not rendered. A banner says which mode is active. | All roles |
-| `/result` | `src/app/result/page.tsx` | Reads the answers from the URL fragment, decodes them, runs `screen()`, shows the result. Has "Copy link", "Print" and "Start a new screen" buttons. A PBT-mode link opened by KE shows the shared-result banner and every answer. | All roles for their own result. Shared PBT links: KE officer and pilot lead. |
+| `/result` | `src/app/result/page.tsx` | Reads the answers from the URL fragment, decodes them, runs `screen()`, shows the result. Has "Copy link", "Print" and "Start a new screen" buttons. A PBT-mode link opened by KE shows the shared-result banner and every answer. | PBT-mode links (`m=pbt`): all roles. KE-mode links (`m=ke`): KE officer and pilot lead. |
 | `/pilot` | `src/app/pilot/page.tsx` | Pilot dashboard: sample data or a CSV loaded in the page, figures and charts, table of applications. | Pilot lead |
 | `/burden` | `src/app/burden/page.tsx` | Net burden worksheet: editable steps, hours per year, net burden and the One-In-One-Out test. | Pilot lead |
 | not found | `src/app/not-found.tsx` | A friendly "page not found" with a link back to the start page. | Everyone |
 
-Every page shows the header with the EN / BM switch, the signed-in demo role and "Sign out".
+Every page shows the header with the EN / BM switch. From ticket 7 it also shows the signed-in demo role and "Sign out".
 
-All pages are client components (`"use client"`). The `?mode` read uses `useSearchParams`, which must sit inside a `<Suspense>` boundary for static export.
+All pages are client components (`"use client"`). `layout.tsx` stays a server component and wraps the pages in `providers.tsx`, a client component that holds the sign-in and language context. The `?mode` read uses `useSearchParams`, which must sit inside a `<Suspense>` boundary for static export.
 
 ## 4. Modules and which way they depend
 
@@ -112,7 +112,8 @@ export const DIMENSIONS = [
   { id: "water",     label: { en: "Water",           bm: "Air" } },
   { id: "waste",     label: { en: "Waste",           bm: "Sisa" } },
   { id: "climate",   label: { en: "Climate",         bm: "Iklim" } },
-  { id: "lifecycle", label: { en: "Life-cycle cost", bm: "Kos kitaran hayat" } },
+  { id: "lifecycle", label: { en: "Life-cycle cost", bm: "Kos kitaran hayat" },
+                     short: { en: "Life-cycle",      bm: "Kitaran hayat" } },   // short label for charts, as in the mockup
 ] as const;
 
 export const QUESTIONS: Question[] = [
@@ -122,14 +123,34 @@ export const QUESTIONS: Question[] = [
     help: { en: "It adds a facility or equipment with continuous power or fuel demand.",
             bm: "Projek menambah kemudahan atau peralatan yang memerlukan bekalan kuasa atau bahan api secara berterusan." } },
   // ... all 15, in the fixed order E1..L3. The order is part of the share-link format.
-  // Questions with "lack" wording also carry altText: { en, bm }.
+  // The 8 questions with "lack" wording (E2, E3, W3, WS2, C2, L1, L2, L3) also carry
+  // altText: { en, bm }, the "missing" wording from BRIEF.md Part B. Its BM is a draft to confirm.
 ];
 
 export const BURDEN_QUESTION: Text = {
   en: "Did this screen require information that KE does not already collect at intake?",
-  bm: "...",   // copied from the mockup
+  bm: "Adakah saringan ini memerlukan maklumat yang belum dikumpul oleh KE semasa penerimaan permohonan?",
 };
 ```
+
+### Config shape (`src/config/text.ts`)
+
+```ts
+export const TEXT = {
+  answer_yes:     { en: "Yes",              bm: "Ya" },
+  answer_no:      { en: "No",               bm: "Tidak" },
+  answer_notSure: { en: "Not sure",         bm: "Tidak pasti" },
+  rating_Low:     { en: "Low",              bm: "Rendah" },
+  // ... rating_Moderate, rating_High, route labels, mode names, role names
+  route_low:      { en: "Low exposure",     bm: "Pendedahan Rendah" },
+  why_total:      { en: "The total is above {x}.", bm: "Jumlah skor melebihi {x}." },  // {x} filled in by the page
+} satisfies Record<string, Text>;
+export type TextKey = keyof typeof TEXT;
+```
+
+- One flat object of `Text` pairs, so the "every label has EN and BM" test is one loop.
+- Ticket 3 adds the labels shared by several pages: answers, ratings, routes, modes and roles. Each later ticket adds the labels for the page it builds, copied from the mockup.
+- Placeholders such as `{x}` and `{n}` are filled in by the page, never by `lib`.
 
 ### Types (`src/lib/types.ts`)
 
@@ -144,7 +165,7 @@ export type Role = "pbt" | "ke" | "lead";
 export type Text = Record<Lang, string>;
 
 export interface Question {
-  id: string; dimension: Dimension; text: Text; altText?: Text; help: Text;
+  id: string; dimension: Dimension; text: Text; altText?: Text; help: Text;   // altText on the 8 "lack" questions
 }
 export interface Answer { questionId: string; value: AnswerValue }
 export interface BurdenInput { flag: boolean; note?: string }
@@ -161,8 +182,10 @@ export interface ScreenResult {
 export interface SharedScreen { mode: Mode; answers: Answer[]; burden?: BurdenInput }
 export type DecodeResult =
   | { ok: true; value: SharedScreen }
-  | { ok: false; reason: "missing" | "badVersion" | "badLength" | "badLetter" | "badBurden" };
+  | { ok: false; reason: "missing" | "badFormat" | "badVersion" | "badMode" | "badLength" | "badLetter" | "badBurden" };
 ```
+
+`PilotRow`, `PilotFigures` and `BurdenStep` are defined in tickets 11 and 12, with `pilot.ts` and `burden.ts`.
 
 ### Functions
 
@@ -200,21 +223,23 @@ Route labels such as "Low exposure" are keys. The page shows them in the chosen 
 3. If `ok` is true, it calls `screen(answers, burden)` and renders the total, route, five ratings, triggers, follow-up list, and (KE mode) B1 and its note.
 
 **Signing in (demo)**
-1. A page opened while signed out sends the officer to `/login?next=<page>`.
-2. Choosing a demo officer sets the role in React context (page memory). Nothing is sent or stored, and a refresh signs out.
-3. Each page checks `access.ts`. A role that cannot open the page sees "Your role cannot open this screen". This is a demo of the rule, not a control.
+1. A page opened while signed out sends the officer to `/login?next=<path>`. `next` carries only the path and query (for example `/result` or `/screen?mode=pbt`), never the `#` fragment, because the query is sent to the server and the fragment holds answers.
+2. If the page had a fragment, `RoleGate` keeps it in the sign-in context (page memory) and puts it back on the address after sign-in. The move to `/login` and back is an in-app navigation, so page memory survives it. A refresh on the sign-in page loses the fragment: the officer opens the link again.
+3. Choosing a demo officer sets the role in React context (page memory). Nothing is sent or stored, and a refresh or a typed address signs out.
+4. Each page checks `access.ts` (section 12). A role that cannot open the page sees "Your role cannot open this screen". A PBT officer on `/screen` without `?mode=pbt` is moved to PBT mode instead. This is a demo of the rule, not a control.
 
 **Language**
 - The EN / BM choice lives in React context. It changes only the text shown, never the answers, the score or the link.
+- Every visit starts in English. The choice holds while moving between pages and is not saved, so a refresh or an opened link starts in English again.
 
 **Pilot dashboard**
 1. The page starts with 12 sample applications from config, clearly labelled as samples.
-2. The pilot lead loads a CSV file or pastes rows: `ref,project,pbt,answers,minutes,officer_route`. The browser reads it with `File.text()`. Nothing is uploaded.
+2. The pilot lead loads a CSV file or pastes rows: `ref,project,pbt,answers,minutes,officer_route`. `answers` is 15 letters in question order (`y`, `n`, `u`, as in the share link). `officer_route` is `low` or `higher`. The browser reads a file with `File.text()`. Nothing is uploaded.
 3. `parsePilotCsv()` keeps good rows and lists skipped lines. `pilotFigures()` runs `screen()` on each row and works out the figures.
 
 **Net burden worksheet**
 1. The page starts with sample steps. The pilot lead edits, adds or removes steps, and `netBurden()` updates the totals.
-2. "Fill from pilot dashboard" uses the median time and counts from the dashboard, if a CSV was loaded in this visit.
+2. "Fill from pilot dashboard" uses the median time and counts the dashboard shows: the 12 samples, or the CSV loaded in this visit. The worksheet says which.
 3. Nothing is saved. The pilot lead prints the page or copies the figures.
 
 **Sharing**
@@ -230,13 +255,28 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 
 | Key | Meaning | Rule |
 |---|---|---|
-| `v` | Format version | Must be `1`. Bump it if the question list or order changes. |
+| `v` | Format version | Must be `1`. Bump it if the question list or order changes. Old versions are not decoded. |
 | `m` | Mode | `ke` or `pbt` |
 | `a` | Answers | Exactly 15 letters in config order: `y` Yes, `n` No, `u` Not sure |
 | `b` | B1 flag | KE mode only: `1` or `0`. Required in KE mode, ignored in PBT mode. |
-| `n` | B1 note | KE mode only, URL-encoded, at most 280 characters |
+| `n` | B1 note | KE mode only, and only with `b=1`. URL-encoded, at most 280 characters after decoding. Optional. |
 
-**Why a fragment (`#`) and not a query string (`?`).** The part after `#` is never sent to the server. So the answers and the note never reach Vercel's request logs, and no third party sees them. An early draft of the brief used `?`; `BRIEF.md` now uses `#` too.
+`encode()` writes the keys in the order above, and writes `b` and `n` only in KE mode. `decode()` checks in this order and returns the first failure:
+
+| Fragment | Result |
+|---|---|
+| Empty, or no `v` | `missing` |
+| A key appears twice, or a part has no `=` | `badFormat` |
+| `v` is not `1` | `badVersion` (shows the older-version message) |
+| `m` missing, or not `ke` / `pbt` | `badMode` |
+| `a` missing, or not 15 characters | `badLength` |
+| `a` has a letter other than `y`, `n`, `u` | `badLetter` |
+| KE mode: `b` missing or not `0` / `1`; `n` with `b=0`; `n` over 280 characters or badly encoded | `badBurden` |
+| PBT mode with `b` or `n` | Ignored, still `ok` |
+| Unknown keys | Ignored, still `ok` |
+| Anything else | `ok` |
+
+**Why a fragment (`#`) and not a query string (`?`).** The part after `#` is never sent to the server. So the answers and the note never reach Vercel's request logs, and no third party sees them.
 
 **Privacy note.** The link still sits in browser history and in whatever chat or email it is sent through. The form tells officers not to type names or personal details in the note.
 
@@ -244,8 +284,8 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 
 | What goes wrong | What the officer sees |
 |---|---|
-| Broken or edited link | "This link is incomplete or broken." plus "Start a new screen" |
-| Link from an older version | "This link was made with an older version of SBSI." plus "Start a new screen" |
+| Broken or edited link (any `decode()` failure except `badVersion`) | "This link is incomplete or broken." plus "Start a new screen" |
+| Link from an older version (`badVersion`) | "This link was made with an older version of SBSI." plus "Start a new screen" |
 | Unknown page | The not-found page |
 | Copy to clipboard fails | "Copy failed. Select the address bar and copy it." |
 | Role cannot open a page | "Your role cannot open this screen" and a link to the start page |
@@ -265,10 +305,10 @@ No paid API keys, no environment variables, no database credentials. `.env*` sti
 
 | Layer | How | Where |
 |---|---|---|
-| `screen()` | Vitest unit tests (list in `BRIEF.md`, Part B) | `src/test/screen.test.ts` |
-| `encode()` / `decode()` | Vitest: round trip, every failure reason, note with special characters | `src/test/share.test.ts` |
-| Config | Vitest: 15 unique IDs, 3 per dimension, `LOW_MAX` between 0 and 15, every text has EN and BM | `src/test/criteria.test.ts` |
-| Access table | Vitest: each role opens exactly the pages in section 12 | `src/test/access.test.ts` |
+| `screen()` | Vitest unit tests (list in `BRIEF.md`, Part B), including the throw on incomplete answers | `src/test/screen.test.ts` |
+| `encode()` / `decode()` | Vitest: round trip, every row of the table in section 6, note with special characters | `src/test/share.test.ts` |
+| Config | Vitest: 15 unique IDs in order E1..L3, 3 per dimension, `altText` on exactly the 8 "lack" questions, `LOW_MAX` between 0 and 15, every question, help text, B1, dimension and `text.ts` label has EN and BM | `src/test/criteria.test.ts` |
+| Access table | Vitest: each role opens exactly the pages in section 12, including PBT on an `m=ke` result (refused) and on KE-mode `/screen` (moved to PBT mode) | `src/test/access.test.ts` |
 | `parsePilotCsv()` / `pilotFigures()` | Vitest: sample figures match a hand count, bad rows skipped, empty file | `src/test/pilot.test.ts` |
 | `netBurden()` | Vitest: hours formula, net, the ≤ 0 boundary, empty and zero values | `src/test/burden.test.ts` |
 | Pages | By hand on the preview link: the "Done means" checks and the smoke test in `BRIEF.md` | Preview URL |
@@ -291,6 +331,8 @@ branch -> push -> pull request -> Vercel preview link -> smoke test + review by 
 ```
 AGENTS.md                house rules for the coding agent
 CLAUDE.md                one line: "Read AGENTS.md"
+README.md                what is here, how to run it
+package.json, package-lock.json, tsconfig.json, eslint.config.mjs
 docs/BRIEF.md            what and for whom
 docs/ARCHITECTURE.md     this file
 docs/TICKETS.md          the 14 tickets and their GitHub issues
@@ -298,10 +340,13 @@ docs/SBSI_MVP_Brief_v3.md  background, personas, manual net burden worksheet
 next.config.ts           output: "export"
 vercel.json              build settings, and the /mockups rewrite
 vitest.config.ts
-public/mockups/          the clickable mockup, still served at /mockups
+public/mockups/          the clickable mockup: index.html, and sbsi-mockups.html (an identical copy)
+                         served at /mockups on Vercel (rewrite in vercel.json), at /mockups/index.html everywhere
 src/
   app/
-    layout.tsx           page shell, header, EN/BM switch, print styles, sign-in and language context
+    layout.tsx           page shell and header (server component)
+    providers.tsx        client component: sign-in and language context
+    globals.css          styles, including print styles
     page.tsx             start page
     login/page.tsx       demo sign-in
     screen/page.tsx      form
@@ -340,14 +385,15 @@ Roles and the rules officers see are in `BRIEF.md` ("Sign-in and roles"). This s
 
 | Route | PBT officer | KE officer | Pilot lead |
 |---|---|---|---|
-| `/`, and `/screen` and `/result` in PBT self-check | Yes | Yes | Yes |
-| `/screen` in KE mode (with B1) | No: the form is locked to PBT mode | Yes | Yes |
-| `/result` from a shared PBT link | No | Yes | Yes |
+| `/`, and `/screen?mode=pbt` | Yes | Yes | Yes |
+| `/screen` in KE mode (with B1) | No: moved to `/screen?mode=pbt` | Yes | Yes |
+| `/result` with a PBT-mode link (`m=pbt`), own or shared | Yes | Yes | Yes |
+| `/result` with a KE-mode link (`m=ke`) | No: "Your role cannot open this screen" | Yes | Yes |
 | `/pilot` (dashboard) | No | No | Yes |
 | `/burden` (worksheet) | No | No | Yes |
 | `/login` | Open to everyone | | |
 
-The table lives in one config file (`src/config/access.ts`), next to the allow list, so a change is one edit.
+A PBT-mode link carries only the officer's own answers, so the tool cannot tell "own" from "shared", and does not need to: any role may open it. The table lives in one config file (`src/config/access.ts`), next to the allow list, so a change is one edit.
 
 ### In the prototype, until the defence (D7)
 
@@ -361,14 +407,14 @@ The prototype copies the mockup's demo sign-in: `src/config/access.ts` holds the
 
 ```
 Browser --/login--> sign-in service (email code)  --> session cookie
-Browser --any page--> Next.js middleware: valid session? role allowed for this route?
+Browser --any page--> Next.js proxy.ts: valid session? role allowed for this route?
                          no session  -> /login?next=<route>
                          wrong role  -> "Your role cannot open this screen"
                          ok          -> static page, then everything runs in the browser as before
 ```
 
-- **What changes.** Static export (D1) gives way to a normal Next.js build with one `middleware.ts`, because a role check that only runs in the browser is not a check. Pages stay client components. `screen()`, `share.ts` and the URL-fragment link format do not change.
-- **What does not change.** Answers and the B1 note stay in the `#` fragment, which the browser never sends, so the middleware and the sign-in service never see them (D2 still holds).
+- **What changes.** Static export (D1) gives way to a normal Next.js build with one `proxy.ts` (Next.js 16's name for middleware; check the installed docs in `node_modules/next/dist/docs/` first), because a role check that only runs in the browser is not a check. Pages stay client components. `screen()`, `share.ts` and the URL-fragment link format do not change.
+- **What does not change.** Answers and the B1 note stay in the `#` fragment, which the browser never sends, so the request check and the sign-in service never see them (D2 still holds). The return to a shared link after sign-in must bring the fragment back in the browser, as in the demo (section 5).
 - **Roles.** Default role is PBT officer for any verified `.gov.my` email. KE officer and pilot lead come from an allow list in `src/config/access.ts`, reviewed by the pilot lead. Emails outside `.gov.my` are refused at sign-in.
 - **Session.** An httpOnly, Secure cookie that lasts 8 hours. "Sign out" clears it.
 - **Secrets.** The sign-in service's keys go in Vercel environment variables, never in the repo (`.env*` goes in `.gitignore`, as BRIEF Part C already says).
@@ -377,7 +423,7 @@ Browser --any page--> Next.js middleware: valid session? role allowed for this r
 
 | Option | Fit | Cost and effort | Watch out for |
 |---|---|---|---|
-| **A. Clerk** (recommended for the pilot) | Hosted email-code sign-in, ready-made screens, an allowlist/blocklist feature for `.gov.my`, roles in user metadata, works with Next.js middleware on Vercel | Free tier covers a pilot this size (check current limits). About 1 to 2 tickets. | Officer emails are held by a US company. Check this with KE before real officers sign in. |
+| **A. Clerk** (recommended for the pilot) | Hosted email-code sign-in, ready-made screens, an allowlist/blocklist feature for `.gov.my`, roles in user metadata, works with the Next.js request check (`proxy.ts`) on Vercel | Free tier covers a pilot this size (check current limits). About 1 to 2 tickets. | Officer emails are held by a US company. Check this with KE before real officers sign in. |
 | B. Better Auth (the open-source library that now also maintains Auth.js) with its email OTP plugin | Code and user data stay in our own project | Needs a database for users and sessions, and an email sender such as Resend. About 3 tickets. | Breaks "no database". More to secure and maintain. |
 | C. KE's own Microsoft Entra ID or Google sign-in | Officers use their existing government account | Depends on KE's IT team registering the app. | Not ready by 31 December unless KE IT agrees early. Good target after the defence. |
 | D. Vercel Deployment Protection only | Shares the preview with the panel behind a Vercel login or password | No code. | One gate for everyone, no roles. Password protection needs a paid plan. |
@@ -392,13 +438,13 @@ Browser --any page--> Next.js middleware: valid session? role allowed for this r
 | D4 | No local saving of a half-filled form | "Nothing is stored" stays literally true | A refresh mid-form loses answers. Revisit if UAT shows it hurts. |
 | D5 | All text and `LOW_MAX` in one config file | Wording switch and calibration need no code change | A deploy is needed to change them |
 | D6 | No UI library | Plain, accessible controls are enough for 15 questions | Less polish out of the box |
-| D7 | **Decided 3 December 2026:** the prototype has a labelled demo sign-in with three roles, run in the browser. Real sign-in with a work-email code (option A, or KE's own sign-in) is an option after 7 January 2027 | Shows the panel how KE and PBT access would be separated, without a server, a database or an outside service before 31 December | The prototype protects nothing. Real sign-in later replaces static export with middleware and adds one outside service that holds officer emails |
+| D7 | **Decided 3 December 2026:** until the defence (7 January 2027), the prototype has a labelled demo sign-in with three roles, run in the browser. Real sign-in with a work-email code (option A, or KE's own sign-in) comes after 7 January 2027, as separate work that is not one of the 14 tickets | Shows the panel how KE and PBT access would be separated, without a server, a database or an outside service before 31 December | The prototype protects nothing. Real sign-in later replaces static export with a request check (`proxy.ts`) and adds one outside service that holds officer emails |
 | D8 | English and Bahasa Malaysia, all text in config | The mockup is already translated, and BM is the working language of many PBT officers | Every new label needs two texts |
 | D9 | Pilot dashboard and net burden worksheet in the app, both in the browser with nothing saved | The panel expects the net burden calculated, and the pilot lead needs to calibrate `LOW_MAX`. Reading files in the browser keeps "nothing is stored" true | Figures are lost on refresh: print or copy them. If time runs short, the mockup's versions at `/mockups` are the fallback |
 
 ## 14. Brief items placed, and open points
 
-Every story in `BRIEF.md` has a home: start (start page), demo sign-in (`/login` + `access.ts`), language (`text.ts` + switch), pilot dashboard (`/pilot` + `pilot.ts`), net burden worksheet (`/burden` + `burden.ts`), answering (form page), seeing the route and reasons (result page + `screen()`), the follow-up list (result page), B1 (form, KE mode), PBT self-check (`?mode=pbt`), sharing (`share.ts` + Copy link), printing (print styles in `layout.tsx`).
+Every story in `BRIEF.md` has a home: start (start page), demo sign-in (`/login` + `access.ts`), language (`text.ts` + switch), pilot dashboard (`/pilot` + `pilot.ts`), net burden worksheet (`/burden` + `burden.ts`), answering (form page), seeing the route and reasons (result page + `screen()`), the follow-up list (result page), B1 (form, KE mode), PBT self-check (`?mode=pbt`), sharing (`share.ts` + Copy link), printing (print styles in `globals.css`).
 
 Open:
 - **Continue in KE mode.** When KE opens a PBT link, B1 is empty. Proposed: a button on the result page that opens `/screen#<fragment>` in KE mode with the 15 answers pre-filled, asking only B1. Decide in ticket 10.
