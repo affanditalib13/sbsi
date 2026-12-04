@@ -2,24 +2,24 @@
 
 The 14 tickets agreed on 3 December 2026, in build order. Each one is a GitHub issue with its acceptance checks, what is out of scope, the document section it delivers and what it depends on. The plan behind them is in `BRIEF.md` Part C3 and `ARCHITECTURE.md`.
 
-Issue numbers run two ahead of ticket numbers (ticket 1 is issue #3).
+Issue numbers run two ahead of ticket numbers (ticket 1 is issue #3). Update the Status column when a ticket's pull request is merged.
 
-| Ticket | Issue | What it delivers | Depends on | Target |
-|---|---|---|---|---|
-| 1 | [#3](https://github.com/affanditalib13/sbsi/issues/3) | Update BRIEF and ARCHITECTURE to match the agreed plan | None | 3 Dec |
-| 2 | [#4](https://github.com/affanditalib13/sbsi/issues/4) | Scaffold Next.js and deploy a first page to Vercel | #3 | early Dec |
-| 3 | [#5](https://github.com/affanditalib13/sbsi/issues/5) | Put the 15 questions, B1 and all text in config (EN and BM) | #4 | early Dec |
-| 4 | [#6](https://github.com/affanditalib13/sbsi/issues/6) | Build the scoring rules, screen(), with tests | #5 | early Dec |
-| 5 | [#7](https://github.com/affanditalib13/sbsi/issues/7) | Build the share link, encode and decode, with tests | #5 | early Dec |
-| 6 | [#8](https://github.com/affanditalib13/sbsi/issues/8) | Build the page frame, start page and error pages | #5 | by 16 Dec |
-| 7 | [#9](https://github.com/affanditalib13/sbsi/issues/9) | Add the demo sign-in and the three roles | #8 | by 16 Dec |
-| 8 | [#10](https://github.com/affanditalib13/sbsi/issues/10) | Build the screening form in KE mode | #6, #7, #9 | by 16 Dec |
-| 9 | [#11](https://github.com/affanditalib13/sbsi/issues/11) | Build the result page with copy link and print | #10 | by 16 Dec |
-| 10 | [#12](https://github.com/affanditalib13/sbsi/issues/12) | Add PBT mode, the shared-result view and the broken-link message | #11 | by 16 Dec |
-| 11 | [#13](https://github.com/affanditalib13/sbsi/issues/13) | Build the pilot dashboard | #6, #9 | late Dec |
-| 12 | [#14](https://github.com/affanditalib13/sbsi/issues/14) | Build the net burden worksheet | #13 | late Dec |
-| 13 | [#15](https://github.com/affanditalib13/sbsi/issues/15) | Check phone layout and accessibility, then run the smoke test | #12, #14 | late Dec |
-| 14 | [#16](https://github.com/affanditalib13/sbsi/issues/16) | Set LOW_MAX from the pilot data and apply the wording test | #13; pilot data and wording test from Affandi | by 31 Dec |
+| Ticket | Issue | What it delivers | Depends on | Target | Status |
+|---|---|---|---|---|---|
+| 1 | [#3](https://github.com/affanditalib13/sbsi/issues/3) | Update BRIEF and ARCHITECTURE to match the agreed plan | None | 3 Dec | Done (PR #2, #18) |
+| 2 | [#4](https://github.com/affanditalib13/sbsi/issues/4) | Scaffold Next.js and deploy a first page to Vercel | #3 | early Dec | Done (PR #17) |
+| 3 | [#5](https://github.com/affanditalib13/sbsi/issues/5) | Put the 15 questions, B1 and the shared labels in config (EN and BM) | #4 | early Dec | Open |
+| 4 | [#6](https://github.com/affanditalib13/sbsi/issues/6) | Build the scoring rules, screen(), with tests | #5 | early Dec | Open |
+| 5 | [#7](https://github.com/affanditalib13/sbsi/issues/7) | Build the share link, encode and decode, with tests | #5 | early Dec | Open |
+| 6 | [#8](https://github.com/affanditalib13/sbsi/issues/8) | Build the page frame, start page and error pages | #5 | by 16 Dec | Open |
+| 7 | [#9](https://github.com/affanditalib13/sbsi/issues/9) | Add the demo sign-in and the three roles | #8 | by 16 Dec | Open |
+| 8 | [#10](https://github.com/affanditalib13/sbsi/issues/10) | Build the screening form in KE mode | #6, #7, #9 | by 16 Dec | Open |
+| 9 | [#11](https://github.com/affanditalib13/sbsi/issues/11) | Build the result page with copy link and print | #10 | by 16 Dec | Open |
+| 10 | [#12](https://github.com/affanditalib13/sbsi/issues/12) | Add PBT mode, the shared-result view and the broken-link message | #11 | by 16 Dec | Open |
+| 11 | [#13](https://github.com/affanditalib13/sbsi/issues/13) | Build the pilot dashboard | #6, #9 | late Dec | Open |
+| 12 | [#14](https://github.com/affanditalib13/sbsi/issues/14) | Build the net burden worksheet | #13 | late Dec | Open |
+| 13 | [#15](https://github.com/affanditalib13/sbsi/issues/15) | Check phone layout and accessibility, then run the smoke test | #12, #14 | late Dec | Open |
+| 14 | [#16](https://github.com/affanditalib13/sbsi/issues/16) | Set LOW_MAX from the pilot data and apply the wording test | #13; pilot data and wording test from Affandi | by 31 Dec | Open |
 
 **Go / no-go** on Next.js vs Microsoft Forms comes after ticket 10, about 16 December (`BRIEF.md` C9, C10).
 
