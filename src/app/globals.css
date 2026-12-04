@@ -254,6 +254,248 @@ header.top {
   color: var(--ink);
 }
 
+/* ticket 7: demo sign-in, header role, "Your role cannot open this screen" */
+.pill.lead {
+  background: #6a4c93;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.note {
+  font-size: 14px;
+  color: var(--mute);
+}
+.scroll {
+  overflow-x: auto;
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 14px;
+  color: #fff;
+}
+.who .rp {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--lime);
+  color: #173b2f;
+  white-space: nowrap;
+}
+.who button {
+  font: 600 14px var(--text-font);
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1.5px solid var(--lime);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.who button:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+.lgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 8px;
+}
+.lgrid h2 {
+  margin-top: 4px;
+}
+.lcard {
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--g2);
+  border-radius: 10px;
+  padding: 22px;
+}
+.lcard h1 {
+  margin-top: 10px;
+}
+.lcard label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0 6px;
+}
+.lcard .btn {
+  width: 100%;
+}
+.demo-pill {
+  display: inline-block;
+  background: var(--coral);
+  color: #1d0f0c;
+}
+.li-next,
+.li-sent {
+  font-weight: 600;
+  margin-top: 14px;
+}
+input[type="email"],
+input.code {
+  font: 16px var(--text-font);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 10px;
+  width: 100%;
+  min-height: 44px;
+}
+input.code {
+  font: 700 24px/1 ui-monospace, Menlo, monospace;
+  letter-spacing: 0.35em;
+  max-width: 11em;
+}
+input[type="email"]:focus-visible,
+input.code:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 1px;
+}
+input[aria-invalid="true"] {
+  border-color: var(--hi);
+}
+.ferr {
+  color: var(--hi);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 1.4em;
+  margin: 6px 0;
+}
+.linkbtn {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--g2);
+  font: 600 15px var(--text-font);
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0;
+  margin-top: 6px;
+}
+.linkbtn:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+.mocknote {
+  border-left: 5px solid var(--coral);
+  background: var(--panel);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  margin-top: 18px;
+}
+.demo {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 24px;
+}
+.demo button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  text-align: left;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.demo button:hover {
+  border-color: var(--g2);
+}
+.demo button:focus-visible {
+  outline: 3px solid var(--coral);
+}
+.demo b {
+  color: var(--g2);
+}
+.demo small {
+  grid-column: 1 / -1;
+  color: var(--mute);
+  font-size: 14px;
+}
+.demo .em {
+  font: 13px ui-monospace, Menlo, monospace;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.acc {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+  margin-top: 8px;
+}
+.acc th,
+.acc td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.acc thead th {
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 600;
+}
+.acc tbody th {
+  font-weight: 400;
+}
+.acc .c {
+  text-align: center;
+}
+.acc .yes {
+  color: var(--lo);
+  font-weight: 700;
+}
+.acc .no {
+  color: var(--mute);
+}
+.err {
+  border: 2px solid var(--g2);
+  border-radius: 10px;
+  padding: 28px;
+  text-align: center;
+  max-width: 560px;
+  margin: 20px auto;
+}
+.err .row {
+  justify-content: center;
+  margin-top: 18px;
+}
+.err .note {
+  margin-top: 12px;
+}
+@media (max-width: 860px) {
+  .lgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .acc {
+    font-size: 13px;
+  }
+  .acc th,
+  .acc td {
+    padding: 6px 4px;
+  }
+}
+
 /* not-found and error pages */
 .msg {
   max-width: 40rem;

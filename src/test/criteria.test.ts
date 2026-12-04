@@ -135,4 +135,14 @@ describe("matches its source (mockup, BRIEF.md)", () => {
       expect(t.en).not.toMatch(/sign-in (only )?checks who/i);
     }
   });
+
+  it("never says a sign-in code is sent (ticket 7: the demo sends nothing)", () => {
+    for (const [key, t] of Object.entries(TEXT)) {
+      expect(t.en, key).not.toMatch(/we (sent|send)|code is on its way|expires in/i);
+      expect(t.bm, key).not.toMatch(/kami (telah )?(menghantar|akan menghantar)|sedang dihantar|tamat tempoh/i);
+    }
+    expect(TEXT.demo_badge.en).toBe("Demo sign-in");
+    expect(TEXT.li_demo_note.en).toContain("protects nothing");
+    expect(TEXT.dn_demo.en).toContain("protects nothing");
+  });
 });

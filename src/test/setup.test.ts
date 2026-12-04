@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import nextConfig from "../../next.config";
+import { GATED_ROUTES } from "../config/access";
 
-// Guards for tickets 2 and 6. Real logic tests (screen, share, pilot, burden) come with their tickets.
+// Guards for tickets 2, 6 and 7. Real logic tests (screen, share, pilot, burden) come with their tickets.
 describe("project setup", () => {
   it("builds as a static export, so nothing runs on a server", () => {
     expect(nextConfig.output).toBe("export");
@@ -17,6 +18,18 @@ describe("project setup", () => {
     for (const f of ["layout.tsx", "providers.tsx", "page.tsx", "not-found.tsx", "error.tsx", "global-error.tsx"]) {
       expect(existsSync(`src/app/${f}`), f).toBe(true);
     }
+  });
+
+  // Ticket 7: every gated route has a page, and each page applies the access table itself
+  // (ARCHITECTURE.md section 12), not the layout.
+  it("puts every gated page behind RoleGate, and leaves /login open", () => {
+    for (const route of GATED_ROUTES) {
+      const file = route === "/" ? "src/app/page.tsx" : `src/app${route}/page.tsx`;
+      expect(existsSync(file), file).toBe(true);
+      expect(readFileSync(file, "utf8"), file).toContain(`<RoleGate route="${route}">`);
+    }
+    expect(readFileSync("src/app/login/page.tsx", "utf8")).not.toContain("RoleGate");
+    expect(readFileSync("src/app/layout.tsx", "utf8")).not.toContain("RoleGate");
   });
 
   it("loads no font or script from another site at run time", () => {
