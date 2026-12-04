@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import "./globals.css";
 import { HTML_LANG, TEXT } from "@/config/text";
 
@@ -11,7 +10,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
   return (
     <html lang="en">
       <body>
-        <title>{`SBSI: ${TEXT.error_h.en}`}</title>
+        <title>{`${TEXT.app_name.en}: ${TEXT.error_h.en}`}</title>
         <main className="wrap msg">
           {(["en", "bm"] as const).map((l) => (
             <div key={l} lang={HTML_LANG[l]}>
@@ -23,9 +22,11 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
             <button className="btn pri" type="button" onClick={() => retry()}>
               {TEXT.error_retry.en} / <span lang="ms">{TEXT.error_retry.bm}</span>
             </button>
-            <Link className="btn" href="/">
+            {/* A plain link, so the whole app reloads: the layout (and maybe the router) has failed. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a className="btn" href="/">
               {TEXT.dn_back.en} / <span lang="ms">{TEXT.dn_back.bm}</span>
-            </Link>
+            </a>
           </div>
         </main>
       </body>

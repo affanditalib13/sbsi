@@ -12,7 +12,8 @@ export default function StartPage() {
       <p className="lede">{t("st_lede")}</p>
 
       <div className="choices">
-        <Link className="choice" href="/screen">
+        {/* prefetch off until ticket 8 builds /screen; ticket 8 can remove it. */}
+        <Link className="choice" href="/screen" prefetch={false}>
           <span className="pill">{t("mode_ke")}</span>
           <h2>{t("ke_h")}</h2>
           <p>{t("ke_p")}</p>
@@ -22,7 +23,7 @@ export default function StartPage() {
           </ul>
           <span className="go">{t("ke_go")}</span>
         </Link>
-        <Link className="choice" href="/screen?mode=pbt">
+        <Link className="choice" href="/screen?mode=pbt" prefetch={false}>
           <span className="pill pbt">{t("mode_pbt")}</span>
           <h2>{t("mode_pbt")}</h2>
           <p>{t("pbt_p")}</p>

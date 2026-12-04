@@ -129,7 +129,10 @@ describe("matches its source (mockup, BRIEF.md)", () => {
   });
 
   it("never presents sign-in as a check (AGENTS.md: sign-in is a labelled demo)", () => {
-    expect(TEXT.f3.en).toContain("Sign-in is a demo");
-    expect(TEXT.f3.en).not.toContain("checks who you are");
+    expect(TEXT.f3.en).toContain("Sign-in is a demo and checks nothing");
+    expect(TEXT.f3.bm).toContain("Log masuk ialah demo");
+    for (const t of Object.values(TEXT)) {
+      expect(t.en).not.toMatch(/sign-in (only )?checks who/i);
+    }
   });
 });

@@ -219,6 +219,7 @@ header.top {
 }
 .choice:focus-visible {
   outline: 3px solid var(--coral);
+  outline-offset: 2px;
 }
 .choice h2 {
   color: var(--g2);
