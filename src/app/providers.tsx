@@ -6,6 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { HTML_LANG, TEXT, type TextKey } from "@/config/text";
+import { heldFor, holdNext, type HeldFragment } from "@/lib/access";
 import type { Lang, Role } from "@/lib/types";
 
 type Vars = Record<string, string | number>;
@@ -41,7 +42,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<DemoUser | null>(null);
   // A ref, not state: the held fragment never needs a re-render, and it must survive the
   // in-app move to /login and back.
-  const held = useRef<{ path: string; fragment: string } | null>(null);
+  const held = useRef<HeldFragment>(null);
 
   // layout.tsx renders <html lang="en">; keep it in step so screen readers use the right voice.
   useEffect(() => {
@@ -66,12 +67,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
         setUser(null);
       },
       holdFragment: (path, fragment) => {
-        held.current = fragment ? { path, fragment } : null;
+        held.current = holdNext(held.current, path, fragment);
       },
       takeFragment: (path) => {
-        const h = held.current;
+        const f = heldFor(held.current, path);
         held.current = null;
-        return h && h.path === path ? h.fragment : "";
+        return f;
       },
     }),
     [user],

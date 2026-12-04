@@ -124,7 +124,7 @@ function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               aria-invalid={emailErr ? "true" : "false"}
-              aria-describedby="li-eerr"
+              aria-describedby={emailErr ? "li-eerr" : undefined}
             />
             <p className="ferr" id="li-eerr" role="alert">
               {emailErr ? t(emailErr) : ""}
@@ -148,7 +148,7 @@ function Login() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               aria-invalid={codeErr ? "true" : "false"}
-              aria-describedby="li-cerr"
+              aria-describedby={codeErr ? "li-cerr" : undefined}
             />
             <p className="ferr" id="li-cerr" role="alert">
               {codeErr ? t(codeErr) : ""}

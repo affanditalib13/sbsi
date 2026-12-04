@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ACCESS, DEMO_ALLOW_LIST, DEMO_OFFICERS, GATED_ROUTES, ROLES } from "../config/access";
-import { decide, emailProblem, isDemoCode, loginHref, roleForEmail, safeNext, screenOf } from "../lib/access";
+import { decide, emailProblem, heldFor, holdNext, isDemoCode, loginHref, roleForEmail, safeNext, screenOf } from "../lib/access";
 import type { Mode, Role } from "../lib/types";
 
 // ARCHITECTURE.md section 12, "Who can open what", written out by hand so a change to
@@ -80,6 +80,9 @@ describe("safeNext: where to go after sign-in", () => {
       "/no-such-page",
       "/screen/",
       "/mockups",
+      "/\t/evil.example",
+      "/\n/evil.example",
+      "/%2F/evil.example",
     ]) {
       expect(safeNext(bad), String(bad)).toBe("/");
     }
@@ -101,6 +104,31 @@ describe("loginHref: the sign-in address for a signed-out visitor", () => {
     const href = loginHref("/screen", "?mode=pbt");
     const next = new URL(href, "https://x.invalid").searchParams.get("next");
     expect(safeNext(next)).toBe("/screen?mode=pbt");
+  });
+});
+
+describe("holding a shared link's fragment during sign-in", () => {
+  const KE = "#v=1&m=ke&a=yynnuynnynnynnn&b=0";
+
+  it("holds the fragment for its page and gives it back only there", () => {
+    const held = holdNext(null, "/result", KE);
+    expect(heldFor(held, "/result")).toBe(KE);
+    expect(heldFor(held, "/pilot")).toBe("");
+  });
+
+  it("keeps it when the same page asks again with no fragment (the address already moved)", () => {
+    const held = holdNext(holdNext(null, "/result", KE), "/result", "");
+    expect(heldFor(held, "/result")).toBe(KE);
+    expect(heldFor(holdNext(holdNext(null, "/result", KE), "/result", "#"), "/result")).toBe(KE);
+  });
+
+  it("drops it when another page is opened signed out", () => {
+    expect(holdNext(holdNext(null, "/result", KE), "/pilot", "")).toBeNull();
+  });
+
+  it("replaces it with a newer fragment", () => {
+    const held = holdNext(holdNext(null, "/result", KE), "/result", "#v=1&m=pbt&a=nnnnnnnnnnnnnnn");
+    expect(heldFor(held, "/result")).toBe("#v=1&m=pbt&a=nnnnnnnnnnnnnnn");
   });
 });
 

@@ -17,7 +17,7 @@ export function WhoIsSignedIn() {
     signOut();
     // On a gated page, RoleGate now sees "signed out" and goes to /login?next=<this page>, as for
     // any signed-out visit. Pushing /login here as well would race with it.
-    if (!(GATED_ROUTES as readonly string[]).includes(pathname)) router.push("/login");
+    if (pathname !== "/login" && !(GATED_ROUTES as readonly string[]).includes(pathname)) router.replace("/login");
   };
 
   return (

@@ -3,7 +3,6 @@
 // Placeholder until ticket 8 builds the screening form. Shows the mode, so the move of a
 // PBT officer from KE mode to /screen?mode=pbt can be seen.
 
-import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLang } from "../providers";
 import { Placeholder } from "../components/Placeholder";
@@ -11,10 +10,9 @@ import { RoleGate } from "../components/RoleGate";
 
 export default function ScreenPage() {
   return (
+    // RoleGate's Suspense boundary also covers useSearchParams below.
     <RoleGate route="/screen">
-      <Suspense fallback={null}>
-        <ScreenPlaceholder />
-      </Suspense>
+      <ScreenPlaceholder />
     </RoleGate>
   );
 }

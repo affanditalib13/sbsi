@@ -127,9 +127,10 @@ export const TEXT = {
     bm: "Satu klik, supaya penyemak dapat melihat setiap peranan. Persona ilustrasi.",
   },
   li_acc: { en: "Who can open what", bm: "Siapa boleh membuka apa" },
+  // Reworded from the mockup so the allow list does not read as a working control in the demo.
   li_accn: {
-    en: "A .gov.my email gets the PBT officer role. KE officers and the pilot lead are on an allow list kept by the pilot lead.",
-    bm: "E-mel .gov.my diberi peranan pegawai PBT. Pegawai KE dan ketua rintis disenaraikan dalam senarai dibenarkan yang diselenggara oleh ketua rintis.",
+    en: "In the real tool, a .gov.my email gets the PBT officer role, and KE officers and the pilot lead are on an allow list kept by the pilot lead. In this demo, anyone can type the demo emails above.",
+    bm: "Dalam alat sebenar, e-mel .gov.my diberi peranan pegawai PBT, dan pegawai KE serta ketua rintis disenaraikan dalam senarai dibenarkan yang diselenggara oleh ketua rintis. Dalam demo ini, sesiapa sahaja boleh menaip e-mel demo di atas.",
   },
   ac_h: { en: "Screen", bm: "Skrin" },
   ac1: { en: "PBT self-check and its result", bm: "Semakan kendiri PBT dan keputusannya" },
@@ -163,7 +164,6 @@ export const TEXT = {
   dn_sw: { en: "Sign in as another role", bm: "Log masuk sebagai peranan lain" },
 
   // Ticket 7: screen names, for "Sign in to open {s}".
-  scr_start: { en: "the start page", bm: "halaman mula" },
   scr_screenPbt: { en: "the PBT self-check", bm: "semakan kendiri PBT" },
   scr_screenKe: { en: "KE mode", bm: "mod KE" },
   scr_result: { en: "the result", bm: "keputusan" },
@@ -202,7 +202,7 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "ac_keres",
   "dn_p",
   "dn_demo",
-  "scr_start",
+  "li_accn",
   "scr_screenPbt",
   "scr_screenKe",
   "scr_result",

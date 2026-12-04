@@ -474,6 +474,9 @@ input[aria-invalid="true"] {
   max-width: 560px;
   margin: 20px auto;
 }
+.err h1:focus {
+  outline: none;
+}
 .err .row {
   justify-content: center;
   margin-top: 18px;

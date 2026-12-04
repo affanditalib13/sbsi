@@ -90,3 +90,21 @@ export function roleForEmail(email: string): Role {
 export function isDemoCode(code: string): boolean {
   return /^\d{6}$/.test(code.replace(/\s/g, ""));
 }
+
+/** A shared link's "#" fragment, held in page memory while the officer signs in. */
+export type HeldFragment = { path: string; fragment: string } | null;
+
+/**
+ * The held fragment after a page asks to hold `fragment` for `path`. An empty fragment for the
+ * same path keeps what is held, so a second run of the page's effect, after the address has
+ * already moved to /login, cannot wipe the answers. Sign-out and sign-in clear it.
+ */
+export function holdNext(prev: HeldFragment, path: string, fragment: string): HeldFragment {
+  if (fragment && fragment !== "#") return { path, fragment };
+  return prev && prev.path === path ? prev : null;
+}
+
+/** The fragment to put back after sign-in on `path`: only one held for that same page. */
+export function heldFor(held: HeldFragment, path: string): string {
+  return held && held.path === path ? held.fragment : "";
+}
