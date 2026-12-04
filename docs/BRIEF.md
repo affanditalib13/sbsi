@@ -60,7 +60,7 @@ Part A is the one-page brief, in the shape the *Build With Me* book uses. Part B
 
 ## Sign-in and roles
 
-**In the prototype (until the defence) this is a demo.** The sign-in page offers three demo officers in one click, or an email step and a code step. The email step only checks that the address looks like a `.gov.my` address, and any 6-digit code works. The role lives in page memory, so a refresh or a typed address signs you out. The page says "Demo sign-in" on screen. The rules below describe real sign-in, planned for after 7 January 2027.
+**In the prototype (until the defence) this is a demo.** The sign-in page offers three demo officers in one click, or an email step and a code step. The email step only checks that the address looks like a `.gov.my` address and picks the role from a demo allow list (PBT officer by default), and any 6-digit code works. The role lives in page memory, so a refresh or a typed address signs you out. The page says "Demo sign-in" on screen. The rules below describe real sign-in, planned for after 7 January 2027.
 
 | Role | Who | Can open |
 |---|---|---|
@@ -136,18 +136,18 @@ Each question and help text is held in English and Bahasa Malaysia. The BM text 
 
 **Wording may change.** Eight questions use "Does it lack..." (E2, E3, W3, WS2, C2, L1, L2, L3). If testing with a KE officer shows people answer them the wrong way round, they switch to "Is ... missing?" wording (listed in `SBSI_MVP_Brief_v3.md`, section 4). Keep both wordings in config so the switch is a one-line change with no change to scoring. The help text stays the same for both wordings.
 
-The English "missing" wording comes from `SBSI_MVP_Brief_v3.md`. The mockup has no BM version, so the BM below is a **draft to be confirmed by a BM reader** (with the wording test, ticket 14). Until then it is only used if `WORDING` is switched to `"missing"`.
+The English "missing" wording comes from `SBSI_MVP_Brief_v3.md`. The mockup has no BM version, so the BM below is a **draft**. A Bahasa Malaysia reader chosen by Affandi (ideally a KE or PBT officer) confirms or corrects it before the wording test. Ticket 3 puts it in config marked as a draft. Until then it is only used if `WORDING` is switched to `"missing"`.
 
 | ID | "Missing" wording (EN) | "Missing" wording (BM, draft) |
 |---|---|---|
-| E2 | Is an energy-saving measure missing from the proposal? | Adakah langkah penjimatan tenaga tiada dalam cadangan ini? |
-| E3 | Is a feasible renewable energy option missing? | Adakah pilihan tenaga boleh baharu yang boleh dilaksanakan tiada dalam cadangan ini? |
-| W3 | Is a water-saving measure missing from the proposal? | Adakah langkah penjimatan air tiada dalam cadangan ini? |
-| WS2 | Is a waste-handling plan missing? | Adakah pelan pengurusan sisa tiada dalam cadangan ini? |
-| C2 | Are climate-resilience features missing from the design? | Adakah ciri ketahanan iklim tiada dalam reka bentuk ini? |
-| L1 | Is an operating and maintenance cost estimate missing? | Adakah anggaran kos operasi dan penyelenggaraan tiada dalam cadangan ini? |
-| L2 | Is a funding source for those costs missing? | Adakah sumber pembiayaan bagi kos tersebut tiada dalam cadangan ini? |
-| L3 | Is an asset lifespan or renewal plan missing? | Adakah jangka hayat aset atau pelan pembaharuan tiada dalam cadangan ini? |
+| E2 | Is an energy-saving measure missing from the proposal? | Adakah langkah penjimatan tenaga tidak disertakan dalam cadangan ini? |
+| E3 | Is a feasible renewable energy option missing? | Adakah pilihan tenaga boleh baharu yang sesuai tidak disertakan? |
+| W3 | Is a water-saving measure missing from the proposal? | Adakah langkah penjimatan air tidak disertakan dalam cadangan ini? |
+| WS2 | Is a waste-handling plan missing? | Adakah pelan pengurusan sisa tidak disertakan? |
+| C2 | Are climate-resilience features missing from the design? | Adakah ciri ketahanan iklim tidak disertakan dalam reka bentuk ini? |
+| L1 | Is an operating and maintenance cost estimate missing? | Adakah anggaran kos operasi dan penyelenggaraan tidak disertakan? |
+| L2 | Is a funding source for those costs missing? | Adakah sumber pembiayaan bagi kos tersebut tidak disertakan? |
+| L3 | Is an asset lifespan or renewal plan missing? | Adakah jangka hayat aset atau pelan pembaharuan tidak disertakan? |
 
 ## Scoring and routing
 
@@ -161,7 +161,7 @@ E3, WS3 and C1 will often get Not sure, which adds points. Make Not sure answers
 ## Modes and share link
 
 - `/screen?mode=pbt` gives PBT self-check mode. Anything else gives KE mode. Show the mode clearly at the top.
-- Link format: `/result#v=1&m=pbt&a=yynuynnnyuynnyn`. `a` is 15 letters in config order (`y` Yes, `n` No, `u` Not sure). KE mode adds `b=1` or `b=0` and `n=` (the URL-encoded note). `v` is the format version: a link with any other version is never decoded, and shows "This link was made with an older version of SBSI". The answers go after `#`, so they are never sent to Vercel or its logs. Full spec in `ARCHITECTURE.md`.
+- Link format: `/result#v=1&m=pbt&a=yynuynnnyuynnyn`. `a` is 15 letters in config order (`y` Yes, `n` No, `u` Not sure). KE mode adds `b=1` or `b=0` and `n=` (the URL-encoded note). `v` is the format version: a link with any other version is never decoded, and shows "This link was made with a different version of SBSI". The answers go after `#`, so they are never sent to Vercel or its logs. Full spec in `ARCHITECTURE.md`.
 - A "Copy link" button on the result page.
 
 ## Stack
@@ -255,7 +255,7 @@ Each ticket has one outcome, acceptance checks, what is out, and its risk. Each 
 
 1. Update `BRIEF.md` and `ARCHITECTURE.md` to match the plan (documents only).
 2. Scaffold Next.js (strict TS, Vitest, lint, static export), `AGENTS.md` and `CLAUDE.md`, and deploy a "hello" page to Vercel with the mockup still at `/mockups`.
-3. `types.ts`, `criteria.ts` and `text.ts`: all 15 questions and B1 in EN and BM, both wordings, `LOW_MAX`, dimension names, and the shared labels (answers, ratings, routes, modes, roles). Labels used by only one page come with the ticket that builds that page.
+3. `types.ts`, `criteria.ts` and `text.ts`: all 15 questions and B1 in EN and BM, both wordings (the BM "missing" wording marked as a draft), `LOW_MAX`, dimension names, and the shared labels (answers, ratings, routes, modes, roles). Labels used by only one page come with the ticket that builds that page.
 4. `screen()` with the full test list in Part B (Automated tests).
 5. `share.ts` encode/decode with tests.
 6. Page frame: header, EN/BM switch, start page, not-found page and "Something went wrong" page.

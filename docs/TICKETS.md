@@ -6,7 +6,7 @@ Issue numbers run two ahead of ticket numbers (ticket 1 is issue #3). Update the
 
 | Ticket | Issue | What it delivers | Depends on | Target | Status |
 |---|---|---|---|---|---|
-| 1 | [#3](https://github.com/affanditalib13/sbsi/issues/3) | Update BRIEF and ARCHITECTURE to match the agreed plan | None | 3 Dec | Done (PR #2, #18) |
+| 1 | [#3](https://github.com/affanditalib13/sbsi/issues/3) | Update BRIEF and ARCHITECTURE to match the agreed plan | None | 3 Dec | Done (PR #2, #18). Review fixes in PR #19 |
 | 2 | [#4](https://github.com/affanditalib13/sbsi/issues/4) | Scaffold Next.js and deploy a first page to Vercel | #3 | early Dec | Done (PR #17) |
 | 3 | [#5](https://github.com/affanditalib13/sbsi/issues/5) | Put the 15 questions, B1 and the shared labels in config (EN and BM) | #4 | early Dec | Open |
 | 4 | [#6](https://github.com/affanditalib13/sbsi/issues/6) | Build the scoring rules, screen(), with tests | #5 | early Dec | Open |

@@ -66,7 +66,7 @@ Two arrows only: GitHub to Vercel (code), and Vercel to the browser (static file
 
 | Route | File | What it does | Who can open it |
 |---|---|---|---|
-| `/login` | `src/app/login/page.tsx` | Demo sign-in: three demo officers in one click, or an email step (checks only that it looks like a `.gov.my` address) and a code step where any 6 digits work. Labelled "Demo sign-in" on screen. Returns to `?next=` after sign-in (section 5). | Everyone |
+| `/login` | `src/app/login/page.tsx` | Demo sign-in: three demo officers in one click, or an email step (checks only that it looks like a `.gov.my` address, then picks the role from a demo allow list, PBT officer by default) and a code step where any 6 digits work. Labelled "Demo sign-in" on screen. Returns to `?next=` after sign-in (section 5). | Everyone |
 | `/` | `src/app/page.tsx` | Start page: what SBSI does, choose KE mode or PBT self-check. | All roles |
 | `/screen` | `src/app/screen/page.tsx` | The form. Reads `?mode=pbt` to choose the mode. Shows 15 questions grouped by dimension, plus B1 in KE mode. "See result" is disabled until every required answer is given. | All roles. A PBT officer without `?mode=pbt` is moved to PBT mode (the address is replaced with `?mode=pbt` and the banner shows it). |
 | `/screen?mode=pbt` | same | PBT self-check mode. B1 is not rendered. A banner says which mode is active. | All roles |
@@ -143,14 +143,18 @@ export const TEXT = {
   rating_Low:     { en: "Low",              bm: "Rendah" },
   // ... rating_Moderate, rating_High, route labels, mode names, role names
   route_low:      { en: "Low exposure",     bm: "Pendedahan Rendah" },
-  why_total:      { en: "The total is above {x}.", bm: "Jumlah skor melebihi {x}." },  // {x} filled in by the page
+  route_higher:   { en: "Higher exposure",  bm: "Pendedahan Lebih Tinggi" },
 } satisfies Record<string, Text>;
 export type TextKey = keyof typeof TEXT;
+
+// How a page turns a screen() value into a label key:
+export const ratingKey = (r: Rating): TextKey => `rating_${r}`;
+export const ROUTE_KEY: Record<Route, TextKey> = { "Low exposure": "route_low", "Higher exposure": "route_higher" };
 ```
 
 - One flat object of `Text` pairs, so the "every label has EN and BM" test is one loop.
 - Ticket 3 adds the labels shared by several pages: answers, ratings, routes, modes and roles. Each later ticket adds the labels for the page it builds, copied from the mockup.
-- Placeholders such as `{x}` and `{n}` are filled in by the page, never by `lib`.
+- Page messages may hold placeholders such as `{x}` and `{n}` (for example "The total is above {x}."). The page fills them in, never `lib`.
 
 ### Types (`src/lib/types.ts`)
 
@@ -223,7 +227,7 @@ Route labels such as "Low exposure" are keys. The page shows them in the chosen 
 3. If `ok` is true, it calls `screen(answers, burden)` and renders the total, route, five ratings, triggers, follow-up list, and (KE mode) B1 and its note.
 
 **Signing in (demo)**
-1. A page opened while signed out sends the officer to `/login?next=<path>`. `next` carries only the path and query (for example `/result` or `/screen?mode=pbt`), never the `#` fragment, because the query is sent to the server and the fragment holds answers.
+1. A page opened while signed out sends the officer to `/login?next=<path>`. `next` carries only the path and query (for example `/result` or `/screen?mode=pbt`), never the `#` fragment, because the query is sent to the server and the fragment holds answers. `next` must start with a single `/` and be one of the routes in section 3; anything else (such as `//other.site` or a full address) goes to `/`.
 2. If the page had a fragment, `RoleGate` keeps it in the sign-in context (page memory) and puts it back on the address after sign-in. The move to `/login` and back is an in-app navigation, so page memory survives it. A refresh on the sign-in page loses the fragment: the officer opens the link again.
 3. Choosing a demo officer sets the role in React context (page memory). Nothing is sent or stored, and a refresh or a typed address signs out.
 4. Each page checks `access.ts` (section 12). A role that cannot open the page sees "Your role cannot open this screen". A PBT officer on `/screen` without `?mode=pbt` is moved to PBT mode instead. This is a demo of the rule, not a control.
@@ -267,7 +271,7 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 |---|---|
 | Empty, or no `v` | `missing` |
 | A key appears twice, or a part has no `=` | `badFormat` |
-| `v` is not `1` | `badVersion` (shows the older-version message) |
+| `v` is not `1` | `badVersion` (shows the different-version message) |
 | `m` missing, or not `ke` / `pbt` | `badMode` |
 | `a` missing, or not 15 characters | `badLength` |
 | `a` has a letter other than `y`, `n`, `u` | `badLetter` |
@@ -285,7 +289,7 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 | What goes wrong | What the officer sees |
 |---|---|
 | Broken or edited link (any `decode()` failure except `badVersion`) | "This link is incomplete or broken." plus "Start a new screen" |
-| Link from an older version (`badVersion`) | "This link was made with an older version of SBSI." plus "Start a new screen" |
+| Link from another version (`badVersion`) | "This link was made with a different version of SBSI." plus "Start a new screen" |
 | Unknown page | The not-found page |
 | Copy to clipboard fails | "Copy failed. Select the address bar and copy it." |
 | Role cannot open a page | "Your role cannot open this screen" and a link to the start page |
@@ -408,7 +412,7 @@ The prototype copies the mockup's demo sign-in: `src/config/access.ts` holds the
 ```
 Browser --/login--> sign-in service (email code)  --> session cookie
 Browser --any page--> Next.js proxy.ts: valid session? role allowed for this route?
-                         no session  -> /login?next=<route>
+                         no session  -> /login?next=<path and query only; the # fragment stays in the browser>
                          wrong role  -> "Your role cannot open this screen"
                          ok          -> static page, then everything runs in the browser as before
 ```
