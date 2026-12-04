@@ -4,7 +4,7 @@ A small tool that screens local authority (PBT) development projects for sustain
 
 ## What is here
 
-- `src/app/`: the Next.js app. For now it is a placeholder start page; the real screens come ticket by ticket (`docs/TICKETS.md`).
+- `src/app/`: the Next.js app. It has the page frame (header with the EN / BM switch), the start page and the not-found and error pages; the other screens come ticket by ticket (`docs/TICKETS.md`).
 - `public/mockups/`: the clickable mockup (EN / BM, demo sign-in with three roles), served at `/mockups`. The sign-in is a mockup: nothing is sent or checked.
 - `docs/BRIEF.md`: the one-page brief and build reference.
 - `docs/ARCHITECTURE.md`: how the parts fit together.

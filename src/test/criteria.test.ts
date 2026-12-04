@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ALT_TEXT_BM_IS_DRAFT, BURDEN_QUESTION, DIMENSIONS, LOW_MAX, QUESTIONS, WORDING } from "../config/criteria";
-import { ROUTE_KEY, TEXT, ratingKey } from "../config/text";
+import { NOT_IN_MOCKUP, ROUTE_KEY, TEXT, ratingKey } from "../config/text";
 import type { Rating, Route, Text } from "../lib/types";
 
 const ORDER = ["E1", "E2", "E3", "W1", "W2", "W3", "WS1", "WS2", "WS3", "C1", "C2", "C3", "L1", "L2", "L3"];
@@ -68,6 +68,13 @@ describe("text.ts", () => {
     }
   });
 
+  it("uses the same {placeholders} in EN and BM", () => {
+    const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+    for (const [key, t] of Object.entries(TEXT)) {
+      expect(holes(t.bm), key).toEqual(holes(t.en));
+    }
+  });
+
   it("maps every rating and route to a label that exists", () => {
     for (const r of ["Low", "Moderate", "High"] as Rating[]) {
       expect(TEXT[ratingKey(r)].en).toBe(r);
@@ -109,7 +116,20 @@ describe("matches its source (mockup, BRIEF.md)", () => {
 
   it("shared labels match the mockup", () => {
     for (const [key, t] of Object.entries(TEXT)) {
+      if ((NOT_IN_MOCKUP as readonly string[]).includes(key)) continue;
       expect(mockup, key).toContain(pair(t));
     }
+  });
+
+  it("lists only real labels as not in the mockup, and none of them is in it after all", () => {
+    for (const key of NOT_IN_MOCKUP) {
+      expect(TEXT[key], key).toBeDefined();
+      expect(mockup, key).not.toContain(pair(TEXT[key]));
+    }
+  });
+
+  it("never presents sign-in as a check (AGENTS.md: sign-in is a labelled demo)", () => {
+    expect(TEXT.f3.en).toContain("Sign-in is a demo");
+    expect(TEXT.f3.en).not.toContain("checks who you are");
   });
 });
