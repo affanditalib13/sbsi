@@ -32,6 +32,16 @@ describe("project setup", () => {
     expect(readFileSync("src/app/layout.tsx", "utf8")).not.toContain("RoleGate");
   });
 
+  // A page inside RoleGate must show only the link the gate checked (useCheckedHash), so a PBT
+  // officer can never see a KE-mode result the gate has not yet re-checked.
+  it("reads the result link only through RoleGate's useCheckedHash", () => {
+    for (const f of ["src/app/result/page.tsx"]) {
+      const src = readFileSync(f, "utf8").replace(/\/\/.*$/gm, "");
+      expect(src, f).toContain("useCheckedHash()");
+      expect(src, f).not.toMatch(/location\.hash|window\.location/);
+    }
+  });
+
   it("loads no font or script from another site at run time", () => {
     for (const f of ["src/app/layout.tsx", "src/app/global-error.tsx"]) {
       const src = readFileSync(f, "utf8");
