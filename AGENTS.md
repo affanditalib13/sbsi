@@ -10,7 +10,7 @@ Start every session by reading `docs/BRIEF.md` and this file. `docs/ARCHITECTURE
 - screen() stays pure, and every change to it comes with a Vitest test.
 - Don't add a new library without asking.
 - Before any delete, overwrite or bulk edit, tell me what changes, what could be lost and how to undo it.
-- Explain each change in plain English before committing. Never merge to main yourself.
+- Explain each change in plain English before committing. You may merge a pull request to main yourself once lint and tests pass, the Vercel preview builds, and a different model's review is clean (every finding fixed or answered). Then tell me what went live. Never merge with a failing check, and never push or force-push straight to main.
 
 ## Commands
 
