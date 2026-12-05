@@ -1109,6 +1109,150 @@ textarea:focus-visible {
   }
 }
 
+/* net burden worksheet (ticket 12), ported from the mockup */
+.bgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 28px;
+  align-items: start;
+}
+/* Positioned, so the hidden screen-reader label in the last header stays inside the scroll box
+   instead of widening the page on a phone. */
+.burden .scroll {
+  position: relative;
+}
+.ws {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+.ws th,
+.ws td {
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.ws thead th {
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 600;
+}
+.ws td.n,
+.ws th.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ws td.hrs {
+  padding-top: 18px;
+}
+.ws input,
+.ws select {
+  font: 16px var(--text-font);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 8px;
+  min-height: 44px;
+}
+.ws input.wsname {
+  width: 100%;
+  min-width: 10em;
+}
+.ws input.wsnum {
+  width: 5.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ws input:focus-visible,
+.ws select:focus-visible,
+.burden .scroll:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 1px;
+}
+.ws .x {
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 20px;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.ws .x:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: -3px;
+}
+.burden .row {
+  margin-top: 4px;
+}
+.burden .actions {
+  margin-top: 20px;
+}
+.net {
+  border: 3px solid var(--lo);
+  background: var(--lobg);
+  border-radius: 12px;
+  padding: 20px;
+  position: sticky;
+  top: 12px;
+}
+.net.fail {
+  border-color: var(--hi);
+  background: var(--hibg);
+}
+.net p {
+  margin: 0 0 10px;
+}
+.net .nh {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.net .big {
+  font: 700 clamp(40px, 6vw, 60px) / 1 var(--display-font);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.net .verdict {
+  font: 700 22px var(--display-font);
+  margin: 6px 0 14px;
+}
+.net .sum {
+  font-variant-numeric: tabular-nums;
+}
+.scale {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+.scale div {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+}
+.scale i {
+  display: block;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--g2);
+}
+.scale i.c {
+  background: var(--coral);
+}
+@media (max-width: 860px) {
+  .bgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .net {
+    position: static;
+  }
+}
+
 @media print {
   /* Always print light, even when the device is in dark mode. */
   :root {
@@ -1190,6 +1334,48 @@ textarea:focus-visible {
   .heat tr,
   .hbar {
     break-inside: avoid;
+  }
+  /* Net burden worksheet: boxes print as plain figures, one column, verdict colours kept. */
+  .bgrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .burden .scroll {
+    overflow: visible;
+  }
+  .ws {
+    font-size: 12px;
+  }
+  .ws th,
+  .ws td {
+    padding: 4px;
+  }
+  .ws td.hrs {
+    padding-top: 4px;
+  }
+  .ws input,
+  .ws select {
+    border: 0;
+    background: none;
+    padding: 0;
+    min-height: 0;
+    font-size: 12px;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  /* An input cannot wrap, so a long step name prints from its text twin instead. */
+  .ws input.wsname {
+    display: none;
+  }
+  .ws tr,
+  .net {
+    break-inside: avoid;
+  }
+  .net,
+  .scale i {
+    position: static;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
 

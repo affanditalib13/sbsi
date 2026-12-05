@@ -82,3 +82,21 @@ export interface PilotFigures {
   dimensions: Record<Dimension, { high: number; moderate: number }>;
   results: PilotResult[]; // in CSV order
 }
+
+// Ticket 12: the net burden worksheet (ARCHITECTURE.md section 5, "Net burden worksheet").
+
+/** Where the dashboard's rows came from: the 12 samples, a loaded file or pasted text. */
+export type PilotSource = "sample" | "file" | "paste";
+
+export type BurdenKind = "added" | "saved";
+
+/** The step "Fill from pilot dashboard" writes into. */
+export type FillTarget = "screen" | "followUp" | "lowAppraisal";
+
+/** One intake step, costed with the Standard Cost Model. Figures are 0 or more. */
+export interface BurdenStep {
+  kind: BurdenKind;
+  timePerCase: number; // hours
+  casesPerYear: number;
+  officers: number;
+}

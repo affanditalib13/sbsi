@@ -3,11 +3,13 @@
 // The pilot dashboard (ticket 11; ARCHITECTURE.md sections 3 and 5, decision D9). Pilot lead only.
 // Starts with the 12 sample applications, clearly labelled. The pilot lead can load a CSV file or
 // paste rows instead. The file is read in this browser with File.text(): nothing is uploaded,
-// sent or saved, so a refresh goes back to the samples.
+// sent or saved, so a refresh goes back to the samples. The rows on show live in providers.tsx
+// (ticket 12), so the net burden worksheet can fill from the same figures in this visit.
 //
 // Every figure comes from pilotFigures() in pilot.ts, which scores each row with screen().
 // The bars are plain CSS and hidden from screen readers; each row also says its figures in text.
 
+import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
 import { DIMENSIONS, LOW_MAX, QUESTIONS } from "@/config/criteria";
 import { PILOT_SAMPLE } from "@/config/pilotSample";
@@ -16,22 +18,21 @@ import { questionText } from "@/lib/form";
 import {
   PILOT_MAX_BYTES,
   PILOT_MAX_ROWS,
+  SAMPLE_ROWS,
   minutesAndSeconds,
   parsePilotCsv,
   pilotFigures,
   sampleCsv,
   shortList,
 } from "@/lib/pilot";
-import type { Dimension, PilotRow, Route } from "@/lib/types";
-import { useLang } from "../providers";
+import type { Dimension, PilotRow, PilotSource, Route } from "@/lib/types";
+import { useLang, usePilotData } from "../providers";
 import { RoleGate } from "../components/RoleGate";
 
-type Source = "sample" | "file" | "paste";
 type T = (key: TextKey, vars?: Record<string, string | number>) => string;
 /** A message, built when shown, so it follows the EN / BM switch. */
 type Msg = (t: T) => string;
 
-const SAMPLE_ROWS = parsePilotCsv(sampleCsv()).rows;
 const SAMPLE_NAME = new Map(PILOT_SAMPLE.map((s) => [s.ref, s.project]));
 // The paste box starts with the header and the first 3 samples, as an example of the format.
 const PASTE_EXAMPLE = sampleCsv().split("\n").slice(0, 4).join("\n");
@@ -46,7 +47,7 @@ export default function PilotPage() {
 
 function Dashboard() {
   const { t, lang } = useLang();
-  const [data, setData] = useState<{ source: Source; rows: PilotRow[] }>({ source: "sample", rows: SAMPLE_ROWS });
+  const { data, setData } = usePilotData();
   // Shown next to the control that was used: the file button at the top, or the paste box.
   const [msg, setMsgState] = useState<{ at: "top" | "paste"; m: Msg } | null>(null);
   const [paste, setPaste] = useState(PASTE_EXAMPLE);
@@ -65,7 +66,7 @@ function Dashboard() {
   };
 
   /** Reads CSV text. Keeps what is on screen if nothing in it is usable. */
-  function load(text: string, source: Source) {
+  function load(text: string, source: Exclude<PilotSource, "sample">) {
     const setMsg = (m: Msg) => setMsgState({ at: source === "paste" ? "paste" : "top", m });
     const { rows, badLines, tooLarge } = parsePilotCsv(text);
     if (tooLarge) {
@@ -142,10 +143,16 @@ function Dashboard() {
           </h1>
           <p className="lede">{t("d_sub", { low: f.lowCount, n, x: LOW_MAX, a: f.matchCount })}</p>
         </div>
-        <label className="btn filebtn noprint">
-          {t("d_load")}
-          <input type="file" accept=".csv,.txt,text/csv,text/plain" className="sr" onChange={onFile} />
-        </label>
+        <div className="row noprint">
+          <label className="btn filebtn">
+            {t("d_load")}
+            <input type="file" accept=".csv,.txt,text/csv,text/plain" className="sr" onChange={onFile} />
+          </label>
+          {/* An in-app link keeps the loaded rows: a typed address reloads the page (ticket 12). */}
+          <Link className="btn" href="/burden">
+            {t("d_toburden")}
+          </Link>
+        </div>
       </div>
       <p className="note">
         {data.source === "sample" ? t("d_src_s") : t(data.source === "file" ? "d_src_f" : "d_src_p", { n })}

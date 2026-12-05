@@ -402,6 +402,89 @@ export const TEXT = {
   // Read by screen readers in each chart row; the bars themselves are hidden from them.
   d_bar_sr: { en: "{name}: total {t} of {max}, {route}", bm: "{name}: jumlah {t} daripada {max}, {route}" },
   d_dim_sr: { en: "{h} High, {m} Moderate", bm: "{h} Tinggi, {m} Sederhana" },
+  // Ticket 12: the net burden worksheet, copied from the mockup word for word, except where marked.
+  // Its heading is ac5: in BM, "net burden worksheet" stays in English (agreed 5 December 2026).
+  w_lede: { en: "Standard Cost Model: hours per year = time per case × cases per year × officers. Net burden = added − saved. Act 867 (One-In-One-Out) is met when the net is zero or less.", bm: "Model Kos Standard: jam setahun = masa bagi setiap kes × bilangan kes setahun × bilangan pegawai. Beban bersih = ditambah − dijimatkan. Akta 867 (Satu Masuk, Satu Keluar) dipatuhi apabila beban bersih sifar atau kurang." },
+  w_step: { en: "Step", bm: "Langkah" },
+  w_kind: { en: "Added or saved", bm: "Ditambah atau dijimatkan" },
+  w_t: { en: "Time per case (h)", bm: "Masa setiap kes (jam)" },
+  w_c: { en: "Cases per year", bm: "Kes setahun" },
+  w_o: { en: "Officers", bm: "Pegawai" },
+  w_h: { en: "Hours per year", bm: "Jam setahun" },
+  w_added: { en: "Added", bm: "Ditambah" },
+  w_saved: { en: "Saved", bm: "Dijimatkan" },
+  w_add: { en: "Add a step", bm: "Tambah langkah" },
+  w_pilot: { en: "Fill from pilot dashboard", bm: "Isi daripada papan pemuka rintis" },
+  w_reset: { en: "Reset sample", bm: "Set semula sampel" },
+  w_hint: { en: "Sample figures. Replace them with the median screen time from UAT, KE's yearly application count and the officers' own estimates of time saved.", bm: "Angka sampel. Gantikan dengan masa saringan median daripada UAT, bilangan permohonan tahunan KE dan anggaran masa yang dijimatkan oleh pegawai sendiri." },
+  w_restored: { en: "Sample figures restored.", bm: "Angka sampel telah dipulihkan." },
+  w_filled: { en: "Filled from the pilot: median screen time {m} ({h} h), {u}% of cases with Not sure answers, {l}% routed Low exposure, applied to {c} cases a year.", bm: "Diisi daripada rintis: masa saringan median {m} ({h} jam), {u}% kes mempunyai jawapan Tidak pasti, {l}% disalurkan ke Pendedahan Rendah, digunakan pada {c} kes setahun." },
+  n_h: { en: "Net burden", bm: "Beban bersih" },
+  n_ok: { en: "One-In-One-Out met", bm: "Satu Masuk, Satu Keluar dipatuhi" },
+  n_bad: { en: "Adds net burden", bm: "Menambah beban bersih" },
+  n_sum: { en: "{a} h added − {s} h saved per year", bm: "{a} jam ditambah − {s} jam dijimatkan setahun" },
+  w_hr: { en: "h", bm: "jam" },
+  n_okp: { en: "The screen saves more officer time than it adds, so it can go to the panel as burden-neutral.", bm: "Saringan ini menjimatkan lebih banyak masa pegawai daripada yang ditambah, jadi ia boleh dibentangkan kepada panel sebagai tidak menambah beban." },
+  n_badp: { en: "Find steps to merge or remove, or check the estimates, before claiming One-In-One-Out.", bm: "Kenal pasti langkah untuk digabungkan atau dihapuskan, atau semak semula anggaran, sebelum menuntut pematuhan Satu Masuk, Satu Keluar." },
+  w_s1: { en: "Complete the SBSI screen", bm: "Melengkapkan saringan SBSI" },
+  w_s2: { en: "Follow up Not sure items with the PBT", bm: "Membuat susulan item Tidak pasti dengan PBT" },
+  w_s3: { en: "Collect new information flagged by B1", bm: "Mengumpul maklumat baharu yang ditanda oleh B1" },
+  w_s4: { en: "Ad hoc sustainability queries sent back to the PBT", bm: "Pertanyaan ad hoc berkaitan kelestarian yang dihantar semula kepada PBT" },
+  w_s5: { en: "Full appraisal effort on Low exposure projects", bm: "Usaha penilaian penuh bagi projek Pendedahan Rendah" },
+  // Not in the mockup, or reworded from it. BM is a draft.
+  n_evenp: {
+    en: "The screen saves as much officer time as it adds, so it can go to the panel as burden-neutral.",
+    bm: "Saringan ini menjimatkan masa pegawai sebanyak yang ditambah, jadi ia boleh dibentangkan kepada panel sebagai tidak menambah beban.",
+  },
+  // Each box is named with its column and step, so a screen reader can tell the rows apart.
+  // Links between the dashboard and the worksheet: an in-app move keeps a loaded pilot file.
+  d_toburden: { en: "Open the net burden worksheet", bm: "Buka net burden worksheet" },
+  w_topilot: { en: "Back to the pilot dashboard", bm: "Kembali ke papan pemuka rintis" },
+  w_lab: { en: "{f}, step {n}", bm: "{f}, langkah {n}" },
+  w_name: { en: "Step name", bm: "Nama langkah" },
+  w_del_n: { en: "Remove step {n}", bm: "Buang langkah {n}" },
+  w_noname: { en: "(no name)", bm: "(tiada nama)" },
+  w_copy: { en: "Copy figures", bm: "Salin angka" },
+  w_copied: {
+    en: "Figures copied. Paste them into a document or a spreadsheet.",
+    bm: "Angka telah disalin. Tampalkannya ke dalam dokumen atau hamparan.",
+  },
+  w_copyfail: {
+    en: "Copying did not work in this browser. Print the page instead.",
+    bm: "Penyalinan tidak berjaya dalam pelayar ini. Cetak halaman ini sebagai ganti.",
+  },
+  w_bad: {
+    en: "Some figures are not a number from 0 to 1,000,000, so they count as 0. Check the marked boxes.",
+    bm: "Sesetengah angka bukan nombor dari 0 hingga 1,000,000, jadi ia dikira sebagai 0. Semak kotak yang ditanda.",
+  },
+  w_from_s: {
+    en: " Pilot figures: the 12 sample applications on the dashboard, not real proposals.",
+    bm: " Angka rintis: 12 permohonan sampel di papan pemuka, bukan cadangan sebenar.",
+  },
+  w_from_f: {
+    en: " Pilot figures: {n} applications from the file loaded on the dashboard in this visit.",
+    bm: " Angka rintis: {n} permohonan daripada fail yang dimuat di papan pemuka dalam lawatan ini.",
+  },
+  w_from_p: {
+    en: " Pilot figures: {n} applications pasted on the dashboard in this visit.",
+    bm: " Angka rintis: {n} permohonan yang ditampal di papan pemuka dalam lawatan ini.",
+  },
+  w_skip: {
+    en: " Not filled, because the step was removed: {steps}.",
+    bm: " Tidak diisi kerana langkah telah dibuang: {steps}.",
+  },
+  w_norows: {
+    en: "Nothing was filled: the pilot dashboard has no applications.",
+    bm: "Tiada apa-apa diisi: papan pemuka rintis tiada permohonan.",
+  },
+  w_noscreen: {
+    en: "Nothing was filled. The step “{step}” was removed, and the pilot figures are applied to its cases per year. Reset the sample to bring it back.",
+    bm: "Tiada apa-apa diisi. Langkah “{step}” telah dibuang, dan angka rintis digunakan pada bilangan kes setahunnya. Set semula sampel untuk mengembalikannya.",
+  },
+  w_nocases: {
+    en: "Nothing was filled. Enter the cases per year for “{step}” first: the other figures are worked out from it.",
+    bm: "Tiada apa-apa diisi. Masukkan bilangan kes setahun bagi “{step}” dahulu: angka lain dikira daripadanya.",
+  },
 } satisfies Record<string, Text>;
 
 // Labels that are not in the mockup (new, or reworded on purpose). Their BM is a draft for
@@ -466,6 +549,25 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "d_readfail",
   "d_bar_sr",
   "d_dim_sr",
+  // Ticket 12
+  "n_evenp",
+  "d_toburden",
+  "w_topilot",
+  "w_lab",
+  "w_name",
+  "w_del_n",
+  "w_noname",
+  "w_copy",
+  "w_copied",
+  "w_copyfail",
+  "w_bad",
+  "w_from_s",
+  "w_from_f",
+  "w_from_p",
+  "w_skip",
+  "w_norows",
+  "w_noscreen",
+  "w_nocases",
   // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
   // now differs from the mockup, which stays as it is. The English is unchanged.
   "mode_pbt",

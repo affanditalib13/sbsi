@@ -84,6 +84,9 @@ export function sampleCsv(): string {
   return ["ref,project,pbt,answers,minutes,officer_route", ...body].join("\n");
 }
 
+/** The 12 samples as rows: what the dashboard starts with, and goes back to on sign-out. */
+export const SAMPLE_ROWS: readonly PilotRow[] = parsePilotCsv(sampleCsv()).rows;
+
 function median(xs: number[]): number | null {
   if (xs.length === 0) return null;
   const s = [...xs].sort((a, b) => a - b);
@@ -92,7 +95,7 @@ function median(xs: number[]): number | null {
 }
 
 /** Runs screen() on every row and works out the dashboard figures. Zero rows give zeros. */
-export function pilotFigures(rows: PilotRow[]): PilotFigures {
+export function pilotFigures(rows: readonly PilotRow[]): PilotFigures {
   const results: PilotResult[] = rows.map((row) => {
     const result = screen(row.answers);
     // The same answers with every Not sure read as No, scored by screen() too.
