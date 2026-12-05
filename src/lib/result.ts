@@ -3,7 +3,7 @@
 // Scoring stays in screen.ts: these only read a ScreenResult or build the link.
 
 import { encode } from "./share";
-import type { ScreenResult, SharedScreen } from "./types";
+import type { Role, ScreenResult, SharedScreen } from "./types";
 
 /**
  * Which explanation goes under the route (mockup: why_lo, why_hi, why_tot):
@@ -42,4 +42,23 @@ export async function tryCopy(text: string, write: ((t: string) => Promise<void>
   } catch {
     return false;
   }
+}
+
+/**
+ * True when the page shows the shared-result view (ticket 10): a PBT-mode result read by a KE
+ * officer or the pilot lead. They get the "shared by a PBT officer" banner and, as B1 was not
+ * asked, "Continue in KE mode". The link cannot tell who made it, so a KE officer reading their
+ * own PBT self-check sees the same view.
+ */
+export function isSharedView(s: SharedScreen, role: Role | null | undefined): boolean {
+  return s.mode === "pbt" && (role === "ke" || role === "lead");
+}
+
+/**
+ * Where "Continue in KE mode" goes: the KE-mode form, with the 15 answers in a PBT-mode link
+ * after "#" (never sent to Vercel). The form reads it with prefillFrom() in form.ts. It never
+ * carries B1 or a note.
+ */
+export function continueHref(s: SharedScreen): string {
+  return `/screen#${encode({ mode: "pbt", answers: s.answers })}`;
 }

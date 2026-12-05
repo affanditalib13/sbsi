@@ -320,7 +320,7 @@ If the Next.js build is not stable by mid-December, run the same 15 questions an
 
 ## C11. Open points
 - Who at KE signs off the questions and threshold: name to be confirmed.
-- When KE opens a link from PBT mode, B1 is empty. Option: a "Continue in KE mode" button that pre-fills the answers and asks B1. Decide during ticket 10.
+- ~~When KE opens a link from PBT mode, B1 is empty.~~ Decided in ticket 10: built. A "Continue in KE mode" button on the shared result opens the KE form with the 15 answers filled in (still editable) and asks B1 (`ARCHITECTURE.md` section 5).
 - Confirm the Vercel plan suits a government pilot.
 - Test only with sample or anonymised projects.
 - Real sign-in after the defence (D7 in `ARCHITECTURE.md`): adds about 1 to 3 tickets, depending on the option (`ARCHITECTURE.md` section 12), and one outside service.

@@ -7,15 +7,18 @@
 //
 // The page reads the link only from useCheckedHash(), the fragment RoleGate checked, never from
 // the address itself, so it can only show a link the gate allowed for this role (ticket 7 rule).
-// The shared-result banner, every answer and "Continue in KE mode" come in ticket 10.
+//
+// Ticket 10: every result lists all 15 answers. A PBT-mode result read by KE or the pilot lead is
+// the shared-result view: a banner says a PBT officer shared it, and the B1 card says B1 was not
+// asked, with "Continue in KE mode" (the KE form with these 15 answers filled in).
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
 import { DIMENSIONS, LOW_MAX, QUESTIONS } from "@/config/criteria";
 import { ROUTE_KEY, ratingKey, type TextKey } from "@/config/text";
 import { questionText } from "@/lib/form";
-import { shareLink, tryCopy, whyRoute } from "@/lib/result";
+import { continueHref, isSharedView, shareLink, tryCopy, whyRoute } from "@/lib/result";
 import { screen } from "@/lib/screen";
 import { decode } from "@/lib/share";
 import type { AnswerValue, SharedScreen } from "@/lib/types";
@@ -87,6 +90,7 @@ function ResultView({ s }: { s: SharedScreen }) {
   // shows it; hiding it for the PBT role is a deliberate change (ARCHITECTURE.md section 5).
   const pbtReader = user?.role === "pbt";
   const askPbt = !pbtReader;
+  const shared = isSharedView(s, user?.role);
 
   // Print only. The link carries no date, so the screen shows none. Set again just before each
   // print (the Print button, Ctrl+P or the browser menu all send "beforeprint"), so a page left
@@ -125,8 +129,15 @@ function ResultView({ s }: { s: SharedScreen }) {
 
   return (
     <>
+      {shared && (
+        <p className="banner">
+          <b>{t("banner_h")}</b>
+          {t("banner")}
+        </p>
+      )}
       <div className="modebar">
         <span className={ke ? "pill" : "pill pbt"}>{t(ke ? "mode_ke" : "mode_pbt")}</span>
+        {shared && <span>{t("opened")}</span>}
         <span className="print-only">{t("printed", { date: printDate })}</span>
       </div>
 
@@ -180,6 +191,45 @@ function ResultView({ s }: { s: SharedScreen }) {
               <p className="note">{t("b1feeds")}</p>
             </div>
           )}
+          {/* Shared view: PBT self-check does not ask B1, so KE can go on in KE mode to answer it. */}
+          {shared && (
+            <div className="card">
+              <h2>{t("b1_h")}</h2>
+              <p className="b1-ans">
+                <b>{t("notans")}</b>
+                {t("notans2")}
+              </p>
+              <div className="noprint">
+                <Link className="btn pri" href={continueHref(s)} aria-describedby="cont-n">
+                  {t("cont")}
+                </Link>
+                <p className="note" id="cont-n">
+                  {t("cont_n")}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <div className="card answers">
+            <h2>{t("ans_h")}</h2>
+            {DIMENSIONS.map((d) => (
+              <Fragment key={d.id}>
+                <h3>{d.label[lang]}</h3>
+                <ul className="trig">
+                  {QUESTIONS.filter((q) => q.dimension === d.id).map((q) => {
+                    const a = ANSWER[valueOf.get(q.id)!];
+                    return (
+                      <li key={q.id}>
+                        <b>{q.id}</b>
+                        <span>{questionText(q)[lang]}</span>
+                        <span className={`ans ${a.cls}`}>{t(a.key)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Fragment>
+            ))}
+          </div>
         </div>
 
         <div>
