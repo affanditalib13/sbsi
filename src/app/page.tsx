@@ -44,9 +44,6 @@ function Start() {
         </Link>
       </div>
 
-      {/* Ticket 8 removes this note when /screen exists. */}
-      <p className="soon">{t("st_soon")}</p>
-
       <div className="facts">
         <div>
           <b>{t("f1h")}</b>
