@@ -31,6 +31,15 @@ export function useCheckedHash(): string {
   return h;
 }
 
+/**
+ * The site's origin (such as https://sbsi-nine.vercel.app), for the result page's "Copy link".
+ * Lives here because only this file may read the address. It returns the origin only, never
+ * the path or the "#" part: the link itself is rebuilt from the checked fragment (lib/result.ts).
+ */
+export function siteOrigin(): string {
+  return window.location.origin;
+}
+
 export function RoleGate(props: Props) {
   // useSearchParams needs a Suspense boundary in a static export.
   return (

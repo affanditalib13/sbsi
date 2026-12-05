@@ -165,9 +165,8 @@ export const TEXT = {
   scr_pilot: { en: "the pilot dashboard", bm: "papan pemuka rintis" },
   scr_burden: { en: "the net burden worksheet", bm: "net burden worksheet" },
 
-  // Ticket 7: placeholder pages until tickets 8 to 12 build them. Each ticket removes its own.
+  // Ticket 7: placeholder pages until tickets 10 to 12 build them. Each ticket removes its own.
   stub_screen: { en: "Screening form", bm: "Borang saringan" },
-  stub_result: { en: "Result", bm: "Keputusan" },
   stub_p: {
     en: "This screen is built in ticket {n}. Until then, the clickable mockup shows how it works.",
     bm: "Skrin ini dibina dalam tiket {n}. Sehingga itu, mockup boleh klik menunjukkan cara ia berfungsi.",
@@ -305,7 +304,6 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "scr_pilot",
   "scr_burden",
   "stub_screen",
-  "stub_result",
   "stub_p",
   // Ticket 8. fm_lede is the mockup text with its last sentence cut, so its BM is not a draft.
   "fm_lede",
