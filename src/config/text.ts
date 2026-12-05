@@ -18,7 +18,7 @@ export const TEXT = {
   route_higher: { en: "Higher exposure", bm: "Pendedahan Lebih Tinggi" },
 
   mode_ke: { en: "KE mode", bm: "Mod KE" },
-  mode_pbt: { en: "PBT self-check", bm: "Semakan kendiri PBT" },
+  mode_pbt: { en: "PBT self-check", bm: "Semakan oleh PBT" },
 
   role_pbt: { en: "PBT officer", bm: "Pegawai PBT" },
   role_ke: { en: "KE officer", bm: "Pegawai KE" },
@@ -26,12 +26,12 @@ export const TEXT = {
 
   // Ticket 6: header and footer, on every page.
   app_name: { en: "SBSI", bm: "SBSI" },
-  brand: { en: "Sustainability Budget Screening Instrument", bm: "Instrumen Saringan Bajet Kelestarian" },
+  brand: { en: "Sustainability Budget Screening Instrument", bm: "Instrumen Saringan Kemampanan" },
   lang_group: { en: "Language / Bahasa", bm: "Language / Bahasa" },
   foot_mockup: { en: "Clickable mockup", bm: "Mockup boleh klik" },
 
   // Ticket 6: start page.
-  st_h1: { en: "Screen a PBT project for sustainability exposure", bm: "Saring projek PBT bagi pendedahan kelestarian" },
+  st_h1: { en: "Screen a PBT project for sustainability exposure", bm: "Saring projek PBT bagi pendedahan kemampanan" },
   st_lede: {
     en: "Answer 15 Yes, No or Not sure questions about energy, water, waste, climate and life-cycle cost. SBSI gives a total out of 15 and a route, so appraisal effort goes where it matters. It takes about 5 minutes and nothing is stored.",
     bm: "Jawab 15 soalan Ya, Tidak atau Tidak pasti mengenai tenaga, air, sisa, iklim dan kos kitaran hayat. SBSI memberikan jumlah skor daripada 15 dan satu laluan, supaya usaha penilaian ditumpukan di tempat yang paling perlu. Ia mengambil masa kira-kira 5 minit dan tiada maklumat disimpan.",
@@ -39,21 +39,21 @@ export const TEXT = {
   ke_h: { en: "KE review", bm: "Semakan KE" },
   ke_p: {
     en: "For Ministry of Economy appraisal officers screening a proposal received from a PBT.",
-    bm: "Untuk pegawai penilai Kementerian Ekonomi yang menyaring cadangan yang diterima daripada PBT.",
+    bm: "Untuk pegawai Kementerian Ekonomi yang menilai cadangan yang diterima daripada PBT.",
   },
   ke_l1: { en: "All 15 questions", bm: "Kesemua 15 soalan" },
   ke_l2: {
     en: "Plus the burden flag (B1) for the net burden worksheet",
-    bm: "Serta penanda beban (B1) untuk lembaran kerja beban bersih",
+    bm: "Menyertakan penanda (B1) untuk net burden worksheet",
   },
   ke_go: { en: "Start KE review", bm: "Mulakan semakan KE" },
   pbt_p: {
     en: "For local authority project officers who want to see the likely route before submitting.",
-    bm: "Untuk pegawai projek pihak berkuasa tempatan yang ingin mengetahui laluan yang dijangka sebelum menghantar permohonan.",
+    bm: "Untuk pegawai projek pihak berkuasa tempatan yang ingin melihat laluan yang mungkin sebelum mengemukakan permohonan.",
   },
   pbt_l1: { en: "The same 15 questions and scoring", bm: "Soalan dan kaedah pemarkahan yang sama" },
   pbt_l2: { en: "Copy a link to send the result to KE", bm: "Salin pautan untuk menghantar keputusan kepada KE" },
-  pbt_go: { en: "Start self-check", bm: "Mulakan semakan kendiri" },
+  pbt_go: { en: "Start self-check", bm: "Mulakan semakan" },
   f1h: { en: "Yes means exposure", bm: "Ya bermaksud ada pendedahan" },
   f1: { en: "Yes and Not sure score 1. No scores 0.", bm: "Ya dan Tidak pasti diberi 1 markah. Tidak diberi 0 markah." },
   f2h: { en: "Two routes", bm: "Dua laluan" },
@@ -74,16 +74,16 @@ export const TEXT = {
   },
 
   // Ticket 6: not-found and error pages.
-  dn_back: { en: "Back to start", bm: "Kembali ke mula" },
+  dn_back: { en: "Back to start", bm: "Kembali ke halaman utama" },
   nf_h: { en: "Page not found", bm: "Halaman tidak ditemui" },
   nf_p: {
     en: "The address may be mistyped, or the page may have moved.",
     bm: "Alamat mungkin tersalah taip, atau halaman mungkin telah dipindahkan.",
   },
-  error_h: { en: "Something went wrong", bm: "Sesuatu tidak kena" },
+  error_h: { en: "Something went wrong", bm: "Halaman bermasalah" },
   error_p: {
     en: "Try again. If it keeps happening, go back to the start page.",
-    bm: "Cuba lagi. Jika ia berulang, kembali ke halaman mula.",
+    bm: "Cuba lagi. Jika ia berulang, kembali ke halaman utama.",
   },
   error_retry: { en: "Try again", bm: "Cuba lagi" },
 
@@ -95,19 +95,19 @@ export const TEXT = {
   li_h1: { en: "Sign in to SBSI", bm: "Log masuk ke SBSI" },
   li_lede: {
     en: "Choose a demo officer, or use a work email. This is a demo: no email is sent and nothing is checked. Your role decides which screens you can open.",
-    bm: "Pilih pegawai demo, atau gunakan e-mel kerja. Ini ialah demo: tiada e-mel dihantar dan tiada apa-apa disemak. Peranan anda menentukan skrin yang boleh dibuka.",
+    bm: "Pilih pegawai demo, atau gunakan e-mel rasmi. Ini ialah demo: tiada e-mel dihantar dan tiada apa-apa disemak. Peranan anda menentukan skrin yang boleh dibuka.",
   },
   li_next: { en: "Sign in to open {s}.", bm: "Log masuk untuk membuka {s}." },
-  li_email: { en: "Work email", bm: "E-mel kerja" },
+  li_email: { en: "Work email", bm: "E-mel rasmi" },
   li_send: { en: "Continue", bm: "Teruskan" },
-  li_empty: { en: "Enter your work email.", bm: "Masukkan e-mel kerja anda." },
+  li_empty: { en: "Enter your work email.", bm: "Masukkan e-mel rasmi anda." },
   li_bad: {
     en: "Enter a full email address, for example name@ekonomi.gov.my.",
     bm: "Masukkan alamat e-mel penuh, contohnya nama@ekonomi.gov.my.",
   },
   li_gov: {
     en: "SBSI is for government officers. Use your work email ending in .gov.my.",
-    bm: "SBSI adalah untuk pegawai kerajaan. Gunakan e-mel kerja anda yang berakhir dengan .gov.my.",
+    bm: "SBSI adalah untuk pegawai kerajaan. Gunakan e-mel rasmi anda yang berakhir dengan .gov.my.",
   },
   li_sent: {
     en: "Demo: no email is sent to {e}. Enter any 6 digits.",
@@ -133,24 +133,24 @@ export const TEXT = {
     bm: "Dalam alat sebenar, e-mel .gov.my diberi peranan pegawai PBT, dan pegawai KE serta ketua rintis disenaraikan dalam senarai dibenarkan yang diselenggara oleh ketua rintis. Dalam demo ini, sesiapa sahaja boleh menaip e-mel demo di atas.",
   },
   ac_h: { en: "Screen", bm: "Skrin" },
-  ac1: { en: "PBT self-check and its result", bm: "Semakan kendiri PBT dan keputusannya" },
+  ac1: { en: "PBT self-check and its result", bm: "Semakan oleh PBT dan keputusannya" },
   ac2: { en: "KE mode with B1", bm: "Mod KE dengan B1" },
   // The mockup's row "Open a shared PBT result" (KE and pilot lead only) is replaced: ARCHITECTURE.md
   // section 12 lets every role open a PBT-mode link and keeps KE-mode results from PBT officers.
   ac_keres: { en: "Open a KE-mode result", bm: "Buka keputusan mod KE" },
   ac4: { en: "Pilot dashboard", bm: "Papan pemuka rintis" },
-  ac5: { en: "Net burden worksheet", bm: "Lembaran kerja beban bersih" },
+  ac5: { en: "Net burden worksheet", bm: "Net burden worksheet" },
   rd_pbt: {
     en: "Local authority project officer. Self-checks before submitting to KE.",
-    bm: "Pegawai projek pihak berkuasa tempatan. Membuat semakan kendiri sebelum menghantar kepada KE.",
+    bm: "Pegawai projek pihak berkuasa tempatan. Membuat semakan sebelum menghantar kepada KE.",
   },
   rd_ke: {
     en: "Ministry of Economy appraisal officer. Screens proposals received from PBTs.",
-    bm: "Pegawai penilai Kementerian Ekonomi. Menyaring cadangan yang diterima daripada PBT.",
+    bm: "Pegawai penilai Kementerian Ekonomi. Menilai cadangan yang diterima daripada PBT.",
   },
   rd_lead: {
     en: "Runs the pilot. Also sees the dashboard and the net burden worksheet.",
-    bm: "Mengendalikan rintis. Turut melihat papan pemuka dan lembaran kerja beban bersih.",
+    bm: "Mengendalikan rintis. Turut melihat papan pemuka dan net burden worksheet.",
   },
   dn_h: { en: "Your role cannot open this screen", bm: "Peranan anda tidak boleh membuka skrin ini" },
   dn_p: {
@@ -164,11 +164,11 @@ export const TEXT = {
   dn_sw: { en: "Sign in as another role", bm: "Log masuk sebagai peranan lain" },
 
   // Ticket 7: screen names, for "Sign in to open {s}".
-  scr_screenPbt: { en: "the PBT self-check", bm: "semakan kendiri PBT" },
+  scr_screenPbt: { en: "the PBT self-check", bm: "semakan oleh PBT" },
   scr_screenKe: { en: "KE mode", bm: "mod KE" },
   scr_result: { en: "the result", bm: "keputusan" },
   scr_pilot: { en: "the pilot dashboard", bm: "papan pemuka rintis" },
-  scr_burden: { en: "the net burden worksheet", bm: "lembaran kerja beban bersih" },
+  scr_burden: { en: "the net burden worksheet", bm: "net burden worksheet" },
 
   // Ticket 7: placeholder pages until tickets 8 to 12 build them. Each ticket removes its own.
   stub_screen: { en: "Screening form", bm: "Borang saringan" },
@@ -180,7 +180,8 @@ export const TEXT = {
 } satisfies Record<string, Text>;
 
 // Labels that are not in the mockup (new, or reworded on purpose). Their BM is a draft for
-// a native speaker to check. Every other label must match the mockup word for word.
+// a native speaker to check, unless marked as agreed below. Every other label must match the
+// mockup word for word.
 export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "app_name",
   "lang_group",
@@ -211,6 +212,24 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "stub_screen",
   "stub_result",
   "stub_p",
+  // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
+  // now differs from the mockup, which stays as it is. The English is unchanged.
+  "mode_pbt",
+  "pbt_go",
+  "ac1",
+  "rd_pbt",
+  "brand",
+  "st_h1",
+  "ke_p",
+  "ke_l2",
+  "pbt_p",
+  "dn_back",
+  "li_email",
+  "li_empty",
+  "li_gov",
+  "ac5",
+  "rd_lead",
+  "rd_ke",
 ];
 
 export type TextKey = keyof typeof TEXT;
