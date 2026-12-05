@@ -272,6 +272,8 @@ export const TEXT = {
   printed: { en: "Printed on {date}", bm: "Dicetak pada {date}" },
   // Read by screen readers after the route in the heading, in place of "9 / 15".
   tot_sr: { en: "Total {n} out of 15", bm: "Jumlah {n} daripada 15" },
+  // Names the box that holds the link when copying fails.
+  linkbox: { en: "Link to this result", bm: "Pautan ke keputusan ini" },
 } satisfies Record<string, Text>;
 
 // Labels that are not in the mockup (new, or reworded on purpose). Their BM is a draft for
@@ -315,6 +317,7 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "err_ver",
   "printed",
   "tot_sr",
+  "linkbox",
   // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
   // now differs from the mockup, which stays as it is. The English is unchanged.
   "mode_pbt",

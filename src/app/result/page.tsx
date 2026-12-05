@@ -10,6 +10,7 @@
 // The shared-result banner, every answer and "Continue in KE mode" come in ticket 10.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { DIMENSIONS, LOW_MAX, QUESTIONS } from "@/config/criteria";
 import { ROUTE_KEY, ratingKey, type TextKey } from "@/config/text";
@@ -85,13 +86,20 @@ function ResultView({ s }: { s: SharedScreen }) {
   // "Ask the PBT:" makes no sense to the PBT officer reading their own self-check.
   const askPbt = user?.role !== "pbt";
 
-  // Print only. The link carries no date, so the screen shows none.
-  const [printDate] = useState(() =>
-    new Date().toLocaleDateString(lang === "bm" ? "ms-MY" : "en-GB", { day: "numeric", month: "long", year: "numeric" }),
-  );
+  // Print only. The link carries no date, so the screen shows none. The time is kept from when
+  // the page opened, and written in the current language, so switching language changes it too.
+  const [openedAt] = useState(() => new Date());
+  const printDate = openedAt.toLocaleDateString(lang === "bm" ? "ms-MY" : "en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   const [copy, setCopy] = useState<{ ok: boolean; link: string } | null>(null);
   async function copyLink() {
+    // Cleared in the page first (flushSync draws it now), so a second click shows, and a screen
+    // reader reads, the message again even when it is the same words.
+    flushSync(() => setCopy(null));
     const link = shareLink(siteOrigin(), s);
     const clip = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
     const ok = await tryCopy(link, clip ? (text) => clip.writeText(text) : undefined);
@@ -220,7 +228,7 @@ function ResultView({ s }: { s: SharedScreen }) {
                 type="text"
                 readOnly
                 value={copy.link}
-                aria-label={t("copy")}
+                aria-label={t("linkbox")}
                 onFocus={(e) => e.currentTarget.select()}
               />
             )}
