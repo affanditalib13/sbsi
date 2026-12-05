@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import nextConfig from "../../next.config";
 import { GATED_ROUTES } from "../config/access";
 
@@ -38,6 +39,20 @@ describe("project setup", () => {
     for (const f of ["src/app/layout.tsx", "src/app/global-error.tsx"]) {
       const src = readFileSync(f, "utf8");
       expect(src, f).not.toMatch(/https?:\/\//);
+    }
+  });
+
+  // Ticket 8: answers are never saved (decision D4), so a refresh clears the form. No page or
+  // lib file may use browser storage or cookies.
+  it("saves nothing in the browser: no storage or cookies anywhere in the app", () => {
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? files(join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : [],
+      );
+    const found = [...files("src/app"), ...files("src/lib"), ...files("src/config")];
+    expect(found).toContain(join("src/app/screen/page.tsx"));
+    for (const f of found) {
+      expect(readFileSync(f, "utf8"), f).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|caches\./);
     }
   });
 });

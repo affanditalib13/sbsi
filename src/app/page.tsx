@@ -21,8 +21,7 @@ function Start() {
       <p className="lede">{t("st_lede")}</p>
 
       <div className="choices">
-        {/* prefetch off until ticket 8 builds the real /screen; ticket 8 can remove it. */}
-        <Link className="choice" href="/screen" prefetch={false}>
+        <Link className="choice" href="/screen">
           <span className="pill">{t("mode_ke")}</span>
           <h2>{t("ke_h")}</h2>
           <p>{t("ke_p")}</p>
