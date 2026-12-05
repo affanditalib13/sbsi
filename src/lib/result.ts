@@ -11,6 +11,8 @@ import type { ScreenResult, SharedScreen } from "./types";
  * "high"  - Higher exposure because at least one dimension is High (whatever the total).
  * "total" - Higher exposure because the total is above LOW_MAX, with no dimension High.
  * The page adds the "focus appraisal" sentence after "high" and "total".
+ * This repeats the route rule in screen.ts (total within LOW_MAX and no dimension High). If that
+ * rule changes, change this too, and the why_* labels in text.ts.
  */
 export type Why = "low" | "high" | "total";
 
