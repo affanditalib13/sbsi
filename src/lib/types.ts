@@ -90,6 +90,9 @@ export type PilotSource = "sample" | "file" | "paste";
 
 export type BurdenKind = "added" | "saved";
 
+/** The step "Fill from pilot dashboard" writes into. */
+export type FillTarget = "screen" | "followUp" | "lowAppraisal";
+
 /** One intake step, costed with the Standard Cost Model. Figures are 0 or more. */
 export interface BurdenStep {
   kind: BurdenKind;

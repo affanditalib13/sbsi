@@ -95,12 +95,14 @@ function Worksheet() {
   }
 
   function addStep() {
-    const id = (sheet ?? START).nextId;
-    focusNext.current = id;
-    update((w) => ({
-      steps: [...w.steps, { id, name: "", kind: "saved", time: "0", cases: "0", officers: "1" }],
-      nextId: id + 1,
-    }));
+    // The id is taken inside the update, so two quick clicks still get different ids.
+    update((w) => {
+      focusNext.current = w.nextId;
+      return {
+        steps: [...w.steps, { id: w.nextId, name: "", kind: "saved", time: "0", cases: "0", officers: "1" }],
+        nextId: w.nextId + 1,
+      };
+    });
     setCopy(null);
   }
 
@@ -124,7 +126,7 @@ function Worksheet() {
     if (!r.ok) {
       const key: TextKey = r.reason === "noRows" ? "w_norows" : r.reason === "noScreenStep" ? "w_noscreen" : "w_nocases";
       // A name typed by the pilot lead is kept as written; a sample name follows the language.
-      const typed = steps.find((s) => s.fills === "screen")?.name ?? null;
+      const typed = steps.find((s) => s.fills === "screen")?.name?.trim() || null;
       setHint((t) => t(key, { step: typed ?? t(sampleName("screen")) }));
       return;
     }
@@ -207,7 +209,7 @@ function Worksheet() {
                           className="wsname"
                           value={nameOf(s)}
                           onChange={(e) => change(s.id, { name: e.target.value })}
-                          aria-label={t("w_lab", { f: t("w_step"), n })}
+                          aria-label={t("w_lab", { f: t("w_name"), n })}
                         />
                         <span className="print-only" aria-hidden="true">
                           {nameOf(s)}
@@ -252,7 +254,7 @@ function Worksheet() {
               </tbody>
             </table>
           </div>
-          <p id="ws-bad" className="ferr">
+          <p id="ws-bad" className="ferr" role="status">
             {anyInvalid ? t("w_bad") : ""}
           </p>
           <div className="row noprint">

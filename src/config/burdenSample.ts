@@ -3,8 +3,7 @@
 // page says so: the pilot lead replaces them with the pilot's figures and KE's own estimates.
 // Net: 9.6 + 17.5 + 12.5 added − 60 − 60 saved = −80.4 hours a year.
 
-import type { BurdenKind } from "@/lib/types";
-import type { FillTarget } from "@/lib/burden";
+import type { BurdenKind, FillTarget } from "@/lib/types";
 import type { TextKey } from "./text";
 
 export interface BurdenSampleStep {

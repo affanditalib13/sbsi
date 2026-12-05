@@ -4,7 +4,7 @@
 // reads the figures pilotFigures() worked out with screen().
 
 import { BURDEN_SAMPLE } from "../config/burdenSample";
-import type { BurdenKind, BurdenStep, Lang, PilotFigures } from "./types";
+import type { BurdenKind, BurdenStep, FillTarget, Lang, PilotFigures } from "./types";
 
 /**
  * Rounds to 2 decimal places, and never gives -0.
@@ -51,8 +51,7 @@ export function readFigure(raw: string): { value: number; invalid: boolean } {
   return { value, invalid: false };
 }
 
-/** The step "Fill from pilot dashboard" writes into. */
-export type FillTarget = "screen" | "followUp" | "lowAppraisal";
+export type { FillTarget };
 
 /** One row of the worksheet as the page holds it: the boxes keep what was typed. */
 export interface WorksheetStep {
