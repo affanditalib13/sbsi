@@ -934,6 +934,181 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* pilot dashboard (ticket 11), ported from the mockup */
+.dhead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+.pill.sample {
+  display: inline-block;
+  vertical-align: middle;
+  background: var(--modbg);
+  color: var(--mod);
+  border: 1.5px solid var(--mod);
+  font-family: var(--text-font);
+}
+.filebtn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.filebtn:focus-within {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  border-top: 2px solid var(--g2);
+  border-bottom: 1px solid var(--line);
+  margin: 8px 0 24px;
+}
+.kpi {
+  padding: 14px 16px 14px 0;
+}
+.kpi b {
+  display: block;
+  font: 700 clamp(30px, 4vw, 38px) / 1.1 var(--display-font);
+}
+.kpi span {
+  color: var(--mute);
+  font-size: 14px;
+}
+.kpi em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-bottom: 24px;
+}
+.dash h2 {
+  margin: 22px 0 10px;
+}
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hbar {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) 3em;
+  gap: 10px;
+  align-items: center;
+  font-size: 15px;
+  padding: 4px 0;
+}
+.hbar .t {
+  display: block;
+  height: 20px;
+  background: var(--panel);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.hbar .t.split {
+  display: flex;
+}
+.hbar .t i {
+  display: block;
+  height: 100%;
+  background: var(--g2);
+}
+.hbar .t i.c {
+  background: var(--coral);
+}
+.hbar .t i.m {
+  background: #d39a1c;
+}
+.hbar .v {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dash .scroll:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+.heat {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+.heat th,
+.heat td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.heat th {
+  font-size: 13px;
+  color: var(--mute);
+  font-weight: 600;
+}
+.heat td.c {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.heat td.n,
+.heat th.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.r-lo {
+  color: var(--lo);
+  font-weight: 600;
+}
+.r-hi {
+  color: var(--hi);
+  font-weight: 600;
+}
+.dash details {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 18px;
+}
+.dash summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 28px;
+}
+.dash summary:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+.heat td.nw {
+  white-space: nowrap;
+}
+.dash details code {
+  overflow-wrap: anywhere;
+}
+.dash details label {
+  display: block;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.dash details textarea {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 14px;
+}
+.dash details .row {
+  margin-top: 8px;
+}
+@media (max-width: 860px) {
+  .dgrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
 @media print {
   /* Always print light, even when the device is in dark mode. */
   :root {
@@ -990,6 +1165,31 @@ textarea:focus-visible {
   .banner {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+  /* Pilot dashboard: keep the bars and the sample badge, and let the wide table fit the page. */
+  .hbar .t,
+  .hbar .t i,
+  .pill.sample {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .dgrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+  .dash .scroll {
+    overflow: visible;
+  }
+  .heat {
+    font-size: 11px;
+  }
+  .heat th,
+  .heat td {
+    padding: 4px;
+  }
+  .heat tr,
+  .hbar {
+    break-inside: avoid;
   }
 }
 

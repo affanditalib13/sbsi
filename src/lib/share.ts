@@ -15,6 +15,14 @@ const MODES: readonly Mode[] = ["ke", "pbt"];
 const TO_LETTER: Record<AnswerValue, string> = { yes: "y", no: "n", notSure: "u" };
 const FROM_LETTER: Record<string, AnswerValue> = { y: "yes", n: "no", u: "notSure" };
 
+/**
+ * The answer for one link letter (y, n or u, lower case only), or undefined for anything else.
+ * Shared with the pilot CSV (ticket 11), so the link and the CSV read answers one way.
+ */
+export function letterToAnswer(letter: string): AnswerValue | undefined {
+  return Object.hasOwn(FROM_LETTER, letter) ? FROM_LETTER[letter] : undefined;
+}
+
 /** Length in Unicode code points, so "é" or an emoji counts as one character. */
 function charCount(s: string): number {
   return [...s].length;
@@ -114,7 +122,7 @@ function decodeParts(fragment: string): DecodeResult {
   if (letters === undefined || charCount(letters) !== QUESTIONS.length) return { ok: false, reason: "badLength" };
   const answers: Answer[] = [];
   for (const [i, letter] of [...letters].entries()) {
-    const value = FROM_LETTER[letter]; // letter is one character, so it cannot hit an Object.prototype name
+    const value = letterToAnswer(letter);
     if (value === undefined) return { ok: false, reason: "badLetter" };
     answers.push({ questionId: QUESTIONS[i].id, value });
   }
