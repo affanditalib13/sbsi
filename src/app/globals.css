@@ -708,6 +708,7 @@ textarea:focus-visible {
   border: 0;
   padding: 0 2px;
   min-height: 24px;
+  min-width: 24px; /* WCAG 2.2 target size: E1 or L1 alone is narrower than 24px */
   color: var(--g2);
   font: 600 14px var(--text-font);
   text-decoration: underline;
