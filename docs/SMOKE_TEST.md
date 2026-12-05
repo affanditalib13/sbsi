@@ -7,9 +7,11 @@ The record for ticket 13 (issue #15): the 11 "Done means" checks and the smoke t
 
 ## 1. Done means and smoke test
 
-Preview: `sbsi-git-claude-ticket-13-a11y-smoke-cps-sc.vercel.app`, 5 December 2026. The phone is Chrome emulating a Pixel 7. The laptop is Chrome at 1280 × 800. "Another browser" (check 4) is a fresh browser profile with nothing in its memory.
+Preview: `sbsi-git-claude-ticket-13-a11y-smoke-cps-sc.vercel.app`, 5 December 2026. The agent has no real phone. Its "phone" is Chrome emulating a Pixel 7 (screen size, touch, phone browser). The laptop is Chrome at 1280 × 800. "Another browser" (check 4) is a fresh browser profile with nothing in its memory. The real phone and laptop checks are the production column.
 
-| # | Check | Preview, phone | Preview, laptop | Production (Affandi: phone / laptop, date) |
+The agent's checks are Playwright scripts run from outside the repo (agreed for this ticket: no new library in `package.json`). They are not in the repo, so the production column is a manual run of the same checks.
+
+| # | Check | Preview, phone (emulated) | Preview, laptop | Production (Affandi: real phone / laptop, date) |
 |---|---|---|---|---|
 | 1 | KE mode, all No: total 0, all dimensions Low, Low exposure | Pass | Pass | |
 | 2 | E1 to E3 Yes, rest No: total 3, Energy High, Higher exposure | Pass | Pass | |
@@ -24,7 +26,7 @@ Preview: `sbsi-git-claude-ticket-13-a11y-smoke-cps-sc.vercel.app`, 5 December 20
 | 11 | Worksheet: figures update; "Fill from pilot dashboard" says which data | Pass | Pass | |
 | C7.1 | Opens over https on a phone and a laptop | Pass (emulated) | Pass | |
 | C7.3 | Made-up address: friendly "Page not found" | Pass | Pass | |
-| C7.4 | Nothing sent anywhere after the page loads | Pass, see note | Pass, see note | |
+| C7.4 | Nothing sent anywhere after the page loads | Pass with exceptions, see note | Pass with exceptions, see note | |
 
 **How to do check 4 on a phone:** after "Copy link", paste the link in a message to yourself (email or WhatsApp) and open it on the laptop, or open it in a second browser on the phone.
 
@@ -32,11 +34,12 @@ Preview: `sbsi-git-claude-ticket-13-a11y-smoke-cps-sc.vercel.app`, 5 December 20
 - Next.js fetches this site's own page files when a link comes into view (prefetching), so the next page opens faster. They show as `GET` or `HEAD` requests to the same address, such as `screen.txt` or `HEAD /screen`. They carry no data.
 - Loading a CSV on the dashboard sends no request at all.
 - What would fail: any request to another address, or any `POST`.
+- So the network tab is not literally empty. The preview passes on the reading "no data sent anywhere". Affandi to confirm that reading. If the tab must be empty, prefetching can be turned off on the links, which is a separate change.
 - On preview links only, Vercel adds its own toolbar, which loads `vercel.live/.../feedback.js`. It is not part of the app and is not on production. It can be turned off for previews in the Vercel project settings if it gets in the way.
 
 ## 2. Keyboard only (no mouse)
 
-Run on the preview at 1280, 375 and 320 px wide. Every Tab stop had a visible focus ring and scrolled into view.
+Run on the preview at 1280, 375 and 320 px wide (phone widths emulated). Every Tab stop had a visible focus ring and scrolled into view.
 
 | Step | Result |
 |---|---|
@@ -45,7 +48,7 @@ Run on the preview at 1280, 375 and 320 px wide. Every Tab stop had a visible fo
 | Answer all 15 questions and B1: Tab into each question, arrow keys choose | Pass |
 | "Clear answers": asks first, focus on Cancel; Escape closes it, focus back on "Clear answers", answers kept | Pass |
 | "See result": focus moves to the result heading, so a screen reader reads the result | Pass |
-| Result page Tab order: Copy link, Print, Start a new screen, footer | Pass |
+| Result page Tab order: Continue in KE mode (only when KE opens a result shared by a PBT officer), Copy link, Print, Start a new screen, footer | Pass |
 | "Copy link" announces "Link copied." | Pass |
 | The skip link on the result page keeps the result (the `#` part of the address is untouched) | Pass |
 | EN/BM switch by keyboard: result stays; the page language changes to `ms` | Pass |
@@ -81,6 +84,7 @@ Checked with axe (WCAG 2.0, 2.1 and 2.2 A and AA rules, plus best practice).
   - Screen readers get the full text.
   - The names are also in the applications table on the same page.
   - Not a WCAG failure. Changing it would change the dashboard design, so it stays for now.
+- **Tab title on the "Your role cannot open this screen" and "Something went wrong" views** is the title of the page asked for (for example "Pilot dashboard | SBSI"). The heading on the page says what happened.
 - **Small text:** the role pill in the header is 12 px, and the printed pages use 11 to 12 px. WCAG sets no minimum size, and the text passes contrast.
 - **The `/mockups` page** is out of scope (`AGENTS.md`: leave it as it is). It is linked from the footer and holds sample data only.
 - **Print** was not part of this check. Print styles came with ticket 9.

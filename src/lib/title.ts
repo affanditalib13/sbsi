@@ -1,5 +1,5 @@
 // The browser tab title for each page (WCAG 2.4.2 "Page titled"), as a text.ts key.
-// Pure: the page frame (components/PageTitle.tsx) looks the key up and sets document.title,
+// Pure: the page frame (components/PageTitle.tsx) looks the key up and renders it as <title>,
 // so the title follows the EN/BM switch and Next.js announces it on each move between pages.
 
 import type { TextKey } from "@/config/text";
