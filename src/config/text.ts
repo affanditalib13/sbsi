@@ -165,8 +165,10 @@ export const TEXT = {
   scr_pilot: { en: "the pilot dashboard", bm: "papan pemuka rintis" },
   scr_burden: { en: "the net burden worksheet", bm: "net burden worksheet" },
 
-  // Ticket 13: the skip link on every page.
+  // Ticket 13: the skip link on every page, and the browser tab title of the result page
+  // (other pages use their heading as the tab title).
   skip: { en: "Skip to main content", bm: "Langkau ke kandungan utama" },
+  title_result: { en: "Screening result", bm: "Keputusan saringan" },
 
   // Ticket 7: placeholder pages until tickets 11 and 12 build them. Each ticket removes its own.
   stub_p: {
@@ -573,6 +575,7 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "w_nocases",
   // Ticket 13
   "skip",
+  "title_result",
   // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
   // now differs from the mockup, which stays as it is. The English is unchanged.
   "mode_pbt",
