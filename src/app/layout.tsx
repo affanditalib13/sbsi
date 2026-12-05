@@ -26,7 +26,10 @@ export default function RootLayout({
       <body>
         <Providers>
           <SiteHeader />
-          <main className="wrap">{children}</main>
+          {/* id and tabIndex: the target of the skip link in SiteHeader. */}
+          <main className="wrap" id="main" tabIndex={-1}>
+            {children}
+          </main>
           <SiteFooter />
         </Providers>
       </body>

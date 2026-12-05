@@ -165,6 +165,9 @@ export const TEXT = {
   scr_pilot: { en: "the pilot dashboard", bm: "papan pemuka rintis" },
   scr_burden: { en: "the net burden worksheet", bm: "net burden worksheet" },
 
+  // Ticket 13: the skip link on every page.
+  skip: { en: "Skip to main content", bm: "Langkau ke kandungan utama" },
+
   // Ticket 7: placeholder pages until tickets 11 and 12 build them. Each ticket removes its own.
   stub_p: {
     en: "This screen is built in ticket {n}. Until then, the clickable mockup shows how it works.",
@@ -568,6 +571,8 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "w_norows",
   "w_noscreen",
   "w_nocases",
+  // Ticket 13
+  "skip",
   // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
   // now differs from the mockup, which stays as it is. The English is unchanged.
   "mode_pbt",

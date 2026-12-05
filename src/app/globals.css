@@ -78,6 +78,28 @@ header.top {
   background: var(--g);
   color: #fff;
 }
+/* Skip link (ticket 13): hidden until it has keyboard focus, then shown over the header. */
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 10;
+  padding: 10px 16px;
+  min-height: 44px;
+  background: var(--lime);
+  color: #173b2f;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.skip:focus {
+  top: 8px;
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+/* The skip link's target. It takes focus only from that link, so it needs no ring. */
+main:focus {
+  outline: none;
+}
 .brand {
   display: flex;
   flex-wrap: wrap;
