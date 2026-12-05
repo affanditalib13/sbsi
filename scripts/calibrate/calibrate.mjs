@@ -21,7 +21,14 @@ const { LOW_MAX } = await import("../../src/config/criteria.ts");
 const { parsePilotCsv } = await import("../../src/lib/pilot.ts");
 const { calibrate, LOW_MAX_CEILING } = await import("../../src/lib/calibrate.ts");
 
-const { rows, badLines, tooLarge } = parsePilotCsv(readFileSync(file, "utf8"));
+let text;
+try {
+  text = readFileSync(file, "utf8");
+} catch (err) {
+  console.error(`Cannot read the file (${err.code ?? "unknown error"}).`);
+  process.exit(1);
+}
+const { rows, badLines, tooLarge } = parsePilotCsv(text);
 if (tooLarge) {
   console.error("The file is too large: the dashboard reads at most 1 MB and 2,000 lines.");
   process.exit(1);
