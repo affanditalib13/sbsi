@@ -209,6 +209,70 @@ export const TEXT = {
   clr_q: { en: "Clear all answers?", bm: "Kosongkan semua jawapan?" },
   clr_yes: { en: "Clear", bm: "Kosongkan" },
   clr_no: { en: "Cancel", bm: "Batal" },
+
+  // Ticket 9: the result page, copied from the mockup word for word, except where marked.
+  // Some labels start with a space or ", " because the page joins them to other text.
+  route: { en: "Route", bm: "Laluan" },
+  why_lo: {
+    en: "Total is {x} or less and no dimension is High.",
+    bm: "Jumlah skor {x} atau kurang dan tiada dimensi dinilai Tinggi.",
+  },
+  why_hi: { en: "At least one dimension is rated High.", bm: "Sekurang-kurangnya satu dimensi dinilai Tinggi." },
+  why_tot: { en: "The total is above {x}.", bm: "Jumlah skor melebihi {x}." },
+  why_focus: {
+    en: " Focus appraisal on the dimensions marked Moderate or High.",
+    bm: " Tumpukan penilaian pada dimensi bertanda Sederhana atau Tinggi.",
+  },
+  dimr: { en: "Dimension ratings", bm: "Penarafan dimensi" },
+  dimleg: {
+    en: "0 or 1 = Low · 2 = Moderate · 3 = High. Low exposure needs total ≤ {x} (placeholder threshold) and no High.",
+    bm: "0 atau 1 = Rendah · 2 = Sederhana · 3 = Tinggi. Pendedahan Rendah memerlukan jumlah ≤ {x} (ambang sementara) dan tiada Tinggi.",
+  },
+  ofthree: { en: "{n} of 3", bm: "{n} daripada 3" },
+  fu_h: { en: "Follow up: Not sure answers", bm: "Susulan: jawapan Tidak pasti" },
+  ask: { en: "Ask the PBT: ", bm: "Tanya PBT: " },
+  fu_none: {
+    en: "No Not sure answers. Nothing to follow up.",
+    bm: "Tiada jawapan Tidak pasti. Tiada susulan diperlukan.",
+  },
+  tr_h: { en: "Questions that triggered the score", bm: "Soalan yang menyumbang kepada skor" },
+  none: { en: "None", bm: "Tiada" },
+  nonote: { en: "no note", bm: "tiada catatan" },
+  noinfo: { en: ", no new information was needed.", bm: ", tiada maklumat baharu diperlukan." },
+  b1feeds: {
+    en: "Not scored. Feeds the net burden worksheet.",
+    bm: "Tidak diberi markah. Menjadi input kepada lembaran kerja beban bersih.",
+  },
+  copy: { en: "Copy link", bm: "Salin pautan" },
+  print: { en: "Print", bm: "Cetak" },
+  again: { en: "Start a new screen", bm: "Mulakan saringan baharu" },
+  // For a PBT-mode link: the PBT officer sends it to KE.
+  copied: {
+    en: "Link copied. Send it to KE by email or chat.",
+    bm: "Pautan telah disalin. Hantar kepada KE melalui e-mel atau aplikasi sembang.",
+  },
+  copyfail: {
+    en: "Copy failed. Select the address bar and copy it.",
+    bm: "Gagal menyalin. Pilih bar alamat dan salin secara manual.",
+  },
+  aid: { en: "A screening aid only, not an appraisal decision.", bm: "Alat bantu saringan sahaja, bukan keputusan penilaian." },
+  err_h: { en: "This link is incomplete or broken.", bm: "Pautan ini tidak lengkap atau rosak." },
+  err_p: {
+    en: "Part of the link may be missing. Ask the sender to copy it again, or start your own screen.",
+    bm: "Sebahagian pautan mungkin hilang. Minta penghantar menyalinnya semula, atau mulakan saringan anda sendiri.",
+  },
+  // Not in the mockup. BM is a draft.
+  // A KE-mode link is copied by the KE officer, so "send it to KE" would be wrong.
+  copied_ke: { en: "Link copied.", bm: "Pautan telah disalin." },
+  // ARCHITECTURE.md section 7: a link made with another version of the link format (v=).
+  err_ver: {
+    en: "This link was made with a different version of SBSI.",
+    bm: "Pautan ini dibuat dengan versi SBSI yang berbeza.",
+  },
+  // Print only: the date the page was printed. The link carries no date, so the screen shows none.
+  printed: { en: "Printed on {date}", bm: "Dicetak pada {date}" },
+  // Read by screen readers after the route in the heading, in place of "9 / 15".
+  tot_sr: { en: "Total {n} out of 15", bm: "Jumlah {n} daripada 15" },
 } satisfies Record<string, Text>;
 
 // Labels that are not in the mockup (new, or reworded on purpose). Their BM is a draft for
@@ -248,6 +312,11 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "clr_q",
   "clr_yes",
   "clr_no",
+  // Ticket 9
+  "copied_ke",
+  "err_ver",
+  "printed",
+  "tot_sr",
   // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
   // now differs from the mockup, which stays as it is. The English is unchanged.
   "mode_pbt",
