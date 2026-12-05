@@ -715,6 +715,182 @@ textarea:focus-visible {
   }
 }
 
+/* result page (ticket 9), ported from the mockup */
+.resgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 28px;
+  align-items: start;
+}
+.stamp {
+  border: 3px solid var(--lo);
+  border-radius: 12px;
+  padding: 22px;
+  background: var(--lobg);
+  text-align: center;
+  margin-bottom: 18px;
+}
+.stamp.hi {
+  border-color: var(--hi);
+  background: var(--hibg);
+}
+.stamp .stamp-lbl {
+  font-weight: 600;
+  margin: 0;
+}
+.stamp h1 {
+  font-size: inherit;
+}
+.stamp h1:focus {
+  outline: none;
+}
+.stamp .route {
+  display: block;
+  font: 700 clamp(30px, 4.6vw, 44px) / 1.05 var(--display-font);
+  color: var(--lo);
+}
+.stamp.hi .route {
+  color: var(--hi);
+}
+.stamp .tot {
+  display: block;
+  font: 700 clamp(56px, 9vw, 84px) / 1 var(--display-font);
+  margin: 10px 0 0;
+}
+.stamp .tot small {
+  font-size: 0.32em;
+  color: var(--mute);
+  font-weight: 600;
+}
+.stamp p {
+  color: var(--mute);
+  font-size: 14px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+.card h2 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.dims {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.dim {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr) 5.8em;
+  align-items: center;
+  gap: 10px;
+}
+.dim .bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  height: 22px;
+}
+.dim .bar i {
+  border-radius: 3px;
+  background: var(--line);
+}
+.dim .bar i.f {
+  background: var(--g2);
+}
+.dim.Moderate .bar i.f {
+  background: #d39a1c;
+}
+.dim.High .bar i.f {
+  background: var(--coral);
+}
+.tag {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+.tag.Low {
+  background: var(--lobg);
+  color: var(--lo);
+}
+.tag.Moderate {
+  background: var(--modbg);
+  color: var(--mod);
+}
+.tag.High {
+  background: var(--hibg);
+  color: var(--hi);
+}
+.b1-ans {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.trig {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.trig li {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.trig li:last-child {
+  border: 0;
+}
+.trig b {
+  color: var(--g2);
+}
+.ans {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ans.y {
+  color: var(--hi);
+}
+.ans.u {
+  color: var(--mod);
+}
+.toast {
+  font-size: 14px;
+  color: var(--g2);
+  font-weight: 600;
+  min-height: 1.4em;
+}
+.linkbox {
+  display: block;
+  width: 100%;
+  font: 13px ui-monospace, Menlo, monospace;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  min-height: 44px;
+}
+.linkbox:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+.print-only {
+  display: none;
+}
+@media (max-width: 860px) {
+  .resgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* not-found and error pages */
 .msg {
   max-width: 40rem;
@@ -746,6 +922,14 @@ textarea:focus-visible {
 }
 
 @media print {
+  /* Always print light, even when the device is in dark mode. */
+  :root {
+    color-scheme: light;
+  }
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
   header.top,
   .foot,
   .noprint {
@@ -754,6 +938,37 @@ textarea:focus-visible {
   body {
     background: #fff;
     color: #000;
+    min-height: 0;
+  }
+  main.wrap {
+    padding-block: 0;
+  }
+  .print-only {
+    display: inline;
+  }
+  /* Result page on A4: one column, and keep the colours that carry meaning. */
+  .resgrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .stamp,
+  .pill,
+  .tag,
+  .dim .bar i {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .stamp {
+    padding: 12px;
+  }
+  .stamp .tot {
+    font-size: 48px;
+  }
+  .card,
+  .stamp,
+  .trig li,
+  .dim {
+    break-inside: avoid;
   }
 }
 

@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import { LOW_MAX, QUESTIONS } from "../config/criteria";
+import { shareLink, tryCopy, whyRoute } from "../lib/result";
+import { screen } from "../lib/screen";
+import { decode } from "../lib/share";
+import type { Answer, AnswerValue } from "../lib/types";
+
+/** Answers from 15 letters in question order: y, n or u, as in the share link. */
+const ans = (letters: string): Answer[] =>
+  QUESTIONS.map((q, i) => ({
+    questionId: q.id,
+    value: ({ y: "yes", n: "no", u: "notSure" } as Record<string, AnswerValue>)[letters[i]],
+  }));
+
+describe("whyRoute", () => {
+  it("all No: low (Done means 1)", () => {
+    expect(whyRoute(screen(ans("nnnnnnnnnnnnnnn")))).toBe("low");
+  });
+
+  it("E1, E2, E3 Yes: high, because Energy is High (Done means 2)", () => {
+    const r = screen(ans("yyynnnnnnnnnnnn"));
+    expect(r.route).toBe("Higher exposure");
+    expect(whyRoute(r)).toBe("high");
+  });
+
+  it("total above LOW_MAX with no dimension High: total", () => {
+    // Two per dimension (Moderate) in three dimensions = 6, above LOW_MAX (4), no High.
+    expect(LOW_MAX).toBeLessThan(6);
+    const r = screen(ans("yynyynyynnnnnnn"));
+    expect(r.total).toBe(6);
+    expect(whyRoute(r)).toBe("total");
+  });
+
+  it("a High dimension wins over a high total", () => {
+    expect(whyRoute(screen(ans("yyyyyyyyyyyyyyy")))).toBe("high");
+  });
+
+  it("total exactly LOW_MAX with no High: low", () => {
+    const r = screen(ans("yynyynnnnnnnnnn"));
+    expect(r.total).toBe(LOW_MAX);
+    expect(whyRoute(r)).toBe("low");
+  });
+});
+
+describe("shareLink", () => {
+  const origin = "https://sbsi.example";
+
+  it("rebuilds the link from the decoded screen, so it decodes to the same thing", () => {
+    const d = decode("#v=1&m=ke&a=ynnnunnnnnnnnnn&b=1&n=Needs%20site%20survey%20%F0%9F%98%80");
+    expect(d.ok).toBe(true);
+    if (!d.ok) return;
+    const link = shareLink(origin, d.value);
+    expect(link).toBe("https://sbsi.example/result#v=1&m=ke&a=ynnnunnnnnnnnnn&b=1&n=Needs%20site%20survey%20%F0%9F%98%80");
+    expect(decode(new URL(link).hash)).toEqual(d);
+  });
+
+  it("drops unknown keys, and B1 and the note from a PBT-mode link", () => {
+    const d = decode("v=1&m=pbt&a=nnnnnnnnnnnnnnn&b=1&n=secret&utm=x&");
+    expect(d.ok).toBe(true);
+    if (!d.ok) return;
+    expect(shareLink(origin, d.value)).toBe("https://sbsi.example/result#v=1&m=pbt&a=nnnnnnnnnnnnnnn");
+  });
+
+  it("does not double the slash after the origin", () => {
+    const d = decode("v=1&m=pbt&a=nnnnnnnnnnnnnnn");
+    if (!d.ok) throw new Error("decode failed");
+    expect(shareLink(origin + "/", d.value)).toBe("https://sbsi.example/result#v=1&m=pbt&a=nnnnnnnnnnnnnnn");
+  });
+});
+
+describe("tryCopy", () => {
+  it("copies with the writer and reports success", async () => {
+    let got = "";
+    expect(await tryCopy("link", async (t) => void (got = t))).toBe(true);
+    expect(got).toBe("link");
+  });
+
+  it("reports failure when the writer refuses (permission denied)", async () => {
+    expect(await tryCopy("link", () => Promise.reject(new Error("NotAllowedError")))).toBe(false);
+  });
+
+  it("reports failure when the writer throws straight away", async () => {
+    expect(
+      await tryCopy("link", () => {
+        throw new Error("boom");
+      }),
+    ).toBe(false);
+  });
+
+  it("reports failure when there is no clipboard (as on plain http)", async () => {
+    expect(await tryCopy("link", undefined)).toBe(false);
+  });
+});

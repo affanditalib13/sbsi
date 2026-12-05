@@ -70,7 +70,7 @@ Two arrows only: GitHub to Vercel (code), and Vercel to the browser (static file
 | `/` | `src/app/page.tsx` | Start page: what SBSI does, choose KE mode or PBT self-check. | All roles |
 | `/screen` | `src/app/screen/page.tsx` | The form (ticket 8). Reads `?mode=pbt` to choose the mode. Shows 15 questions grouped by dimension, plus B1 and its note in KE mode. A side panel (after the form on phones) shows progress and "Still to answer", each item a button that jumps to the question. "See result" is shown as disabled until every required answer is given; pressed early, it jumps to the first unanswered question. "Clear answers" asks first. | All roles. A PBT officer without `?mode=pbt` is moved to PBT mode (the address is replaced with `?mode=pbt` and the banner shows it). |
 | `/screen?mode=pbt` | same | PBT self-check mode (ticket 10). B1 is not rendered. A banner says which mode is active. Until ticket 10, a placeholder shows only the mode. | All roles |
-| `/result` | `src/app/result/page.tsx` | (Ticket 9; a placeholder until then.) Reads the answers from the URL fragment, decodes them, runs `screen()`, shows the result. Has "Copy link", "Print" and "Start a new screen" buttons. A PBT-mode link opened by KE shows the shared-result banner and every answer. | PBT-mode links (`m=pbt`): all roles. KE-mode links (`m=ke`): KE officer and pilot lead. |
+| `/result` | `src/app/result/page.tsx` | The result (ticket 9). Reads the answers from the checked link, decodes them, runs `screen()`, shows the result. Has "Copy link", "Print" and "Start a new screen" buttons. A PBT-mode link opened by KE shows the shared-result banner and every answer (ticket 10). | PBT-mode links (`m=pbt`): all roles. KE-mode links (`m=ke`): KE officer and pilot lead. |
 | `/pilot` | `src/app/pilot/page.tsx` | Pilot dashboard: sample data or a CSV loaded in the page, figures and charts, table of applications. | Pilot lead |
 | `/burden` | `src/app/burden/page.tsx` | Net burden worksheet: editable steps, hours per year, net burden and the One-In-One-Out test. | Pilot lead |
 | not found | `src/app/not-found.tsx` | A friendly "page not found" with a link back to the start page. | Everyone |
@@ -91,6 +91,7 @@ src/lib/types.ts         <-- types only
 src/lib/screen.ts        <-- pure scoring, imports config + types
 src/lib/share.ts         <-- pure encode/decode, imports config + types
 src/lib/form.ts          <-- pure form rules (progress, note, link), imports config + types, uses share.ts
+src/lib/result.ts        <-- pure result-page rules (why the route, copy link), reads ScreenResult, uses share.ts
 src/lib/pilot.ts         <-- pure: parse pilot CSV, pilot figures, uses screen()
 src/lib/burden.ts        <-- pure: net burden arithmetic
         ^
@@ -211,6 +212,11 @@ export function stillToAnswer(s: FormState): string[];                   // IDs 
 export function cleanNote(raw: string): string;   // trims, drops broken symbols, at most 280 characters
 export function toFragment(s: FormState): string; // the link for a complete form; throws if incomplete
 
+// src/lib/result.ts (ticket 9): the result page's rules
+export function whyRoute(r: ScreenResult): "low" | "high" | "total";  // which explanation goes under the route
+export function shareLink(origin: string, s: SharedScreen): string;    // origin + /result# + the link rebuilt by encode()
+export async function tryCopy(text: string, write?: (t: string) => Promise<void>): Promise<boolean>;  // never throws
+
 // src/lib/pilot.ts
 export function parsePilotCsv(csv: string): { rows: PilotRow[]; badLines: number[] };  // never throws
 export function pilotFigures(rows: PilotRow[]): PilotFigures;  // low count, match with officer, median time, Not sure counts
@@ -230,9 +236,10 @@ Route labels such as "Low exposure" are keys. The page shows them in the chosen 
 3. When all answers are in, "See result" calls `toFragment()` (which uses `encode()`) and navigates to `/result#<fragment>`. The B1 note goes in the link only when B1 is Yes, trimmed. A note typed and then hidden by switching B1 to No stays in page memory but is not sent.
 
 **Showing a result**
-1. The result page reads `window.location.hash` after it mounts.
-2. `decode()` checks it. If `ok` is false, the page shows "This link is incomplete or broken" and a "Start a new screen" button. It never shows a partial result.
-3. If `ok` is true, it calls `screen(answers, burden)` and renders the total, route, five ratings, triggers, follow-up list, and (KE mode) B1 and its note.
+1. The result page reads the link from `useCheckedHash()`, the fragment `RoleGate` checked (see "Signing in" below), never from the address itself.
+2. `decode()` checks it. If `ok` is false, the page shows "This link is incomplete or broken" (or, for `badVersion`, "This link was made with a different version of SBSI") and a "Start a new screen" button. It never shows a partial result.
+3. If `ok` is true, it calls `screen(answers, burden)` and renders the route and total as the page heading, why that route (`whyRoute()`), the five ratings, the follow-up list, the triggers, and (KE mode) B1 and its note. B1 is passed to `screen()` only for a KE-mode link. Focus moves to the heading, so a screen reader announces the result. The follow-up list starts each question with "Ask the PBT:", except when a PBT officer is reading (the mockup always shows it). After "Copy link", a PBT officer is told to send the link to KE; KE and the pilot lead see "Link copied."
+4. "Print" opens the browser's print dialog. The print styles in `globals.css` give one column on A4, hide the header, buttons and footer, keep the colours that carry meaning, and add "Printed on <date>", set just before each print.
 
 **Signing in (demo)**
 1. A page opened while signed out sends the officer to `/login?next=<path>`. `next` carries only the path and query (for example `/result` or `/screen?mode=pbt`), never the `#` fragment, because the query is sent to the server and the fragment holds answers. `next` must start with a single `/` and be one of the routes in section 3; anything else (such as `//other.site` or a full address) goes to `/`.
@@ -255,7 +262,7 @@ Route labels such as "Low exposure" are keys. The page shows them in the chosen 
 3. Nothing is saved. The pilot lead prints the page or copies the figures.
 
 **Sharing**
-- "Copy link" copies the full current URL, fragment included, to the clipboard.
+- "Copy link" copies `shareLink()`: the site's origin, `/result` and a fragment rebuilt with `encode()` from the decoded link. So the copy carries only what the result shows: unknown keys are dropped, and a PBT-mode link never carries B1 or a note. The origin comes from `siteOrigin()` in `RoleGate.tsx`, the one file that may read the address.
 - The person who opens it gets the same result, because the same answers go through the same `screen()`.
 
 ## 6. Share link format
@@ -303,7 +310,7 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 | Broken or edited link (any `decode()` failure except `badVersion`) | "This link is incomplete or broken." plus "Start a new screen" |
 | Link from another version (`badVersion`) | "This link was made with a different version of SBSI." plus "Start a new screen" |
 | Unknown page | The not-found page |
-| Copy to clipboard fails | "Copy failed. Select the address bar and copy it." |
+| Copy to clipboard fails (refused, or no clipboard as on plain http) | "Copy failed. Select the address bar and copy it." plus a box holding the link. Focus moves to the box, which selects the whole link |
 | Role cannot open a page | "Your role cannot open this screen" and a link to the start page |
 | Pilot CSV has bad rows | The good rows are shown, with "Skipped line N: wrong format." No valid rows: "No valid rows found. Check the format above." |
 | Any unexpected error | A plain "Something went wrong" page (`src/app/error.tsx`), with no code on screen |
@@ -324,6 +331,7 @@ No paid API keys, no environment variables, no database credentials. `.env*` sti
 | `screen()` | Vitest unit tests (list in `BRIEF.md`, Part B), including the throw on incomplete answers | `src/test/screen.test.ts` |
 | `encode()` / `decode()` | Vitest: round trip, every row of the table in section 6, note with special characters | `src/test/share.test.ts` |
 | Form rules | Vitest: both wordings, progress and "Still to answer", note cleaning (spaces, broken symbols, the 280 cap), the exact link, B1 never in a PBT link | `src/test/form.test.ts` |
+| Result rules | Vitest: which explanation goes under the route (including the `LOW_MAX` boundary), the copied link decodes to the same result and drops unknown keys and a PBT link's B1, copy failures never throw | `src/test/result.test.ts` |
 | No storage | Vitest: no page, lib or config file uses browser storage or cookies | `src/test/setup.test.ts` |
 | Config | Vitest: 15 unique IDs in order E1..L3, 3 per dimension, `altText` on exactly the 8 "lack" questions, `LOW_MAX` between 0 and 15, every question, help text, B1, dimension and `text.ts` label has EN and BM | `src/test/criteria.test.ts` |
 | Access table | Vitest: each role opens exactly the pages in section 12, including PBT on an `m=ke` result (refused) and on KE-mode `/screen` (moved to PBT mode) | `src/test/access.test.ts` |
@@ -384,6 +392,7 @@ src/
     screen.ts
     share.ts
     form.ts              form rules (ticket 8)
+    result.ts            result page rules (ticket 9)
     pilot.ts
     burden.ts
   test/
@@ -391,6 +400,7 @@ src/
     screen.test.ts
     share.test.ts
     form.test.ts
+    result.test.ts
     criteria.test.ts
     access.test.ts
     pilot.test.ts
