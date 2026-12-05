@@ -18,7 +18,7 @@ Issue numbers run two ahead of ticket numbers (ticket 1 is issue #3). Update the
 | 10 | [#12](https://github.com/affanditalib13/sbsi/issues/12) | Add PBT mode, the shared-result view and the broken-link message | #11 | by 16 Dec | Done (PR #35) |
 | 11 | [#13](https://github.com/affanditalib13/sbsi/issues/13) | Build the pilot dashboard | #6, #9 | late Dec | Done (PR #38) |
 | 12 | [#14](https://github.com/affanditalib13/sbsi/issues/14) | Build the net burden worksheet | #13 | late Dec | Done (PR #39) |
-| 13 | [#15](https://github.com/affanditalib13/sbsi/issues/15) | Check phone layout and accessibility, then run the smoke test | #12, #14 | late Dec | Open |
+| 13 | [#15](https://github.com/affanditalib13/sbsi/issues/15) | Check phone layout and accessibility, then run the smoke test | #12, #14 | late Dec | Preview checked (PR #41). Open until Affandi fills in the production column of `SMOKE_TEST.md` |
 | 14 | [#16](https://github.com/affanditalib13/sbsi/issues/16) | Set LOW_MAX from the pilot data and apply the wording test | #13; pilot data and wording test from Affandi | by 31 Dec | Open |
 
 **Go / no-go** on Next.js vs Microsoft Forms comes after ticket 10, about 16 December (`BRIEF.md` C9, C10).

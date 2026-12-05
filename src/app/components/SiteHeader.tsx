@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useLang } from "../providers";
 import { LangSwitch } from "./LangSwitch";
+import { SkipLink } from "./SkipLink";
 import { WhoIsSignedIn } from "./WhoIsSignedIn";
 
 export function SiteHeader() {
   const { t } = useLang();
   return (
     <header className="top">
+      <SkipLink />
       <div className="wrap brand">
         <Link href="/" className="home">
           <svg className="crest" viewBox="0 0 40 40" aria-hidden="true">
