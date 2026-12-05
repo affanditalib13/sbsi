@@ -3,30 +3,30 @@
 The record for ticket 13 (issue #15): the 11 "Done means" checks and the smoke test (`BRIEF.md` Part A and C7), on a phone and a laptop, plus a keyboard-only run and an accessibility check.
 
 **Standard:** WCAG 2.2 AA.
-**Who runs what:** the agent checks the Vercel preview with scripts before merging. Affandi repeats the checks on production after the merge and fills in the last column. Affandi also does the screen reader pass (VoiceOver on iPhone Safari). The ticket closes when the production column is filled in.
+**Who ran what:** the agent checked the Vercel preview with scripts before merging, and production after the merge. The plan was for Affandi to repeat the production checks on a real phone and laptop and to do a VoiceOver pass. On 5 December Affandi asked the agent to run production instead and to close the ticket, with those two person-only checks noted as not done (section 6).
 
 ## 1. Done means and smoke test
 
 Preview: `sbsi-git-claude-ticket-13-a11y-smoke-cps-sc.vercel.app`, 5 December 2026. The agent has no real phone. Its "phone" is Chrome emulating a Pixel 7 (screen size, touch, phone browser). The laptop is Chrome at 1280 × 800. "Another browser" (check 4) is a fresh browser profile with nothing in its memory. The real phone and laptop checks are the production column.
 
-The agent's checks are Playwright scripts in `scripts/smoke/`, with their own `package.json`, so the app does not install them (see `scripts/smoke/README.md`). Anyone can re-run them on production or a preview. The production column is still a manual run on a real phone and laptop.
+The agent's checks are Playwright scripts in `scripts/smoke/`, with their own `package.json`, so the app does not install them (see `scripts/smoke/README.md`). Anyone can re-run them on production or a preview. The production column is `npm run all -- https://sbsi-nine.vercel.app` on 5 December 2026 after PR #42: all three scripts passed. It is not a real phone.
 
-| # | Check | Preview, phone (emulated) | Preview, laptop | Production (Affandi: real phone / laptop, date) |
+| # | Check | Preview, phone (emulated) | Preview, laptop | Production, 5 Dec (agent: emulated phone / laptop) |
 |---|---|---|---|---|
-| 1 | KE mode, all No: total 0, all dimensions Low, Low exposure | Pass | Pass | |
-| 2 | E1 to E3 Yes, rest No: total 3, Energy High, Higher exposure | Pass | Pass | |
-| 3 | Two Not sure: both in the follow-up list | Pass | Pass | |
-| 4 | Copy link, open in another browser: same result | Pass | Pass | |
-| 5 | `?mode=pbt`: no B1, same score and route | Pass | Pass | |
-| 6 | Break the link by hand: error message, no result | Pass | Pass | |
-| 7 | Signed out, any page: demo sign-in first, then that page | Pass | Pass | |
-| 8 | PBT officer: PBT mode only; KE result, dashboard and worksheet refused | Pass | Pass | |
-| 9 | BM on every page: all text changes, answers and result stay | Pass | Pass | |
-| 10 | Pilot lead loads a CSV: figures update, nothing on the network | Pass | Pass | |
-| 11 | Worksheet: figures update; "Fill from pilot dashboard" says which data | Pass | Pass | |
-| C7.1 | Opens over https on a phone and a laptop | Pass (emulated) | Pass | |
-| C7.3 | Made-up address: friendly "Page not found" | Pass | Pass | |
-| C7.4 | Nothing sent anywhere after the page loads | Pass with exceptions, see note | Pass with exceptions, see note | |
+| 1 | KE mode, all No: total 0, all dimensions Low, Low exposure | Pass | Pass | Pass / Pass |
+| 2 | E1 to E3 Yes, rest No: total 3, Energy High, Higher exposure | Pass | Pass | Pass / Pass |
+| 3 | Two Not sure: both in the follow-up list | Pass | Pass | Pass / Pass |
+| 4 | Copy link, open in another browser: same result | Pass | Pass | Pass / Pass |
+| 5 | `?mode=pbt`: no B1, same score and route | Pass | Pass | Pass / Pass |
+| 6 | Break the link by hand: error message, no result | Pass | Pass | Pass / Pass |
+| 7 | Signed out, any page: demo sign-in first, then that page | Pass | Pass | Pass / Pass |
+| 8 | PBT officer: PBT mode only; KE result, dashboard and worksheet refused | Pass | Pass | Pass / Pass |
+| 9 | BM on every page: all text changes, answers and result stay | Pass | Pass | Pass / Pass |
+| 10 | Pilot lead loads a CSV: figures update, nothing on the network | Pass | Pass | Pass / Pass |
+| 11 | Worksheet: figures update; "Fill from pilot dashboard" says which data | Pass | Pass | Pass / Pass |
+| C7.1 | Opens over https on a phone and a laptop | Pass (emulated) | Pass | Pass (emulated) / Pass; http redirects to https |
+| C7.3 | Made-up address: friendly "Page not found" | Pass | Pass | Pass / Pass |
+| C7.4 | Nothing sent anywhere after the page loads | Pass with exceptions, see note | Pass with exceptions, see note | Pass with exceptions, see note / same |
 
 **How to do check 4 on a phone:** after "Copy link", paste the link in a message to yourself (email or WhatsApp) and open it on the laptop, or open it in a second browser on the phone.
 
@@ -34,7 +34,7 @@ The agent's checks are Playwright scripts in `scripts/smoke/`, with their own `p
 - Next.js fetches this site's own page files when a link comes into view (prefetching), so the next page opens faster. They show as `GET` or `HEAD` requests to the same address, such as `screen.txt` or `HEAD /screen`. They carry no data.
 - Loading a CSV on the dashboard sends no request at all.
 - What would fail: any request to another address, or any `POST`.
-- So the network tab is not literally empty. The preview passes on the reading "no data sent anywhere". Affandi to confirm that reading. If the tab must be empty, prefetching can be turned off on the links, which is a separate change.
+- So the network tab is not literally empty. Preview and production pass on the reading "no data sent anywhere". Affandi has not yet confirmed that reading (section 6). If the tab must be empty, prefetching can be turned off on the links, which is a separate change.
 - On preview links only, Vercel adds its own toolbar, which loads `vercel.live/.../feedback.js`. It is not part of the app and is not on production. It can be turned off for previews in the Vercel project settings if it gets in the way.
 
 ## 2. Keyboard only (no mouse)
@@ -68,7 +68,7 @@ Checked with axe (WCAG 2.0, 2.1 and 2.2 A and AA rules, plus best practice).
 | Tap targets under 24 × 24 px | None after this ticket. The dashboard's file input is hidden; its visible "Load pilot file" button is the target |
 | Page language | `en` or `ms`, following the switch |
 | Tab title | Each page has its own title, in EN or BM |
-| Screen reader (VoiceOver, iPhone Safari) | To do on production: Affandi |
+| Screen reader (VoiceOver, iPhone Safari) | Not done (section 6) |
 
 ## 4. Fixed in this ticket
 
@@ -88,3 +88,14 @@ Checked with axe (WCAG 2.0, 2.1 and 2.2 A and AA rules, plus best practice).
 - **Small text:** the role pill in the header is 12 px, and the printed pages use 11 to 12 px. WCAG sets no minimum size, and the text passes contrast.
 - **The `/mockups` page** is out of scope (`AGENTS.md`: leave it as it is). It is linked from the footer and holds sample data only.
 - **Print** was not part of this check. Print styles came with ticket 9.
+
+## 6. Not done when the ticket closed (5 December 2026)
+
+Affandi asked to close ticket 13 with these noted, not done:
+
+- **Real phone.** Every "phone" result here is Chrome emulating a Pixel 7. No real iPhone or Android phone was used.
+- **VoiceOver pass** on iPhone Safari. The scripts check the things a screen reader relies on (labels, headings, focus moves, announcements, page language), but no one listened to the app with a screen reader.
+- **C7.4 reading** "no data sent anywhere" (the network-tab note in section 1): not yet confirmed by Affandi.
+- **Draft BM text** from this ticket: "Langkau ke kandungan utama" (skip link) and "Keputusan saringan" (result tab title). Not yet checked by a native speaker. Both are listed in `NOT_IN_MOCKUP` in `src/config/text.ts`.
+
+Any of these can still be done later. A problem found then goes in a new issue.
