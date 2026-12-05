@@ -13,7 +13,7 @@ Issue numbers run two ahead of ticket numbers (ticket 1 is issue #3). Update the
 | 5 | [#7](https://github.com/affanditalib13/sbsi/issues/7) | Build the share link, encode and decode, with tests | #5 | early Dec | Done (PR #23) |
 | 6 | [#8](https://github.com/affanditalib13/sbsi/issues/8) | Build the page frame, start page and error pages | #5 | by 16 Dec | Done (PR #24) |
 | 7 | [#9](https://github.com/affanditalib13/sbsi/issues/9) | Add the demo sign-in and the three roles | #8 | by 16 Dec | Done (PR #26) |
-| 8 | [#10](https://github.com/affanditalib13/sbsi/issues/10) | Build the screening form in KE mode | #6, #7, #9 | by 16 Dec | Open |
+| 8 | [#10](https://github.com/affanditalib13/sbsi/issues/10) | Build the screening form in KE mode | #6, #7, #9 | by 16 Dec | Done (PR #31) |
 | 9 | [#11](https://github.com/affanditalib13/sbsi/issues/11) | Build the result page with copy link and print | #10 | by 16 Dec | Open |
 | 10 | [#12](https://github.com/affanditalib13/sbsi/issues/12) | Add PBT mode, the shared-result view and the broken-link message | #11 | by 16 Dec | Open |
 | 11 | [#13](https://github.com/affanditalib13/sbsi/issues/13) | Build the pilot dashboard | #6, #9 | late Dec | Open |
