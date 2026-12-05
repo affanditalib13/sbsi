@@ -93,6 +93,7 @@ src/lib/share.ts         <-- pure encode/decode, imports config + types
 src/lib/form.ts          <-- pure form rules (progress, note, link), imports config + types, uses share.ts
 src/lib/result.ts        <-- pure result-page rules (why the route, copy link), reads ScreenResult, uses share.ts
 src/lib/pilot.ts         <-- pure: parse pilot CSV, pilot figures, uses screen()
+src/lib/calibrate.ts     <-- pure: LOW_MAX calibration table (ticket 14), uses screen()
 src/lib/burden.ts        <-- pure: net burden arithmetic
         ^
 src/app/**               <-- React pages and components, import lib + config
@@ -197,9 +198,10 @@ export type DecodeResult =
 
 ```ts
 // src/lib/screen.ts
-export function screen(answers: Answer[], burden?: BurdenInput): ScreenResult;
+export function screen(answers: Answer[], burden?: BurdenInput, lowMax = LOW_MAX): ScreenResult;
 // Throws if answers do not cover exactly the 15 configured question IDs (a programming error,
-// since the form and decode() both guarantee completeness).
+// since the form and decode() both guarantee completeness). Pages leave lowMax out; only the
+// calibration table (src/lib/calibrate.ts) passes other values.
 
 // src/lib/share.ts
 export function encode(s: SharedScreen): string;        // returns the fragment, without "#"
@@ -349,6 +351,7 @@ No paid API keys, no environment variables, no database credentials. `.env*` sti
 | Config | Vitest: 15 unique IDs in order E1..L3, 3 per dimension, `altText` on exactly the 8 "lack" questions, `LOW_MAX` between 0 and 15, every question, help text, B1, dimension and `text.ts` label has EN and BM | `src/test/criteria.test.ts` |
 | Access table | Vitest: each role opens exactly the pages in section 12, including PBT on an `m=ke` result (refused) and on KE-mode `/screen` (moved to PBT mode) | `src/test/access.test.ts` |
 | `parsePilotCsv()` / `pilotFigures()` | Vitest: sample figures match a hand count, bad rows skipped, empty file | `src/test/pilot.test.ts` |
+| `calibrate()` | Vitest: the samples' table matches a hand count and the dashboard at the configured `LOW_MAX`, false Low and false Higher counted apart, Not sure read as No, no rows | `src/test/calibrate.test.ts` |
 | `netBurden()` / `fillFromPilot()` | Vitest: hours formula, net, the ≤ 0 boundary (including rounding), empty and zero values, bad boxes, Fill from the samples and from a CSV, removed or renamed steps, Copy figures | `src/test/burden.test.ts` |
 | Pages | By hand on the preview link: the "Done means" checks and the smoke test in `BRIEF.md` | Preview URL |
 

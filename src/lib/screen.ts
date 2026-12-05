@@ -17,8 +17,11 @@ function rate(score: number): Rating {
  * Scores one screen. Throws if the answers do not cover exactly the configured question IDs (15),
  * once each, with a value of yes, no or notSure. That is a programming error: the form and
  * decode() both guarantee complete answers. Burden is passed through; omit it in PBT mode.
+ * lowMax is the threshold for Low exposure. Leave it out: it defaults to LOW_MAX from config, which
+ * is what every page uses. Only the calibration table (lib/calibrate.ts) passes other values, to
+ * see how the same answers would route at each threshold.
  */
-export function screen(answers: Answer[], burden?: BurdenInput): ScreenResult {
+export function screen(answers: Answer[], burden?: BurdenInput, lowMax: number = LOW_MAX): ScreenResult {
   const byId = new Map<string, AnswerValue>();
   const problems: string[] = [];
 
@@ -61,7 +64,7 @@ export function screen(answers: Answer[], burden?: BurdenInput): ScreenResult {
     perDimension,
     // If this route rule changes, update whyRoute() in result.ts too: it repeats the High check
     // to choose the sentence under the route on the result page.
-    route: total <= LOW_MAX && !anyHigh ? "Low exposure" : "Higher exposure",
+    route: total <= lowMax && !anyHigh ? "Low exposure" : "Higher exposure",
     triggers,
     followUp,
     burden: burden === undefined ? undefined : { ...burden },

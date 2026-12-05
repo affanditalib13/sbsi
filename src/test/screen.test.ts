@@ -132,6 +132,45 @@ describe("screen(): route", () => {
   });
 });
 
+// The optional third argument (ticket 14 prep): the calibration table routes the same answers at
+// each threshold. These run whatever LOW_MAX is in config, so no boundary goes untested.
+describe("screen(): lowMax argument", () => {
+  it("defaults to LOW_MAX from config", () => {
+    for (let total = 0; total <= 10; total++) {
+      const a = answers("no", spreadYes(total));
+      expect(screen(a)).toEqual(screen(a, undefined, LOW_MAX));
+    }
+  });
+
+  it("at every threshold from 0 to 10: total equal is Low, total + 1 is Higher (no High)", () => {
+    for (let x = 0; x <= 10; x++) {
+      const at = screen(answers("no", spreadYes(x)), undefined, x);
+      expect(at.total).toBe(x);
+      expect(at.route).toBe("Low exposure");
+      if (x < 10) {
+        const above = screen(answers("no", spreadYes(x + 1)), undefined, x);
+        expect(above.total).toBe(x + 1);
+        expect(above.route).toBe("Higher exposure");
+      }
+    }
+  });
+
+  it("a High dimension is Higher exposure at every threshold, 0 to 15", () => {
+    for (let x = 0; x <= 15; x++) {
+      for (const d of DIMS) expect(screen(answers("no", yesIn(d, 3)), undefined, x).route).toBe("Higher exposure");
+    }
+  });
+
+  it("changes only the route: totals, ratings, triggers and follow-up stay the same", () => {
+    const a = answers("no", { ...spreadYes(5), [IDS[14]]: "notSure" });
+    const { route: r0, ...rest0 } = screen(a, undefined, 0);
+    const { route: r10, ...rest10 } = screen(a, undefined, 10);
+    expect(r0).toBe("Higher exposure");
+    expect(r10).toBe("Low exposure");
+    expect(rest0).toEqual(rest10);
+  });
+});
+
 describe("screen(): burden", () => {
   it("passes the burden flag and note through in KE mode", () => {
     expect(screen(answers("no"), { flag: true, note: "Needs a site survey & 3 quotes" }).burden).toEqual({

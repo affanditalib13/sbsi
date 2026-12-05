@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Pilot data stays off this public repo (ticket 14, scripts/calibrate/README.md)
+*.csv

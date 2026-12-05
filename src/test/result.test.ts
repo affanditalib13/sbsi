@@ -12,6 +12,19 @@ const ans = (letters: string): Answer[] =>
     value: ({ y: "yes", n: "no", u: "notSure" } as Record<string, AnswerValue>)[letters[i]],
   }));
 
+/** 15 letters with `total` Yes answers (up to 10), at most 2 per dimension, so none is High. */
+const spread = (total: number): string => {
+  const perDim: Record<string, number> = {};
+  let left = total;
+  return QUESTIONS.map((q) => {
+    const used = perDim[q.dimension] ?? 0;
+    if (left === 0 || used === 2) return "n";
+    perDim[q.dimension] = used + 1;
+    left--;
+    return "y";
+  }).join("");
+};
+
 describe("whyRoute", () => {
   it("all No: low (Done means 1)", () => {
     expect(whyRoute(screen(ans("nnnnnnnnnnnnnnn")))).toBe("low");
@@ -23,11 +36,11 @@ describe("whyRoute", () => {
     expect(whyRoute(r)).toBe("high");
   });
 
-  it("total above LOW_MAX with no dimension High: total", () => {
-    // Two per dimension (Moderate) in three dimensions = 6, above LOW_MAX (4), no High.
-    expect(LOW_MAX).toBeLessThan(6);
-    const r = screen(ans("yynyynyynnnnnnn"));
-    expect(r.total).toBe(6);
+  // Built from LOW_MAX, so it holds after ticket 14 changes it. Above 10 no total with no High
+  // dimension exists, so the case cannot be built and is skipped.
+  it.skipIf(LOW_MAX + 1 > 10)("total above LOW_MAX with no dimension High: total", () => {
+    const r = screen(ans(spread(LOW_MAX + 1)));
+    expect(r.total).toBe(LOW_MAX + 1);
     expect(whyRoute(r)).toBe("total");
   });
 
@@ -35,8 +48,8 @@ describe("whyRoute", () => {
     expect(whyRoute(screen(ans("yyyyyyyyyyyyyyy")))).toBe("high");
   });
 
-  it("total exactly LOW_MAX with no High: low", () => {
-    const r = screen(ans("yynyynnnnnnnnnn"));
+  it.skipIf(LOW_MAX > 10)("total exactly LOW_MAX with no High: low", () => {
+    const r = screen(ans(spread(LOW_MAX)));
     expect(r.total).toBe(LOW_MAX);
     expect(whyRoute(r)).toBe("low");
   });

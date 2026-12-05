@@ -7,7 +7,8 @@
     "build": "next build",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "calibrate": "node scripts/calibrate/calibrate.mjs"
   },
   "dependencies": {
     "next": "16.5.0",
