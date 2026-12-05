@@ -83,15 +83,19 @@ function ResultView({ s }: { s: SharedScreen }) {
   const low = why === "low";
   const valueOf = new Map(s.answers.map((a) => [a.questionId, a.value]));
   const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
-  // "Ask the PBT:" makes no sense to the PBT officer reading their own self-check.
-  const askPbt = user?.role !== "pbt";
+  // "Ask the PBT:" makes no sense to the PBT officer reading their own self-check. The mockup always
+  // shows it; hiding it for the PBT role is a deliberate change (ARCHITECTURE.md section 5).
+  const pbtReader = user?.role === "pbt";
+  const askPbt = !pbtReader;
 
   // Print only. The link carries no date, so the screen shows none. Set again just before each
   // print (the Print button, Ctrl+P or the browser menu all send "beforeprint"), so a page left
   // open overnight prints today's date. Written in the current language at every render.
   const [printedAt, setPrintedAt] = useState(() => new Date());
   useEffect(() => {
-    const now = () => setPrintedAt(new Date());
+    // flushSync draws the new date at once: the browser takes the print copy straight after
+    // "beforeprint", before React would otherwise get round to it.
+    const now = () => flushSync(() => setPrintedAt(new Date()));
     window.addEventListener("beforeprint", now);
     return () => window.removeEventListener("beforeprint", now);
   }, []);
@@ -102,6 +106,13 @@ function ResultView({ s }: { s: SharedScreen }) {
   });
 
   const [copy, setCopy] = useState<{ ok: boolean; link: string } | null>(null);
+  // When copying fails, focus goes to the box holding the link (which selects it), so a keyboard
+  // or screen-reader user lands on it after hearing "Copy failed".
+  const linkBox = useRef<HTMLInputElement>(null);
+  const copyFailed = copy?.ok === false;
+  useEffect(() => {
+    if (copyFailed) linkBox.current?.focus();
+  }, [copyFailed, copy]);
   async function copyLink() {
     // Cleared in the page first (flushSync draws it now), so a second click shows, and a screen
     // reader reads, the message again even when it is the same words.
@@ -145,7 +156,7 @@ function ResultView({ s }: { s: SharedScreen }) {
                 return (
                   <div className={`dim ${p.rating}`} key={d.id}>
                     <span>{d.label[lang]}</span>
-                    <div className="bar" role="img" aria-label={t("ofthree", { n: p.score })}>
+                    <div className="bar" role="img" aria-label={`${d.label[lang]}: ${t("ofthree", { n: p.score })}`}>
                       {[0, 1, 2].map((k) => (
                         <i key={k} className={k < p.score ? "f" : undefined} />
                       ))}
@@ -226,16 +237,19 @@ function ResultView({ s }: { s: SharedScreen }) {
             </div>
             {/* Always in the page, so screen readers announce the message when it appears. */}
             <p className="toast" role="status">
-              {copy && t(copy.ok ? (ke ? "copied_ke" : "copied") : "copyfail")}
+              {/* By who copies, not the link's mode: only a PBT officer is told to send it to KE. */}
+              {copy && t(copy.ok ? (pbtReader ? "copied" : "copied_ke") : "copyfail")}
             </p>
             {copy && !copy.ok && (
               <input
                 className="linkbox"
                 type="text"
                 readOnly
+                ref={linkBox}
                 value={copy.link}
                 aria-label={t("linkbox")}
                 onFocus={(e) => e.currentTarget.select()}
+                onClick={(e) => e.currentTarget.select()}
               />
             )}
           </div>

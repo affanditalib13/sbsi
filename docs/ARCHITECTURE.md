@@ -238,7 +238,7 @@ Route labels such as "Low exposure" are keys. The page shows them in the chosen 
 **Showing a result**
 1. The result page reads the link from `useCheckedHash()`, the fragment `RoleGate` checked (see "Signing in" below), never from the address itself.
 2. `decode()` checks it. If `ok` is false, the page shows "This link is incomplete or broken" (or, for `badVersion`, "This link was made with a different version of SBSI") and a "Start a new screen" button. It never shows a partial result.
-3. If `ok` is true, it calls `screen(answers, burden)` and renders the route and total as the page heading, why that route (`whyRoute()`), the five ratings, the follow-up list, the triggers, and (KE mode) B1 and its note. B1 is passed to `screen()` only for a KE-mode link. Focus moves to the heading, so a screen reader announces the result.
+3. If `ok` is true, it calls `screen(answers, burden)` and renders the route and total as the page heading, why that route (`whyRoute()`), the five ratings, the follow-up list, the triggers, and (KE mode) B1 and its note. B1 is passed to `screen()` only for a KE-mode link. Focus moves to the heading, so a screen reader announces the result. The follow-up list starts each question with "Ask the PBT:", except when a PBT officer is reading (the mockup always shows it). After "Copy link", a PBT officer is told to send the link to KE; KE and the pilot lead see "Link copied."
 4. "Print" opens the browser's print dialog. The print styles in `globals.css` give one column on A4, hide the header, buttons and footer, keep the colours that carry meaning, and add "Printed on <date>", set just before each print.
 
 **Signing in (demo)**
@@ -310,7 +310,7 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 | Broken or edited link (any `decode()` failure except `badVersion`) | "This link is incomplete or broken." plus "Start a new screen" |
 | Link from another version (`badVersion`) | "This link was made with a different version of SBSI." plus "Start a new screen" |
 | Unknown page | The not-found page |
-| Copy to clipboard fails (refused, or no clipboard as on plain http) | "Copy failed. Select the address bar and copy it." plus a box holding the link, which selects the whole link when clicked |
+| Copy to clipboard fails (refused, or no clipboard as on plain http) | "Copy failed. Select the address bar and copy it." plus a box holding the link. Focus moves to the box, which selects the whole link |
 | Role cannot open a page | "Your role cannot open this screen" and a link to the start page |
 | Pilot CSV has bad rows | The good rows are shown, with "Skipped line N: wrong format." No valid rows: "No valid rows found. Check the format above." |
 | Any unexpected error | A plain "Something went wrong" page (`src/app/error.tsx`), with no code on screen |
