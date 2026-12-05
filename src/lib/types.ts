@@ -49,3 +49,36 @@ export type DecodeResult =
       ok: false;
       reason: "missing" | "badFormat" | "badVersion" | "badMode" | "badLength" | "badLetter" | "badBurden";
     };
+
+// Ticket 11: the pilot dashboard (ARCHITECTURE.md section 5, "Pilot dashboard").
+
+/** One application from the pilot CSV: `ref,project,pbt,answers,minutes,officer_route`. */
+export interface PilotRow {
+  line: number; // line number in the CSV, counted from 1, so the page can key rows that share a ref
+  ref: string;
+  project: string;
+  pbt: string; // may be empty
+  answers: Answer[]; // all 15, in config order
+  minutes: number; // time the screen took, 0 or more
+  officerRoute: Route; // the route the KE officer would have chosen
+}
+
+/** One application with what screen() made of it. */
+export interface PilotResult {
+  row: PilotRow;
+  result: ScreenResult;
+  matchesOfficer: boolean; // tool route equals the officer's route
+  notSureDecided: boolean; // the route changes when every Not sure is read as No
+}
+
+export interface PilotFigures {
+  n: number;
+  lowCount: number; // routed Low exposure at the current LOW_MAX
+  matchCount: number;
+  medianMinutes: number | null; // null when there are no rows
+  notSureDecidedCount: number;
+  notSureTotal: number; // Not sure answers across every application
+  notSureByQuestion: { questionId: string; count: number }[]; // all 15; most first, ties in question order
+  dimensions: Record<Dimension, { high: number; moderate: number }>;
+  results: PilotResult[]; // in CSV order
+}

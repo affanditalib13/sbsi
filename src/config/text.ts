@@ -304,6 +304,104 @@ export const TEXT = {
   },
   // Not in the mockup, which only says every answer is shown. BM is a draft.
   ans_h: { en: "All 15 answers", bm: "Kesemua 15 jawapan" },
+  // Ticket 11: the pilot dashboard, copied from the mockup word for word, except where marked.
+  d_h1: { en: "Pilot dashboard", bm: "Papan pemuka rintis" },
+  d_sub: {
+    en: "{low} of {n} applications would go Low exposure at LOW_MAX = {x}. The tool matched the KE officer's own route in {a} of {n}.",
+    bm: "{low} daripada {n} permohonan akan disalurkan ke Pendedahan Rendah pada LOW_MAX = {x}. Laluan alat ini sepadan dengan laluan pegawai KE bagi {a} daripada {n} permohonan.",
+  },
+  d_load: { en: "Load pilot file (CSV)", bm: "Muat fail rintis (CSV)" },
+  d_src_s: {
+    en: "Showing 12 sample pilot applications, not real proposals. A loaded file is read in this browser only.",
+    bm: "Memaparkan 12 permohonan rintis sampel, bukan cadangan sebenar. Fail yang dimuat hanya dibaca dalam pelayar ini.",
+  },
+  d_src_f: {
+    en: "Showing {n} applications from your file. Read in this browser only, nothing uploaded.",
+    bm: "Memaparkan {n} permohonan daripada fail anda. Dibaca dalam pelayar ini sahaja, tiada apa-apa dimuat naik.",
+  },
+  k1: { en: "applications screened", bm: "permohonan disaring" },
+  k2: { en: "Low exposure ({low} of {n})", bm: "Pendedahan Rendah ({low} daripada {n})" },
+  of: { en: "{a} of {n}", bm: "{a} daripada {n}" },
+  k3: { en: "match the officer's route", bm: "sepadan dengan laluan pegawai" },
+  k3c: { en: "Target: all", bm: "Sasaran: semua" },
+  k4: { en: "median time per screen", bm: "masa median bagi setiap saringan" },
+  under5: { en: "Under the 5 min target", bm: "Di bawah sasaran 5 minit" },
+  over5: { en: "Over the 5 min target", bm: "Melebihi sasaran 5 minit" },
+  k5: { en: "routes decided by Not sure", bm: "laluan ditentukan oleh Tidak pasti" },
+  k5c: { en: "{u} Not sure answers in total", bm: "{u} jawapan Tidak pasti keseluruhannya" },
+  min: { en: "{m} min {s} s", bm: "{m} min {s} saat" },
+  d_routes: { en: "Route by project", bm: "Laluan mengikut projek" },
+  d_routes_n: {
+    en: "Bar = total out of 15. Coral = Higher exposure. Sorted by total.",
+    bm: "Bar = jumlah daripada 15. Merah karang = Pendedahan Lebih Tinggi. Disusun mengikut jumlah.",
+  },
+  d_dims: { en: "Dimension ratings across the pilot", bm: "Penarafan dimensi bagi keseluruhan rintis" },
+  d_dims_n: {
+    en: "Applications rated High (coral) plus Moderate (ochre) in each dimension.",
+    bm: "Permohonan dinilai Tinggi (merah karang) dan Sederhana (oker) bagi setiap dimensi.",
+  },
+  d_uh: { en: "Where Not sure was answered", bm: "Soalan yang dijawab Tidak pasti" },
+  d_usub: {
+    en: "Count of applications answering Not sure, by question",
+    bm: "Bilangan permohonan yang menjawab Tidak pasti, mengikut soalan",
+  },
+  d_uins: {
+    en: "{a} and {b} drew the most Not sure answers: candidates for clearer help text or a new intake field.",
+    bm: "{a} dan {b} paling banyak dijawab Tidak pasti: calon untuk teks bantuan yang lebih jelas atau medan baharu dalam borang permohonan.",
+  },
+  d_unone: { en: "No Not sure answers.", bm: "Tiada jawapan Tidak pasti." },
+  d_apps: { en: "Applications", bm: "Permohonan" },
+  th_ref: { en: "Ref", bm: "Ruj." },
+  th_proj: { en: "Project", bm: "Projek" },
+  th_tot: { en: "Total", bm: "Jumlah" },
+  th_tool: { en: "Tool route", bm: "Laluan alat" },
+  th_off: { en: "Officer route", bm: "Laluan pegawai" },
+  th_time: { en: "Time", bm: "Masa" },
+  lo_s: { en: "Low", bm: "Rendah" },
+  hi_s: { en: "Higher", bm: "Lebih tinggi" },
+  usd: { en: "Not sure decided", bm: "Ditentukan oleh Tidak pasti" },
+  differs: { en: "differs", bm: "berbeza" },
+  d_paste_s: { en: "Paste pilot data instead of loading a file", bm: "Tampal data rintis tanpa memuat fail" },
+  d_apply: { en: "Use pasted data", bm: "Guna data yang ditampal" },
+  d_reset: { en: "Back to sample", bm: "Kembali ke sampel" },
+  d_nov: { en: "No valid rows found. Check the format above.", bm: "Tiada baris yang sah ditemui. Semak format di atas." },
+  d_ld: { en: "Loaded {n} rows.", bm: "{n} baris telah dimuat." },
+  d_skip: { en: " Skipped line {l}: wrong format.", bm: " Baris {l} dilangkau: format salah." },
+  d_back: { en: "Back to sample data.", bm: "Kembali ke data sampel." },
+  // Not in the mockup, or reworded from it. BM is a draft.
+  // A badge, so the samples cannot be mistaken for pilot results (acceptance check).
+  d_badge: { en: "Sample data", bm: "Data sampel" },
+  d_src_p: {
+    en: "Showing {n} applications from pasted data. Read in this browser only, nothing uploaded.",
+    bm: "Memaparkan {n} permohonan daripada data yang ditampal. Dibaca dalam pelayar ini sahaja, tiada apa-apa dimuat naik.",
+  },
+  // The mockup's d_fmt holds HTML. Here {cols}, {low} and {higher} mark where the page puts code
+  // text, so no HTML is kept in text. The BM keeps the mockup's "(y = Ya, n = Tidak, u = Tidak pasti)".
+  d_fmt: {
+    en: "One row per application: {cols}. Answers are 15 letters in question order (y, n, u). Officer route is {low} or {higher}, the route the KE officer would have chosen. Commas inside a field are not supported.",
+    bm: "Satu baris bagi setiap permohonan: {cols}. Jawapan ialah 15 huruf mengikut susunan soalan (y = Ya, n = Tidak, u = Tidak pasti). Laluan pegawai ialah {low} atau {higher}, iaitu laluan yang akan dipilih oleh pegawai KE. Koma dalam medan tidak disokong.",
+  },
+  d_paste_l: { en: "Pilot data (CSV)", bm: "Data rintis (CSV)" },
+  // The mockup names the top two questions even when the second has no Not sure answers.
+  d_uins1: {
+    en: "{a} drew the most Not sure answers: a candidate for clearer help text or a new intake field.",
+    bm: "{a} paling banyak dijawab Tidak pasti: calon untuk teks bantuan yang lebih jelas atau medan baharu dalam borang permohonan.",
+  },
+  d_min0: { en: "{m} min", bm: "{m} min" },
+  th_pbt: { en: "PBT", bm: "PBT" },
+  d_more: { en: " and {n} more", bm: " dan {n} lagi" },
+  d_kept: { en: " The figures shown have not changed.", bm: " Angka yang dipaparkan tidak berubah." },
+  d_big: {
+    en: "This file is too large for the dashboard (limit 1 MB or {rows} rows). Nothing was loaded.",
+    bm: "Fail ini terlalu besar untuk papan pemuka (had 1 MB atau {rows} baris). Tiada apa-apa dimuat.",
+  },
+  d_readfail: {
+    en: "This file could not be read. Save it as CSV text and try again.",
+    bm: "Fail ini tidak dapat dibaca. Simpan sebagai teks CSV dan cuba lagi.",
+  },
+  // Read by screen readers in each chart row; the bars themselves are hidden from them.
+  d_bar_sr: { en: "{name}: total {t} of {max}, {route}", bm: "{name}: jumlah {t} daripada {max}, {route}" },
+  d_dim_sr: { en: "{h} High, {m} Moderate", bm: "{h} Tinggi, {m} Sederhana" },
 } satisfies Record<string, Text>;
 
 // Labels that are not in the mockup (new, or reworded on purpose). Their BM is a draft for
@@ -354,6 +452,20 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "banner",
   "notans2",
   "ans_h",
+  // Ticket 11
+  "d_badge",
+  "d_src_p",
+  "d_fmt",
+  "d_paste_l",
+  "d_uins1",
+  "d_min0",
+  "th_pbt",
+  "d_more",
+  "d_kept",
+  "d_big",
+  "d_readfail",
+  "d_bar_sr",
+  "d_dim_sr",
   // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
   // now differs from the mockup, which stays as it is. The English is unchanged.
   "mode_pbt",

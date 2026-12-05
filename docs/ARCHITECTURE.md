@@ -191,7 +191,7 @@ export type DecodeResult =
   | { ok: false; reason: "missing" | "badFormat" | "badVersion" | "badMode" | "badLength" | "badLetter" | "badBurden" };
 ```
 
-`PilotRow`, `PilotFigures` and `BurdenStep` are defined in tickets 11 and 12, with `pilot.ts` and `burden.ts`.
+`PilotRow`, `PilotResult` and `PilotFigures` (ticket 11) are in `types.ts`. A `PilotRow` holds `line` (its CSV line, so rows that share a ref stay apart), `ref`, `project`, `pbt` (may be empty), the 15 `answers`, `minutes` and `officerRoute` (a `Route`). `PilotFigures` holds the counts the dashboard shows and one `PilotResult` per row: the `screen()` result, whether it matches the officer, and whether Not sure decided the route. `BurdenStep` is defined in ticket 12, with `burden.ts`.
 
 ### Functions
 
@@ -218,8 +218,10 @@ export function shareLink(origin: string, s: SharedScreen): string;    // origin
 export async function tryCopy(text: string, write?: (t: string) => Promise<void>): Promise<boolean>;  // never throws
 
 // src/lib/pilot.ts
-export function parsePilotCsv(csv: string): { rows: PilotRow[]; badLines: number[] };  // never throws
+export function parsePilotCsv(csv: string): { rows: PilotRow[]; badLines: number[]; tooLarge: boolean };  // never throws
 export function pilotFigures(rows: PilotRow[]): PilotFigures;  // low count, match with officer, median time, Not sure counts
+export function sampleCsv(): string;                            // the 12 samples from config, as CSV
+// Limits: PILOT_MAX_BYTES (1 MB) and PILOT_MAX_ROWS (2,000 data lines). Over either, nothing is read.
 
 // src/lib/burden.ts
 export function hoursPerYear(step: BurdenStep): number;        // time per case x cases per year x officers
@@ -256,7 +258,9 @@ Route labels such as "Low exposure" are keys. The page shows them in the chosen 
 **Pilot dashboard**
 1. The page starts with 12 sample applications from config, clearly labelled as samples.
 2. The pilot lead loads a CSV file or pastes rows: `ref,project,pbt,answers,minutes,officer_route`. `answers` is 15 letters in question order (`y`, `n`, `u`, as in the share link). `officer_route` is `low` or `higher`. The browser reads a file with `File.text()`. Nothing is uploaded.
-3. `parsePilotCsv()` keeps good rows and lists skipped lines. `pilotFigures()` runs `screen()` on each row and works out the figures.
+3. `parsePilotCsv()` keeps good rows and lists skipped lines. A good line has exactly 6 fields, a ref and a project, 15 letters, minutes as a plain number from 0 to 1,440, and `low` or `higher` (letters in any case). Blank lines, a header as the first line and Excel's byte order mark are ignored. `pilotFigures()` runs `screen()` on each row and works out the figures. "Decided by Not sure" means `screen()` gives a different route when every Not sure is read as No.
+4. Text that gives no valid rows, a file that cannot be read, and a file over 1 MB or 2,000 rows all leave the figures on screen as they were. The pilot has 10 to 15 applications, so the limit only stops a wrong file from freezing the page.
+5. Sample names have a BM version. Names from a file or pasted text are shown as written, in both languages.
 
 **Net burden worksheet**
 1. The page starts with sample steps. The pilot lead edits, adds or removes steps, and `netBurden()` updates the totals.
@@ -314,7 +318,9 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 | Unknown page | The not-found page |
 | Copy to clipboard fails (refused, or no clipboard as on plain http) | "Copy failed. Copy the link below." plus a box holding the clean link. Focus moves to the box, which selects the whole link |
 | Role cannot open a page | "Your role cannot open this screen" and a link to the start page |
-| Pilot CSV has bad rows | The good rows are shown, with "Skipped line N: wrong format." No valid rows: "No valid rows found. Check the format above." |
+| Pilot CSV has bad rows | The good rows are shown, with "Skipped line N: wrong format." (the first 10 line numbers, then "and N more"). No valid rows: "No valid rows found. Check the format above. The figures shown have not changed." |
+| Pilot file over 1 MB or 2,000 rows | "This file is too large for the dashboard (limit 1 MB or 2000 rows). Nothing was loaded." |
+| Pilot file cannot be read | "This file could not be read. Save it as CSV text and try again. The figures shown have not changed." |
 | Any unexpected error | A plain "Something went wrong" page (`src/app/error.tsx`), with no code on screen |
 
 ## 8. Outside services
