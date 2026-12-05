@@ -1,0 +1,21 @@
+{
+  "name": "sbsi-smoke",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ticket 13 checks: Done means, keyboard-only run, accessibility and phone layout. Kept apart from the app, so the app and the Vercel build never install them.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "done": "node done-means.js",
+    "keyboard": "node keyboard.js",
+    "a11y": "node a11y.js",
+    "all": "node run-all.js",
+    "browser": "playwright install chromium"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0"
+  }
+}
