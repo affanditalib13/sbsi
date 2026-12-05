@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Ticket 13 checks: Done means, keyboard-only run, accessibility and phone layout. Kept apart from the app, so the app and the Vercel build never install them.",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "done": "node done-means.js",
     "keyboard": "node keyboard.js",

@@ -14,6 +14,26 @@ const AXE = fs.readFileSync(createRequire(import.meta.url).resolve("axe-core/axe
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const r = report("Accessibility and phone layout");
 
+// The tab title each screen must have (src/lib/title.ts and src/config/text.ts). The refused
+// view keeps the title of the page asked for (docs/SMOKE_TEST.md, "Looked at and left").
+const RESULT = { en: "Screening result | SBSI", bm: "Keputusan saringan | SBSI" };
+const FORM = { en: "Screening questions | SBSI", bm: "Soalan saringan | SBSI" };
+const DASH = { en: "Pilot dashboard | SBSI", bm: "Papan pemuka rintis | SBSI" };
+const TITLES = {
+  "sign-in": { en: "Sign in to SBSI", bm: "Log masuk ke SBSI" },
+  "not found": { en: "Page not found | SBSI", bm: "Halaman tidak ditemui | SBSI" },
+  start: { en: "SBSI: Sustainability Budget Screening Instrument", bm: "SBSI: Instrumen Saringan Kemampanan" },
+  "form, KE": FORM,
+  "form, KE, B1 note open": FORM,
+  "form, PBT": FORM,
+  "result, KE": RESULT,
+  "result, PBT": RESULT,
+  "result, broken link": RESULT,
+  "role cannot open": DASH,
+  dashboard: DASH,
+  worksheet: { en: "Net burden worksheet | SBSI", bm: "Net burden worksheet | SBSI" },
+};
+
 // Each screen, reached the way an officer would.
 const SCREENS = [
   { name: "sign-in", open: (p, b) => p.goto(b + "/login") },
@@ -119,6 +139,8 @@ async function check(page) {
                 ...(c.lang === wantLang ? [] : [`html lang is "${c.lang}", expected "${wantLang}"`]),
                 ...errors.map((e) => `script error: ${e}`),
               ];
+              const wantTitle = TITLES[screen.name]?.[lang];
+              if (c.title !== wantTitle) problems.push(`tab title is "${c.title}", expected "${wantTitle}"`);
               titles.add(`${screen.name} (${lang}): ${c.title}`);
               r.ok(problems.length === 0, `${label}${problems.length ? "\n     " + problems.join("\n     ") : ""}`);
             } catch (e) {

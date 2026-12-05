@@ -18,7 +18,7 @@ Start every session by reading `docs/BRIEF.md` and this file. `docs/ARCHITECTURE
 - `npm run lint`: ESLint
 - `npm run test`: Vitest, once
 - `npm run build`: static export into `out/` (this is what Vercel runs)
-- `scripts/smoke/`: the ticket 13 checks (Done means, keyboard, accessibility) in a browser, with their own `package.json`. In that folder, `npm install`, then `npm run all -- <site>` (README.md there). Run them on the preview before merging a change to a page.
+- `scripts/smoke/`: the ticket 13 checks (Done means, keyboard, accessibility) in a browser, with their own `package.json`. In that folder, `npm install`, then `npm run all -- <site>` (README.md there). Run them on the preview before merging a change to a page (a preview needs `SHARE`, see that README).
 
 Run lint and test before each push.
 

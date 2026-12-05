@@ -16,7 +16,9 @@ function focused(page) {
   return page.evaluate(() => {
     const el = document.activeElement;
     if (!el || el === document.body) return { desc: "body", tag: "BODY", ring: false, visible: false };
-    const hasRing = (s) => (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none";
+    // Every focus style in globals.css is an outline. A box-shadow is not counted: chosen
+    // answers have one at rest, so it would pass without any focus style.
+    const hasRing = (s) => s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0;
     let ring = hasRing(getComputedStyle(el));
     // An answer is drawn by its label: the ring is on the span after the hidden radio.
     const radio = el.matches("input[type=radio]");

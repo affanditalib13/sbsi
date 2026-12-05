@@ -21,6 +21,18 @@ const CSV = [
   "T-03,Test market,MPY,uunnnnnnnnnnnnn,30,higher",
 ].join("\n");
 
+/**
+ * True for a request that sends nothing anywhere: a GET or HEAD to this same site, with no body,
+ * and no query except the app's own address keys: "next" (sign-in), "mode" (?mode=pbt) and
+ * Next.js's "_rsc". Anything else counts as data sent.
+ */
+const ADDRESS_KEYS = ["_rsc", "next", "mode"];
+function sendsNothing(req, base) {
+  const url = new URL(req.url());
+  const query = [...url.searchParams.keys()].filter((k) => !ADDRESS_KEYS.includes(k));
+  return url.origin === new URL(base).origin && ["GET", "HEAD"].includes(req.method()) && req.postData() == null && query.length === 0;
+}
+
 const ratings = (page) => page.locator(".dims .dim .tag").allInnerTexts();
 
 async function run(browser, base, label, options) {
@@ -58,10 +70,13 @@ async function run(browser, base, label, options) {
   r.ok(followUp === 2, `3. two Not sure: ${followUp} follow-up items`);
 
   // 4. Copy link, open it in another browser (a new context: nothing in its memory): same result.
-  await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin }).catch(() => {});
+  // The link is read from the clipboard, never from the address bar, so the check fails if
+  // "Copy link" copies nothing.
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(base).origin });
   await page.getByRole("button", { name: /Copy link/ }).click();
-  await page.waitForTimeout(200);
-  const link = (await page.evaluate(() => navigator.clipboard.readText().catch(() => ""))) || page.url();
+  await page.getByText("Link copied.").first().waitFor();
+  const link = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
+  if (!link.startsWith(`${base}/result#`)) throw new Error(`4. "Copy link" put "${link.slice(0, 80)}" on the clipboard, not a result link`);
   const shownHere = await h1(page);
   const other = await browser.newContext(options);
   const p2 = await other.newPage();
@@ -103,7 +118,7 @@ async function run(browser, base, label, options) {
   for (const path of ["/", "/screen", "/pilot", "/burden"]) {
     await page.goto(base + path);
     await page.waitForURL((u) => u.pathname === "/login");
-    const saysDemo = /demo/i.test(await page.locator("main").innerText());
+    const saysDemo = /demo/i.test(await page.locator(".demo-pill").innerText());
     await page.getByRole("button", { name: new RegExp(NAMES.lead) }).click();
     await page.waitForURL((u) => u.pathname !== "/login");
     const landed = new URL(page.url()).pathname;
@@ -151,14 +166,12 @@ async function run(browser, base, label, options) {
   const before = await page.locator("main").innerText();
   const during = [];
   const prefetched = [];
-  const origin = new URL(base).origin;
-  const onRequest = (req) => {
-    const sendsData = !["GET", "HEAD"].includes(req.method()) || req.postData() != null;
-    (req.url().startsWith(origin) && !sendsData ? prefetched : during).push(`${req.method()} ${req.url()}`);
-  };
+  const onRequest = (req) => (sendsNothing(req, base) ? prefetched : during).push(`${req.method()} ${req.url()}`);
   page.on("request", onRequest);
   await page.locator('input[type="file"]').setInputFiles({ name: "pilot.csv", mimeType: "text/csv", buffer: Buffer.from(CSV) });
-  await page.waitForTimeout(500);
+  // Wait until the figures show the file, then watch one more second for anything sent late.
+  await page.getByText(/of 3 applications/).first().waitFor();
+  await page.waitForTimeout(1000);
   page.off("request", onRequest);
   const after = await page.locator("main").innerText();
   r.ok(after !== before && /of 3 applications/.test(after) && during.length === 0, `10. CSV loaded: figures changed ${after !== before}, "of 3 applications" ${/of 3 applications/.test(after)}, data sent or requests to other sites ${during.length} ${during.join(" ")}`);
@@ -192,7 +205,6 @@ async function run(browser, base, label, options) {
 (async () => {
   const { base, close } = await site();
   const only = process.argv[3];
-  const origin = new URL(base).origin;
   const browser = await launch();
 
   // C7.4, over the whole run: watch every request in every context.
@@ -203,8 +215,7 @@ async function run(browser, base, label, options) {
     const ctx = await newContext(options);
     ctx.on("request", (req) => {
       const url = req.url();
-      const sendsData = !["GET", "HEAD"].includes(req.method()) || req.postData() != null;
-      if (!url.startsWith(origin) || sendsData) outside.push(`${req.method()} ${url.split("?")[0]}`);
+      if (!sendsNothing(req, base)) outside.push(`${req.method()} ${url.split("?")[0]}`);
       else if (req.method() === "HEAD" || /\.txt(\?|$)|_rsc=/.test(url)) prefetch.add(`${req.method()} ${new URL(url).pathname}`);
     });
     return ctx;

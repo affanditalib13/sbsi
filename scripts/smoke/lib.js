@@ -27,10 +27,17 @@ function serveOut() {
   }
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
-      const p = decodeURIComponent(req.url.split("?")[0]);
+      let p;
+      try {
+        p = decodeURIComponent(req.url.split("?")[0]);
+      } catch {
+        res.writeHead(400);
+        return res.end();
+      }
       for (const c of [p, `${p}.html`, path.join(p, "index.html")]) {
         const f = path.join(OUT, c);
-        if (f.startsWith(OUT) && fs.existsSync(f) && fs.statSync(f).isFile()) {
+        const inside = f === OUT || f.startsWith(OUT + path.sep); // never a file outside out/
+        if (inside && fs.existsSync(f) && fs.statSync(f).isFile()) {
           res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" });
           return fs.createReadStream(f).pipe(res);
         }
@@ -74,7 +81,8 @@ export async function signIn(page, base, url, role) {
   await page.waitForURL((u) => u.pathname === "/login");
   await page.getByRole("button", { name: new RegExp(NAMES[role]) }).click();
   await page.waitForURL((u) => u.pathname !== "/login");
-  await page.waitForTimeout(400);
+  await page.locator("h1").first().waitFor();
+  await page.waitForTimeout(200); // let focus and the page's first effects settle
 }
 
 /**
@@ -95,7 +103,8 @@ export async function answer(page, letters, b1) {
 export async function seeResult(page) {
   await page.getByRole("button", { name: /^(See result|Lihat keputusan)$/ }).click();
   await page.waitForURL((u) => u.pathname === "/result");
-  await page.waitForTimeout(300);
+  await page.locator("h1").first().waitFor();
+  await page.waitForTimeout(200); // the heading takes focus in an effect
 }
 
 /** The page's h1, on one line. */
