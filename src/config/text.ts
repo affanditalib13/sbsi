@@ -245,7 +245,7 @@ export const TEXT = {
   copy: { en: "Copy link", bm: "Salin pautan" },
   print: { en: "Print", bm: "Cetak" },
   again: { en: "Start a new screen", bm: "Mulakan saringan baharu" },
-  // For a PBT-mode link: the PBT officer sends it to KE.
+  // Shown when a PBT officer copies the link: they send it to KE.
   copied: {
     en: "Link copied. Send it to KE by email or chat.",
     bm: "Pautan telah disalin. Hantar kepada KE melalui e-mel atau aplikasi sembang.",
@@ -261,7 +261,7 @@ export const TEXT = {
     bm: "Sebahagian pautan mungkin hilang. Minta penghantar menyalinnya semula, atau mulakan saringan anda sendiri.",
   },
   // Not in the mockup. BM is a draft.
-  // A KE-mode link is copied by the KE officer, so "send it to KE" would be wrong.
+  // Shown when KE or the pilot lead copies the link, so "send it to KE" would be wrong.
   copied_ke: { en: "Link copied.", bm: "Pautan telah disalin." },
   // ARCHITECTURE.md section 7: a link made with another version of the link format (v=).
   err_ver: {
