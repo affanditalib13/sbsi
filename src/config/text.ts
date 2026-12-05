@@ -250,10 +250,6 @@ export const TEXT = {
     en: "Link copied. Send it to KE by email or chat.",
     bm: "Pautan telah disalin. Hantar kepada KE melalui e-mel atau aplikasi sembang.",
   },
-  copyfail: {
-    en: "Copy failed. Select the address bar and copy it.",
-    bm: "Gagal menyalin. Pilih bar alamat dan salin secara manual.",
-  },
   aid: { en: "A screening aid only, not an appraisal decision.", bm: "Alat bantu saringan sahaja, bukan keputusan penilaian." },
   err_h: { en: "This link is incomplete or broken.", bm: "Pautan ini tidak lengkap atau rosak." },
   err_p: {
@@ -272,6 +268,12 @@ export const TEXT = {
   printed: { en: "Printed on {date}", bm: "Dicetak pada {date}" },
   // Read by screen readers after the route in the heading, in place of "9 / 15".
   tot_sr: { en: "Total {n} out of 15", bm: "Jumlah {n} daripada 15" },
+  // Reworded from the mockup ("Select the address bar and copy it."): the page shows the clean
+  // link in a box under this message, and the address bar can hold extra parts the box leaves out.
+  copyfail: {
+    en: "Copy failed. Copy the link below.",
+    bm: "Gagal menyalin. Salin pautan di bawah.",
+  },
   // Names the box that holds the link when copying fails.
   linkbox: { en: "Link to this result", bm: "Pautan ke keputusan ini" },
 } satisfies Record<string, Text>;
@@ -318,6 +320,7 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "printed",
   "tot_sr",
   "linkbox",
+  "copyfail",
   // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
   // now differs from the mockup, which stays as it is. The English is unchanged.
   "mode_pbt",

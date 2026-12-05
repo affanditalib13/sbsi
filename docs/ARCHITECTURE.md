@@ -310,7 +310,7 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 | Broken or edited link (any `decode()` failure except `badVersion`) | "This link is incomplete or broken." plus "Start a new screen" |
 | Link from another version (`badVersion`) | "This link was made with a different version of SBSI." plus "Start a new screen" |
 | Unknown page | The not-found page |
-| Copy to clipboard fails (refused, or no clipboard as on plain http) | "Copy failed. Select the address bar and copy it." plus a box holding the link. Focus moves to the box, which selects the whole link |
+| Copy to clipboard fails (refused, or no clipboard as on plain http) | "Copy failed. Copy the link below." plus a box holding the clean link. Focus moves to the box, which selects the whole link |
 | Role cannot open a page | "Your role cannot open this screen" and a link to the start page |
 | Pilot CSV has bad rows | The good rows are shown, with "Skipped line N: wrong format." No valid rows: "No valid rows found. Check the format above." |
 | Any unexpected error | A plain "Something went wrong" page (`src/app/error.tsx`), with no code on screen |
