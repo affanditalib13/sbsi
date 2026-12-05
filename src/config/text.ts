@@ -67,11 +67,6 @@ export const TEXT = {
     en: "Answers stay in this browser and travel only in the link you copy. Nothing is stored. Sign-in is a demo and checks nothing.",
     bm: "Jawapan kekal dalam pelayar ini dan hanya dibawa dalam pautan yang anda salin. Tiada maklumat disimpan. Log masuk ialah demo dan tidak menyemak apa-apa.",
   },
-  // Until ticket 8 builds /screen. Ticket 8 removes this label.
-  st_soon: {
-    en: "The screening form is still being built. Until it is ready, the clickable mockup shows how it works.",
-    bm: "Borang saringan masih dibina. Sehingga ia siap, mockup boleh klik menunjukkan cara ia berfungsi.",
-  },
 
   // Ticket 6: not-found and error pages.
   dn_back: { en: "Back to start", bm: "Kembali ke halaman utama" },
@@ -177,6 +172,43 @@ export const TEXT = {
     en: "This screen is built in ticket {n}. Until then, the clickable mockup shows how it works.",
     bm: "Skrin ini dibina dalam tiket {n}. Sehingga itu, mockup boleh klik menunjukkan cara ia berfungsi.",
   },
+
+  // Ticket 8: the screening form, copied from the mockup word for word, except where marked.
+  // Some labels start or end with a space because the page joins them to other text.
+  mt_ke: {
+    en: "Ministry of Economy appraisal review. B1 is asked at the end.",
+    bm: "Semakan penilaian Kementerian Ekonomi. B1 ditanya di bahagian akhir.",
+  },
+  fm_h1: { en: "Screening questions", bm: "Soalan saringan" },
+  // The mockup's last sentence ("Sample answers ... are filled in") is cut: the real form starts empty.
+  fm_lede: {
+    en: "Answer from what the proposal states. If the proposal does not say, choose Not sure: it scores 1 and goes on the follow-up list.",
+    bm: "Jawab berdasarkan apa yang dinyatakan dalam cadangan. Jika cadangan tidak menyatakannya, pilih Tidak pasti: ia diberi 1 markah dan dimasukkan ke dalam senarai susulan.",
+  },
+  help: { en: "Answer Yes if: ", bm: "Jawab Ya jika: " },
+  b1_h: { en: "B1. Burden flag", bm: "B1. Penanda beban" },
+  b1_sub: { en: "(KE mode only, not scored)", bm: "(mod KE sahaja, tidak diberi markah)" },
+  b1_lbl: { en: "What extra information was needed?", bm: "Apakah maklumat tambahan yang diperlukan?" },
+  b1_warn: {
+    en: "Do not type names or personal details. This note travels in the share link.",
+    bm: "Jangan taip nama atau butiran peribadi. Catatan ini dibawa dalam pautan kongsi.",
+  },
+  answered: { en: "{n} of 15 answered", bm: "{n} daripada 15 dijawab" },
+  b1done: { en: " · B1 done", bm: " · B1 selesai" },
+  b1todo: { en: " · B1 to do", bm: " · B1 belum dijawab" },
+  still: { en: "Still to answer: ", bm: "Belum dijawab: " },
+  allans: { en: "All answered.", bm: "Semua soalan telah dijawab." },
+  see: { en: "See result", bm: "Lihat keputusan" },
+  clear: { en: "Clear answers", bm: "Kosongkan jawapan" },
+  side_note: {
+    en: "The result appears only when every question is answered. A refresh clears the form.",
+    bm: "Keputusan hanya dipaparkan apabila semua soalan dijawab. Memuat semula halaman akan mengosongkan borang.",
+  },
+  // Not in the mockup, which clears at once: an "are you sure?" step, so one mis-tap cannot wipe
+  // 15 answers. BM is a draft.
+  clr_q: { en: "Clear all answers?", bm: "Kosongkan semua jawapan?" },
+  clr_yes: { en: "Clear", bm: "Kosongkan" },
+  clr_no: { en: "Cancel", bm: "Batal" },
 } satisfies Record<string, Text>;
 
 // Labels that are not in the mockup (new, or reworded on purpose). Their BM is a draft for
@@ -187,7 +219,6 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "lang_group",
   "foot_mockup",
   "f3",
-  "st_soon",
   "nf_h",
   "nf_p",
   "error_h",
@@ -212,6 +243,11 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "stub_screen",
   "stub_result",
   "stub_p",
+  // Ticket 8. fm_lede is the mockup text with its last sentence cut, so its BM is not a draft.
+  "fm_lede",
+  "clr_q",
+  "clr_yes",
+  "clr_no",
   // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
   // now differs from the mockup, which stays as it is. The English is unchanged.
   "mode_pbt",

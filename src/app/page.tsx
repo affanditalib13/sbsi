@@ -21,8 +21,7 @@ function Start() {
       <p className="lede">{t("st_lede")}</p>
 
       <div className="choices">
-        {/* prefetch off until ticket 8 builds the real /screen; ticket 8 can remove it. */}
-        <Link className="choice" href="/screen" prefetch={false}>
+        <Link className="choice" href="/screen">
           <span className="pill">{t("mode_ke")}</span>
           <h2>{t("ke_h")}</h2>
           <p>{t("ke_p")}</p>
@@ -43,9 +42,6 @@ function Start() {
           <span className="go">{t("pbt_go")}</span>
         </Link>
       </div>
-
-      {/* Ticket 8 removes this note when /screen exists. */}
-      <p className="soon">{t("st_soon")}</p>
 
       <div className="facts">
         <div>

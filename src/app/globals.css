@@ -201,7 +201,7 @@ header.top {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 18px;
-  margin: 26px 0 12px;
+  margin: 26px 0;
 }
 .choice {
   display: flex;
@@ -234,11 +234,6 @@ header.top {
   margin-top: auto;
   font-weight: 600;
   color: var(--g2);
-}
-.soon {
-  color: var(--mute);
-  font-size: 14px;
-  margin: 0 0 26px;
 }
 .facts {
   display: grid;
@@ -496,6 +491,227 @@ input[aria-invalid="true"] {
   .acc th,
   .acc td {
     padding: 6px 4px;
+  }
+}
+
+/* screening form (ticket 8), ported from the mockup */
+.modebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.modebar .pill {
+  align-self: center;
+}
+.formgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 28px;
+  align-items: start;
+}
+.formgrid h1 {
+  margin-bottom: 6px;
+}
+.dgroup {
+  border-top: 2px solid var(--g2);
+  margin: 0 0 26px;
+  padding-top: 12px;
+}
+.dgroup > h2,
+.b1 > h2 {
+  font-size: 19px;
+}
+.q {
+  border: 0;
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  min-inline-size: 0;
+}
+.q legend {
+  display: flex;
+  gap: 12px;
+  padding: 0;
+  float: left;
+  width: 100%;
+}
+.q legend + * {
+  clear: both;
+}
+.q .id {
+  flex: 0 0 52px;
+  font-weight: 700;
+  color: var(--g2);
+}
+.q .help,
+.q .opts {
+  margin-left: 64px; /* the ID column (52px) plus the gap (12px) */
+}
+.q .help {
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 4px;
+  margin-bottom: 0;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.opt {
+  position: relative;
+}
+.opt input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.opt span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  white-space: nowrap;
+}
+/* Selected: colour, plus a border twice as thick, so it shows without colour too. The weight
+   stays the same, so the buttons do not change width. */
+.opt input:checked + span {
+  border-color: var(--g2);
+  background: var(--lobg);
+  box-shadow: inset 0 0 0 1.5px var(--g2);
+}
+.opt.u input:checked + span {
+  border-color: var(--mod);
+  box-shadow: inset 0 0 0 1.5px var(--mod);
+  background: var(--modbg);
+}
+.opt.y input:checked + span {
+  border-color: var(--hi);
+  box-shadow: inset 0 0 0 1.5px var(--hi);
+  background: var(--hibg);
+}
+.opt input:focus-visible + span {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+.b1 {
+  border: 2px dashed var(--g2);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 22px;
+}
+.b1 .q {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.b1 .q legend {
+  display: block;
+}
+.b1 .q .opts {
+  margin-left: 0;
+}
+.b1note {
+  margin-top: 10px;
+}
+textarea {
+  display: block;
+  font: 16px var(--text-font);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+textarea:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 2px;
+}
+.warn {
+  font-size: 14px;
+  color: var(--mute);
+  margin-top: 6px;
+}
+.side {
+  position: sticky;
+  top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  background: var(--panel);
+}
+.side .count {
+  margin: 0;
+}
+.prog {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 8px 0;
+}
+.prog i {
+  display: block;
+  height: 100%;
+  background: var(--g2);
+  transition: width 0.25s;
+}
+.btn.wide {
+  width: 100%;
+  margin-top: 8px;
+}
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.still-item {
+  white-space: nowrap;
+}
+.jump {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  min-height: 24px;
+  color: var(--g2);
+  font: 600 14px var(--text-font);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.jump:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 1px;
+}
+.clr {
+  margin-top: 8px;
+}
+.clr p {
+  margin: 0 0 6px;
+}
+.clr .btn {
+  flex: 1;
+}
+@media (max-width: 860px) {
+  .formgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The panel stays after the form, as in the reading order, so "See result" is where an
+     officer finishes. (The mockup moves it above the form.) */
+  .side {
+    position: static;
   }
 }
 

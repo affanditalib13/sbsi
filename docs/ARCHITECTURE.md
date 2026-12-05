@@ -68,9 +68,9 @@ Two arrows only: GitHub to Vercel (code), and Vercel to the browser (static file
 |---|---|---|---|
 | `/login` | `src/app/login/page.tsx` | Demo sign-in: three demo officers in one click, or an email step (checks only that it looks like a `.gov.my` address, then picks the role from a demo allow list, PBT officer by default) and a code step where any 6 digits work. Labelled "Demo sign-in" on screen. Returns to `?next=` after sign-in (section 5). | Everyone |
 | `/` | `src/app/page.tsx` | Start page: what SBSI does, choose KE mode or PBT self-check. | All roles |
-| `/screen` | `src/app/screen/page.tsx` | The form. Reads `?mode=pbt` to choose the mode. Shows 15 questions grouped by dimension, plus B1 in KE mode. "See result" is disabled until every required answer is given. | All roles. A PBT officer without `?mode=pbt` is moved to PBT mode (the address is replaced with `?mode=pbt` and the banner shows it). |
-| `/screen?mode=pbt` | same | PBT self-check mode. B1 is not rendered. A banner says which mode is active. | All roles |
-| `/result` | `src/app/result/page.tsx` | Reads the answers from the URL fragment, decodes them, runs `screen()`, shows the result. Has "Copy link", "Print" and "Start a new screen" buttons. A PBT-mode link opened by KE shows the shared-result banner and every answer. | PBT-mode links (`m=pbt`): all roles. KE-mode links (`m=ke`): KE officer and pilot lead. |
+| `/screen` | `src/app/screen/page.tsx` | The form (ticket 8). Reads `?mode=pbt` to choose the mode. Shows 15 questions grouped by dimension, plus B1 and its note in KE mode. A side panel (after the form on phones) shows progress and "Still to answer", each item a button that jumps to the question. "See result" is shown as disabled until every required answer is given; pressed early, it jumps to the first unanswered question. "Clear answers" asks first. | All roles. A PBT officer without `?mode=pbt` is moved to PBT mode (the address is replaced with `?mode=pbt` and the banner shows it). |
+| `/screen?mode=pbt` | same | PBT self-check mode (ticket 10). B1 is not rendered. A banner says which mode is active. Until ticket 10, a placeholder shows only the mode. | All roles |
+| `/result` | `src/app/result/page.tsx` | (Ticket 9; a placeholder until then.) Reads the answers from the URL fragment, decodes them, runs `screen()`, shows the result. Has "Copy link", "Print" and "Start a new screen" buttons. A PBT-mode link opened by KE shows the shared-result banner and every answer. | PBT-mode links (`m=pbt`): all roles. KE-mode links (`m=ke`): KE officer and pilot lead. |
 | `/pilot` | `src/app/pilot/page.tsx` | Pilot dashboard: sample data or a CSV loaded in the page, figures and charts, table of applications. | Pilot lead |
 | `/burden` | `src/app/burden/page.tsx` | Net burden worksheet: editable steps, hours per year, net burden and the One-In-One-Out test. | Pilot lead |
 | not found | `src/app/not-found.tsx` | A friendly "page not found" with a link back to the start page. | Everyone |
@@ -90,6 +90,7 @@ src/lib/types.ts         <-- types only
         ^
 src/lib/screen.ts        <-- pure scoring, imports config + types
 src/lib/share.ts         <-- pure encode/decode, imports config + types
+src/lib/form.ts          <-- pure form rules (progress, note, link), imports config + types, uses share.ts
 src/lib/pilot.ts         <-- pure: parse pilot CSV, pilot figures, uses screen()
 src/lib/burden.ts        <-- pure: net burden arithmetic
         ^
@@ -203,6 +204,13 @@ export function screen(answers: Answer[], burden?: BurdenInput): ScreenResult;
 export function encode(s: SharedScreen): string;        // returns the fragment, without "#"
 export function decode(fragment: string): DecodeResult; // never throws
 
+// src/lib/form.ts (ticket 8): the form's rules, so the page holds no logic
+export function questionText(q: Question, wording?: "lack" | "missing"): Text;  // wording from config by default
+export function answeredCount(answers: FormState["answers"]): number;    // only yes, no or notSure count
+export function stillToAnswer(s: FormState): string[];                   // IDs in form order, "B1" last in KE mode
+export function cleanNote(raw: string): string;   // trims, drops broken symbols, at most 280 characters
+export function toFragment(s: FormState): string; // the link for a complete form; throws if incomplete
+
 // src/lib/pilot.ts
 export function parsePilotCsv(csv: string): { rows: PilotRow[]; badLines: number[] };  // never throws
 export function pilotFigures(rows: PilotRow[]): PilotFigures;  // low count, match with officer, median time, Not sure counts
@@ -217,9 +225,9 @@ Route labels such as "Low exposure" are keys. The page shows them in the chosen 
 ## 5. Data flow
 
 **Filling in the form**
-1. The page reads `?mode` and decides KE or PBT.
-2. Answers live in React state (`useState`) on the form page. They are not saved anywhere. A refresh clears them (see decision D4).
-3. When all answers are in, "See result" calls `encode()` and navigates to `/result#<fragment>`.
+1. The page reads `?mode` and decides KE or PBT (the PBT form comes in ticket 10).
+2. Answers live in React state (`useState`) on the form page, keyed by question ID, so switching language keeps them. They are not saved anywhere: a refresh, or Back from the result, gives an empty form (see decision D4). Spellcheck is off in the B1 note, because some browsers send typed text to an outside service.
+3. When all answers are in, "See result" calls `toFragment()` (which uses `encode()`) and navigates to `/result#<fragment>`. The B1 note goes in the link only when B1 is Yes, trimmed. A note typed and then hidden by switching B1 to No stays in page memory but is not sent.
 
 **Showing a result**
 1. The result page reads `window.location.hash` after it mounts.
@@ -315,6 +323,8 @@ No paid API keys, no environment variables, no database credentials. `.env*` sti
 |---|---|---|
 | `screen()` | Vitest unit tests (list in `BRIEF.md`, Part B), including the throw on incomplete answers | `src/test/screen.test.ts` |
 | `encode()` / `decode()` | Vitest: round trip, every row of the table in section 6, note with special characters | `src/test/share.test.ts` |
+| Form rules | Vitest: both wordings, progress and "Still to answer", note cleaning (spaces, broken symbols, the 280 cap), the exact link, B1 never in a PBT link | `src/test/form.test.ts` |
+| No storage | Vitest: no page, lib or config file uses browser storage or cookies | `src/test/setup.test.ts` |
 | Config | Vitest: 15 unique IDs in order E1..L3, 3 per dimension, `altText` on exactly the 8 "lack" questions, `LOW_MAX` between 0 and 15, every question, help text, B1, dimension and `text.ts` label has EN and BM | `src/test/criteria.test.ts` |
 | Access table | Vitest: each role opens exactly the pages in section 12, including PBT on an `m=ke` result (refused) and on KE-mode `/screen` (moved to PBT mode) | `src/test/access.test.ts` |
 | `parsePilotCsv()` / `pilotFigures()` | Vitest: sample figures match a hand count, bad rows skipped, empty file | `src/test/pilot.test.ts` |
@@ -373,12 +383,14 @@ src/
     types.ts
     screen.ts
     share.ts
+    form.ts              form rules (ticket 8)
     pilot.ts
     burden.ts
   test/
     setup.test.ts        ticket 2 guards: static export, mockup in place
     screen.test.ts
     share.test.ts
+    form.test.ts
     criteria.test.ts
     access.test.ts
     pilot.test.ts
