@@ -86,10 +86,16 @@ function ResultView({ s }: { s: SharedScreen }) {
   // "Ask the PBT:" makes no sense to the PBT officer reading their own self-check.
   const askPbt = user?.role !== "pbt";
 
-  // Print only. The link carries no date, so the screen shows none. The time is kept from when
-  // the page opened, and written in the current language, so switching language changes it too.
-  const [openedAt] = useState(() => new Date());
-  const printDate = openedAt.toLocaleDateString(lang === "bm" ? "ms-MY" : "en-GB", {
+  // Print only. The link carries no date, so the screen shows none. Set again just before each
+  // print (the Print button, Ctrl+P or the browser menu all send "beforeprint"), so a page left
+  // open overnight prints today's date. Written in the current language at every render.
+  const [printedAt, setPrintedAt] = useState(() => new Date());
+  useEffect(() => {
+    const now = () => setPrintedAt(new Date());
+    window.addEventListener("beforeprint", now);
+    return () => window.removeEventListener("beforeprint", now);
+  }, []);
+  const printDate = printedAt.toLocaleDateString(lang === "bm" ? "ms-MY" : "en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
