@@ -285,12 +285,11 @@ export const TEXT = {
   // from the mockup word for word, except where marked.
   opened: { en: "Opened from a link sent by a PBT officer", bm: "Dibuka daripada pautan yang dihantar oleh pegawai PBT" },
   // The mockup's "banner" label, split in two so the page needs no HTML in text. BM is a draft:
-  // "semakan kendiri mereka" changed to "semakan mereka", as agreed for "self-check", and the end
-  // "untuk semakan anda" changed to "untuk anda semak", so "semakan" is not used in two senses.
+  // "semakan kendiri mereka" changed to "semakan mereka", as agreed for "self-check".
   banner_h: { en: "Result shared by a PBT officer.", bm: "Keputusan dikongsi oleh pegawai PBT." },
   banner: {
     en: " This is their self-check, recalculated from their answers with the current rules. Every answer is shown below so you can check it.",
-    bm: " Ini ialah semakan mereka, dikira semula daripada jawapan mereka menggunakan peraturan semasa. Setiap jawapan dipaparkan di bawah untuk anda semak.",
+    bm: " Ini ialah semakan mereka, dikira semula daripada jawapan mereka menggunakan peraturan semasa. Setiap jawapan dipaparkan di bawah untuk semakan anda.",
   },
   notans: { en: "Not answered.", bm: "Tidak dijawab." },
   // BM is a draft: "mod semakan kendiri PBT" changed to "mod semakan oleh PBT".
