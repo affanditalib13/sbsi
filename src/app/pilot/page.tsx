@@ -180,10 +180,10 @@ function Dashboard() {
                 </span>
                 <span className="sr">
                   {r.row.ref}{" "}
-                  {t("d_bar_sr", { name: name(r.row), t: r.result.total, route: t(ROUTE_KEY[r.result.route]) })}
+                  {t("d_bar_sr", { name: name(r.row), t: r.result.total, max: QUESTIONS.length, route: t(ROUTE_KEY[r.result.route]) })}
                 </span>
                 <span className="t" aria-hidden="true">
-                  <i className={r.result.route === "Low exposure" ? "" : "c"} style={{ width: `${(r.result.total / 15) * 100}%` }} />
+                  <i className={r.result.route === "Low exposure" ? "" : "c"} style={{ width: `${(r.result.total / QUESTIONS.length) * 100}%` }} />
                 </span>
                 <span className="v" aria-hidden="true">
                   {r.result.total}
@@ -240,7 +240,7 @@ function Dashboard() {
 
       <h2 id="d-apps">{t("d_apps")}</h2>
       <div className="scroll" role="region" aria-labelledby="d-apps" tabIndex={0}>
-        <table className="heat" aria-labelledby="d-apps">
+        <table className="heat">
           <thead>
             <tr>
               <th scope="col">{t("th_ref")}</th>
@@ -266,7 +266,7 @@ function Dashboard() {
               const low = r.result.route === "Low exposure";
               return (
                 <tr key={r.row.line}>
-                  <td>{r.row.ref}</td>
+                  <th scope="row">{r.row.ref}</th>
                   <td>
                     {name(r.row)}
                     {r.notSureDecided && (

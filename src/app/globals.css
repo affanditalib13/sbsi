@@ -1045,7 +1045,7 @@ textarea:focus-visible {
   text-align: left;
   vertical-align: top;
 }
-.heat th {
+.heat thead th {
   font-size: 13px;
   color: var(--mute);
   font-weight: 600;

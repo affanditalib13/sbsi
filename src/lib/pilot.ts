@@ -16,6 +16,7 @@ export const PILOT_MAX_ROWS = 2000;
 const COLUMNS = 6; // ref,project,pbt,answers,minutes,officer_route
 const ROUTE_WORD: Record<string, Route> = { low: "Low exposure", higher: "Higher exposure" };
 const MINUTES = /^\d+(\.\d+)?$/; // plain number: no sign, no exponent, no "Infinity", not empty
+const MAX_MINUTES = 1440; // one day: anything longer is a typing mistake
 
 /** One CSV line as a row, or null if it breaks any rule. */
 function readLine(line: string, lineNo: number): PilotRow | null {
@@ -34,10 +35,12 @@ function readLine(line: string, lineNo: number): PilotRow | null {
   }
 
   if (!MINUTES.test(minutes)) return null;
+  const mins = Number(minutes);
+  if (!Number.isFinite(mins) || mins > MAX_MINUTES) return null; // 400 digits pass the pattern but are Infinity
   const officerRoute = Object.hasOwn(ROUTE_WORD, officer.toLowerCase()) ? ROUTE_WORD[officer.toLowerCase()] : undefined;
   if (officerRoute === undefined) return null;
 
-  return { line: lineNo, ref, project, pbt, answers, minutes: Number(minutes), officerRoute };
+  return { line: lineNo, ref, project, pbt, answers, minutes: mins, officerRoute };
 }
 
 /**
@@ -45,7 +48,7 @@ function readLine(line: string, lineNo: number): PilotRow | null {
  * Blank lines are ignored. A header line (first field exactly "ref") is ignored when it is the
  * first line with text. A byte order mark at the start (Excel's "CSV UTF-8") is removed.
  * Every other line must have exactly 6 fields, a ref and a project, 15 letters y/n/u (any case),
- * minutes as a plain number of 0 or more, and officer_route low or higher (any case).
+ * minutes as a plain number from 0 to 1,440, and officer_route low or higher (any case).
  * Lines that break a rule are skipped and listed in badLines, counted from 1.
  * Text over PILOT_MAX_BYTES characters or PILOT_MAX_ROWS data lines is not read: tooLarge is
  * true and rows and badLines are empty.

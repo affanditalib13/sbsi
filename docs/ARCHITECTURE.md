@@ -258,7 +258,7 @@ Route labels such as "Low exposure" are keys. The page shows them in the chosen 
 **Pilot dashboard**
 1. The page starts with 12 sample applications from config, clearly labelled as samples.
 2. The pilot lead loads a CSV file or pastes rows: `ref,project,pbt,answers,minutes,officer_route`. `answers` is 15 letters in question order (`y`, `n`, `u`, as in the share link). `officer_route` is `low` or `higher`. The browser reads a file with `File.text()`. Nothing is uploaded.
-3. `parsePilotCsv()` keeps good rows and lists skipped lines. A good line has exactly 6 fields, a ref and a project, 15 letters, minutes as a plain number of 0 or more, and `low` or `higher` (letters in any case). Blank lines, a header as the first line and Excel's byte order mark are ignored. `pilotFigures()` runs `screen()` on each row and works out the figures. "Decided by Not sure" means `screen()` gives a different route when every Not sure is read as No.
+3. `parsePilotCsv()` keeps good rows and lists skipped lines. A good line has exactly 6 fields, a ref and a project, 15 letters, minutes as a plain number from 0 to 1,440, and `low` or `higher` (letters in any case). Blank lines, a header as the first line and Excel's byte order mark are ignored. `pilotFigures()` runs `screen()` on each row and works out the figures. "Decided by Not sure" means `screen()` gives a different route when every Not sure is read as No.
 4. Text that gives no valid rows, a file that cannot be read, and a file over 1 MB or 2,000 rows all leave the figures on screen as they were. The pilot has 10 to 15 applications, so the limit only stops a wrong file from freezing the page.
 5. Sample names have a BM version. Names from a file or pasted text are shown as written, in both languages.
 

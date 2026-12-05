@@ -400,7 +400,7 @@ export const TEXT = {
     bm: "Fail ini tidak dapat dibaca. Simpan sebagai teks CSV dan cuba lagi.",
   },
   // Read by screen readers in each chart row; the bars themselves are hidden from them.
-  d_bar_sr: { en: "{name}: total {t} of 15, {route}", bm: "{name}: jumlah {t} daripada 15, {route}" },
+  d_bar_sr: { en: "{name}: total {t} of {max}, {route}", bm: "{name}: jumlah {t} daripada {max}, {route}" },
   d_dim_sr: { en: "{h} High, {m} Moderate", bm: "{h} Tinggi, {m} Sederhana" },
 } satisfies Record<string, Text>;
 

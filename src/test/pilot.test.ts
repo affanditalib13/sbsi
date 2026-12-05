@@ -115,12 +115,15 @@ describe("parsePilotCsv", () => {
       "P13,Hall,PBT A,yynnyyynunyyyny,1e2,higher", // 14
       "P14,Hall,PBT A,yynnyyynunyyyny,6.5,higher,", // 15: trailing comma = 7 fields
       "P15,Hall,,yynnyyynunyyyny,0,LOW", // 16: empty PBT and 0 minutes are fine
+      `P16,Hall,PBT A,yynnyyynunyyyny,${"9".repeat(400)},higher`, // 17: Infinity as a number
+      "P17,Hall,PBT A,yynnyyynunyyyny,1441,higher", // 18: over a day
+      "P18,Hall,PBT A,yynnyyynunyyyny,1440,higher", // 19: a day is the most
     ].join("\n");
     const { rows, badLines } = parsePilotCsv(csv);
-    expect(rows.map((r) => r.ref)).toEqual(["P01", "P15"]);
-    expect(rows.map((r) => r.line)).toEqual([2, 16]);
+    expect(rows.map((r) => r.ref)).toEqual(["P01", "P15", "P18"]);
+    expect(rows.map((r) => r.line)).toEqual([2, 16, 19]);
     expect(rows[1]).toMatchObject({ pbt: "", minutes: 0, officerRoute: "Low exposure" });
-    expect(badLines).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    expect(badLines).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18]);
   });
 
   it("ignores blank lines, and a header only when it is the first line with text", () => {
@@ -224,7 +227,8 @@ describe("the dashboard sends nothing", () => {
 
   it("labels the samples as samples", () => {
     const src = readFileSync("src/app/pilot/page.tsx", "utf8");
-    expect(src).toContain('data.source === "sample" && <span className="pill sample">{t("d_badge")}</span>');
-    expect(src).toContain('t("d_src_s")');
+    // A source check, not a browser test: the badge and the sample sentence show only for samples.
+    expect(src).toMatch(/data\.source === "sample" &&[^\n]*t\("d_badge"\)/);
+    expect(src).toMatch(/data\.source === "sample" \? t\("d_src_s"\)/);
   });
 });
