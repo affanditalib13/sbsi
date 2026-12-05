@@ -48,10 +48,11 @@ const CHOICES: readonly { value: AnswerValue; letter: string; label: TextKey }[]
 ];
 
 /** Scrolls to a question (or B1) and puts focus on its chosen answer, or its first one. */
-function jumpTo(id: string) {
+function jumpTo(id: string, first = false) {
   const box = document.getElementById(`q-${id}`);
   if (!box) return;
-  const radio = box.querySelector<HTMLInputElement>("input:checked") ?? box.querySelector<HTMLInputElement>("input");
+  const checked = first ? null : box.querySelector<HTMLInputElement>("input:checked");
+  const radio = checked ?? box.querySelector<HTMLInputElement>("input");
   box.scrollIntoView({ block: "center" });
   radio?.focus({ preventScroll: true });
 }
@@ -102,7 +103,8 @@ function ScreenForm({ mode }: { mode: Mode }) {
     setB1(null);
     setNote("");
     setConfirming(false);
-    jumpTo(QUESTIONS[0].id);
+    // Runs before the cleared form renders, so ask for the first answer, not the checked one.
+    jumpTo(QUESTIONS[0].id, true);
   }
 
   return (
@@ -119,7 +121,7 @@ function ScreenForm({ mode }: { mode: Mode }) {
           <p className="lede">{t("fm_lede")}</p>
 
           {DIMENSIONS.map((d, gi) => (
-            <section className="dgroup" key={d.id} aria-labelledby={`dim-${d.id}`}>
+            <div className="dgroup" key={d.id}>
               <h2 id={`dim-${d.id}`}>
                 {gi + 1}. {d.label[lang]}
               </h2>
@@ -149,12 +151,12 @@ function ScreenForm({ mode }: { mode: Mode }) {
                   </div>
                 </fieldset>
               ))}
-            </section>
+            </div>
           ))}
 
           {/* B1 is asked and sent in KE mode only (BRIEF.md: never shown in PBT mode). */}
           {ke && (
-            <section className="b1" aria-labelledby="b1-h">
+            <div className="b1">
               <h2 id="b1-h">
                 {t("b1_h")} <span className="note">{t("b1_sub")}</span>
               </h2>
@@ -180,6 +182,9 @@ function ScreenForm({ mode }: { mode: Mode }) {
                     id="b1-text"
                     rows={2}
                     maxLength={NOTE_MAX}
+                    // Some browsers' spellcheck sends the text to an outside service.
+                    spellCheck={false}
+                    autoCorrect="off"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     aria-describedby="b1-warn b1-count"
@@ -189,12 +194,12 @@ function ScreenForm({ mode }: { mode: Mode }) {
                   </p>
                 </div>
               )}
-            </section>
+            </div>
           )}
         </form>
 
         <aside className="side">
-          <p className="count" aria-live="polite">
+          <p className="count" aria-live="polite" aria-atomic="true">
             <b>
               {t("answered", { n })}
               {ke && t(b1 === null ? "b1todo" : "b1done")}

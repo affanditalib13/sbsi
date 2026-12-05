@@ -52,7 +52,7 @@ describe("project setup", () => {
     const found = [...files("src/app"), ...files("src/lib"), ...files("src/config")];
     expect(found).toContain(join("src/app/screen/page.tsx"));
     for (const f of found) {
-      expect(readFileSync(f, "utf8"), f).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|caches\./);
+      expect(readFileSync(f, "utf8"), f).not.toMatch(/localStorage|sessionStorage|indexedDB|document\.cookie|caches\.|navigator\.storage/);
     }
   });
 });

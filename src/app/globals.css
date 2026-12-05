@@ -585,17 +585,21 @@ input[aria-invalid="true"] {
   font-size: 15px;
   white-space: nowrap;
 }
+/* Selected: colour, plus a border twice as thick, so it shows without colour too. The weight
+   stays the same, so the buttons do not change width. */
 .opt input:checked + span {
   border-color: var(--g2);
   background: var(--lobg);
-  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--g2);
 }
 .opt.u input:checked + span {
   border-color: var(--mod);
+  box-shadow: inset 0 0 0 1.5px var(--mod);
   background: var(--modbg);
 }
 .opt.y input:checked + span {
   border-color: var(--hi);
+  box-shadow: inset 0 0 0 1.5px var(--hi);
   background: var(--hibg);
 }
 .opt input:focus-visible + span {
@@ -704,9 +708,10 @@ textarea:focus-visible {
   .formgrid {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* The panel stays after the form, as in the reading order, so "See result" is where an
+     officer finishes. (The mockup moves it above the form.) */
   .side {
     position: static;
-    order: -1;
   }
 }
 
