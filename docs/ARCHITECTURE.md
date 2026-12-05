@@ -77,7 +77,7 @@ Two arrows only: GitHub to Vercel (code), and Vercel to the browser (static file
 
 Every page shows the header with the EN / BM switch. From ticket 7 it also shows the signed-in demo role and "Sign out".
 
-All pages are client components (`"use client"`). `layout.tsx` stays a server component and wraps the pages in `providers.tsx`, a client component that holds the sign-in and language context. The `?mode` read uses `useSearchParams`, which must sit inside a `<Suspense>` boundary for static export.
+All pages are client components (`"use client"`). `layout.tsx` stays a server component and wraps the pages in `providers.tsx`, a client component that holds the sign-in and language context and, from ticket 12, the pilot data and the worksheet (page memory: a refresh, a typed address or sign-out resets them). The `?mode` read uses `useSearchParams`, which must sit inside a `<Suspense>` boundary for static export.
 
 ## 4. Modules and which way they depend
 
@@ -191,7 +191,7 @@ export type DecodeResult =
   | { ok: false; reason: "missing" | "badFormat" | "badVersion" | "badMode" | "badLength" | "badLetter" | "badBurden" };
 ```
 
-`PilotRow`, `PilotResult` and `PilotFigures` (ticket 11) are in `types.ts`. A `PilotRow` holds `line` (its CSV line, so rows that share a ref stay apart), `ref`, `project`, `pbt` (may be empty), the 15 `answers`, `minutes` and `officerRoute` (a `Route`). `PilotFigures` holds the counts the dashboard shows and one `PilotResult` per row: the `screen()` result, whether it matches the officer, and whether Not sure decided the route. `BurdenStep` is defined in ticket 12, with `burden.ts`.
+`PilotRow`, `PilotResult` and `PilotFigures` (ticket 11) are in `types.ts`. A `PilotRow` holds `line` (its CSV line, so rows that share a ref stay apart), `ref`, `project`, `pbt` (may be empty), the 15 `answers`, `minutes` and `officerRoute` (a `Route`). `PilotFigures` holds the counts the dashboard shows and one `PilotResult` per row: the `screen()` result, whether it matches the officer, and whether Not sure decided the route. `BurdenStep` (ticket 12) is in `types.ts`: `kind` (`added` or `saved`), `timePerCase` in hours, `casesPerYear` and `officers`. The worksheet page holds each row as a `WorksheetStep` from `burden.ts`, which keeps the boxes as typed and marks the steps "Fill" writes into.
 
 ### Functions
 
@@ -226,6 +226,10 @@ export function sampleCsv(): string;                            // the 12 sample
 // src/lib/burden.ts
 export function hoursPerYear(step: BurdenStep): number;        // time per case x cases per year x officers
 export function netBurden(steps: BurdenStep[]): { added: number; saved: number; net: number; met: boolean };  // met when net <= 0
+export function readFigure(raw: string): { value: number; invalid: boolean };  // blank = 0; not a number 0 to 1,000,000 = 0, marked
+export function fillFromPilot(steps: WorksheetStep[], f: PilotFigures): FillResult;  // "Fill from pilot dashboard"
+export function figuresText(rows, lang, words): string;        // "Copy figures": tab-separated table, then net and verdict
+// Hours and the net are rounded to 2 decimal places before the <= 0 test, so the verdict matches the figure shown.
 ```
 
 Route labels such as "Low exposure" are keys. The page shows them in the chosen language from `text.ts`, so `screen()` and the share link do not depend on language.
@@ -263,9 +267,10 @@ Route labels such as "Low exposure" are keys. The page shows them in the chosen 
 5. Sample names have a BM version. Names from a file or pasted text are shown as written, in both languages.
 
 **Net burden worksheet**
-1. The page starts with sample steps. The pilot lead edits, adds or removes steps, and `netBurden()` updates the totals.
-2. "Fill from pilot dashboard" uses the median time and counts the dashboard shows: the 12 samples, or the CSV loaded in this visit. The worksheet says which.
-3. Nothing is saved. The pilot lead prints the page or copies the figures.
+1. The page starts with the 5 sample steps in `config/burdenSample.ts`. The pilot lead edits, adds or removes steps, and `netBurden()` updates the totals. A box that is not a number from 0 to 1,000,000 counts as 0 and is marked; a blank box counts as 0.
+2. "Fill from pilot dashboard" uses the median time and counts the dashboard shows: the 12 samples, or the CSV loaded or pasted in this visit. The worksheet says which. It writes the median screen time (hours, 3 decimal places) into "Complete the SBSI screen", and cases per year × the share with a Not sure, and × the share routed Low, into the follow-up and Low-exposure appraisal steps. The cases per year come from the screen step as typed and are never guessed. A renamed step still fills; a removed one is skipped and named.
+3. The dashboard and the worksheet link to each other. The rows and the worksheet live in `providers.tsx`, so moving between them with these links keeps both. A typed address reloads the page and starts again with the samples (and signed out).
+4. Nothing is saved. The pilot lead prints the page or copies the figures ("Copy figures": a tab-separated table that pastes into a spreadsheet). Sign-out clears the loaded rows and the worksheet.
 
 **Sharing**
 - "Copy link" copies `shareLink()`: the site's origin, `/result` and a fragment rebuilt with `encode()` from the decoded link. So the copy carries only what the result shows: unknown keys are dropped, and a PBT-mode link never carries B1 or a note. The origin comes from `siteOrigin()` in `RoleGate.tsx`, the one file that may read the address.
@@ -344,7 +349,7 @@ No paid API keys, no environment variables, no database credentials. `.env*` sti
 | Config | Vitest: 15 unique IDs in order E1..L3, 3 per dimension, `altText` on exactly the 8 "lack" questions, `LOW_MAX` between 0 and 15, every question, help text, B1, dimension and `text.ts` label has EN and BM | `src/test/criteria.test.ts` |
 | Access table | Vitest: each role opens exactly the pages in section 12, including PBT on an `m=ke` result (refused) and on KE-mode `/screen` (moved to PBT mode) | `src/test/access.test.ts` |
 | `parsePilotCsv()` / `pilotFigures()` | Vitest: sample figures match a hand count, bad rows skipped, empty file | `src/test/pilot.test.ts` |
-| `netBurden()` | Vitest: hours formula, net, the ≤ 0 boundary, empty and zero values | `src/test/burden.test.ts` |
+| `netBurden()` / `fillFromPilot()` | Vitest: hours formula, net, the ≤ 0 boundary (including rounding), empty and zero values, bad boxes, Fill from the samples and from a CSV, removed or renamed steps, Copy figures | `src/test/burden.test.ts` |
 | Pages | By hand on the preview link: the "Done means" checks and the smoke test in `BRIEF.md` | Preview URL |
 
 Component tests and browser automation are left out of v1. The pages are thin, and the logic that matters is in `lib`.
@@ -379,7 +384,7 @@ public/mockups/          the clickable mockup: index.html, and sbsi-mockups.html
 src/
   app/
     layout.tsx           page shell and header (server component)
-    providers.tsx        client component: sign-in and language context
+    providers.tsx        client component: sign-in, language, pilot data and worksheet context
     globals.css          styles, including print styles
     page.tsx             start page
     login/page.tsx       demo sign-in
@@ -395,6 +400,7 @@ src/
     text.ts
     access.ts
     pilotSample.ts       12 sample pilot applications
+    burdenSample.ts      5 sample worksheet steps (ticket 12)
   lib/
     types.ts
     screen.ts
