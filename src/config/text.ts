@@ -244,7 +244,7 @@ export const TEXT = {
   noinfo: { en: ", no new information was needed.", bm: ", tiada maklumat baharu diperlukan." },
   b1feeds: {
     en: "Not scored. Feeds the net burden worksheet.",
-    bm: "Tidak diberi markah. Menjadi input kepada lembaran kerja beban bersih.",
+    bm: "Tidak diberi markah. Menjadi input kepada net burden worksheet.",
   },
   copy: { en: "Copy link", bm: "Salin pautan" },
   print: { en: "Print", bm: "Cetak" },
@@ -578,6 +578,7 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "st_h1",
   "ke_p",
   "ke_l2",
+  "b1feeds",
   "pbt_p",
   "dn_back",
   "li_email",
