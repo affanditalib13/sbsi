@@ -34,6 +34,14 @@ describe("progress", () => {
     expect(answeredCount(all("no"))).toBe(15);
   });
 
+  it("counts only yes, no or notSure as an answer", () => {
+    const odd = { ...all("no"), E1: null, E2: "maybe" } as unknown as FormState["answers"];
+    expect(answeredCount(odd)).toBe(13);
+    expect(stillToAnswer(ke({ answers: odd }))).toEqual(["E1", "E2"]);
+    expect(() => toFragment(ke({ answers: odd }))).toThrow(/E1, E2/);
+    expect(stillToAnswer(ke({ b1: undefined as unknown as null }))).toEqual([B1_ID]);
+  });
+
   it("ignores IDs that are not questions", () => {
     expect(answeredCount({ X9: "yes", B1: "yes" } as FormState["answers"])).toBe(0);
   });
@@ -64,6 +72,19 @@ describe("cleanNote", () => {
     expect(cleanNote("ok " + smile[0])).toBe("ok");
     expect(cleanNote(smile[1] + "ok")).toBe("ok");
     expect(cleanNote("a" + smile + "b")).toBe("a" + smile + "b");
+  });
+
+  it("drops a broken symbol in the middle, or a pair in the wrong order", () => {
+    expect(cleanNote("a\uD83Db")).toBe("ab");
+    expect(cleanNote("\uDE00\uD83D")).toBe("");
+  });
+
+  it("trims before it caps, so leading spaces do not use up the 280", () => {
+    expect(cleanNote("     " + "x".repeat(NOTE_MAX))).toBe("x".repeat(NOTE_MAX));
+  });
+
+  it("trims again after the cap, so a note never ends in a space", () => {
+    expect(cleanNote("x".repeat(NOTE_MAX - 1) + " more text")).toBe("x".repeat(NOTE_MAX - 1));
   });
 
   it("keeps at most NOTE_MAX characters, counting an emoji as one", () => {

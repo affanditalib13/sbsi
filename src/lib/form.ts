@@ -19,6 +19,13 @@ export interface FormState {
   note: string;
 }
 
+const VALUES: readonly unknown[] = ["yes", "no", "notSure"];
+
+/** True only for a real answer: yes, no or notSure. Anything else counts as not answered. */
+export function isAnswered(v: unknown): v is AnswerValue {
+  return VALUES.includes(v);
+}
+
 /** The question text for the wording in config ("lack" or "missing"). */
 export function questionText(q: Question, wording: "lack" | "missing" = WORDING): Text {
   return wording === "missing" && q.altText ? q.altText : q.text;
@@ -26,13 +33,13 @@ export function questionText(q: Question, wording: "lack" | "missing" = WORDING)
 
 /** How many of the questions have an answer. B1 is not counted. */
 export function answeredCount(answers: FormState["answers"]): number {
-  return QUESTIONS.filter((q) => answers[q.id] !== undefined).length;
+  return QUESTIONS.filter((q) => isAnswered(answers[q.id])).length;
 }
 
 /** The IDs still to answer, in form order, with "B1" last in KE mode. Empty when complete. */
 export function stillToAnswer(s: FormState): string[] {
-  const ids = QUESTIONS.filter((q) => s.answers[q.id] === undefined).map((q) => q.id);
-  if (s.mode === "ke" && s.b1 === null) ids.push(B1_ID);
+  const ids = QUESTIONS.filter((q) => !isAnswered(s.answers[q.id])).map((q) => q.id);
+  if (s.mode === "ke" && typeof s.b1 !== "boolean") ids.push(B1_ID);
   return ids;
 }
 
