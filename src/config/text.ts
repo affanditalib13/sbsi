@@ -83,7 +83,7 @@ export const TEXT = {
   error_h: { en: "Something went wrong", bm: "Halaman bermasalah" },
   error_p: {
     en: "Try again. If it keeps happening, go back to the start page.",
-    bm: "Cuba lagi. Jika ia berulang, kembali ke halaman mula.",
+    bm: "Cuba lagi. Jika ia berulang, kembali ke halaman utama.",
   },
   error_retry: { en: "Try again", bm: "Cuba lagi" },
 
@@ -180,7 +180,8 @@ export const TEXT = {
 } satisfies Record<string, Text>;
 
 // Labels that are not in the mockup (new, or reworded on purpose). Their BM is a draft for
-// a native speaker to check. Every other label must match the mockup word for word.
+// a native speaker to check, unless marked as agreed below. Every other label must match the
+// mockup word for word.
 export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "app_name",
   "lang_group",
