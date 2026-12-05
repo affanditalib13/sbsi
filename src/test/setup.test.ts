@@ -35,6 +35,14 @@ describe("project setup", () => {
 
   // The address guard (only RoleGate reads the browser address) is in address.test.ts.
 
+  it("reads the form's filled-in answers only from the link RoleGate checked (ticket 10)", () => {
+    // "Continue in KE mode" puts answers after "#". Like the result page, the form must take them
+    // from useCheckedHash(), never from the address, so the gate has always seen them first.
+    const src = readFileSync("src/app/screen/page.tsx", "utf8");
+    expect(src).toContain("useCheckedHash()");
+    expect(src).not.toMatch(/window\.location|location\.hash/);
+  });
+
   it("loads no font or script from another site at run time", () => {
     for (const f of ["src/app/layout.tsx", "src/app/global-error.tsx"]) {
       const src = readFileSync(f, "utf8");

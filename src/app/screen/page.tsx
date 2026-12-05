@@ -3,7 +3,13 @@
 // The screening form (ticket 8; ARCHITECTURE.md sections 3 and 5). KE mode: the 15 questions
 // grouped by dimension, then B1 with its note. "See result" goes to /result#<link> only when
 // everything is answered. Answers live in this page's memory only (decision D4): nothing is saved,
-// so a refresh, or leaving the page, clears them. PBT self-check mode comes in ticket 10.
+// so a refresh, or leaving the page, clears them. PBT self-check mode (ticket 10, ?mode=pbt) is
+// the same form without B1. There is no switch between modes on the form: the start page chooses,
+// and a PBT officer who opens KE mode is moved to PBT mode by RoleGate.
+//
+// "Continue in KE mode" on a shared PBT result opens /screen#<PBT-mode link>: the KE form then
+// starts with those 15 answers filled in (still editable) and B1 to answer, and the "#" part is
+// taken off the address, so Back from the result gives an empty form as before (decision D4).
 //
 // The rules (what counts as answered, the note, the link) are in src/lib/form.ts, with tests.
 
@@ -11,12 +17,11 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BURDEN_QUESTION, DIMENSIONS, QUESTIONS } from "@/config/criteria";
 import type { TextKey } from "@/config/text";
-import { answeredCount, B1_ID, questionText, stillToAnswer, toFragment, type FormState } from "@/lib/form";
+import { answeredCount, B1_ID, prefillFrom, questionText, stillToAnswer, toFragment, type FormState } from "@/lib/form";
 import { NOTE_MAX } from "@/lib/share";
 import type { AnswerValue, Mode } from "@/lib/types";
 import { useLang } from "../providers";
-import { Placeholder } from "../components/Placeholder";
-import { RoleGate } from "../components/RoleGate";
+import { RoleGate, useCheckedHash } from "../components/RoleGate";
 
 export default function ScreenPage() {
   return (
@@ -29,16 +34,9 @@ export default function ScreenPage() {
 }
 
 function ScreenByMode() {
-  const { t } = useLang();
-  if (useSearchParams().get("mode") === "pbt") {
-    // Until ticket 10 builds PBT self-check mode.
-    return (
-      <Placeholder title="stub_screen" ticket={10}>
-        <span className="pill pbt">{t("mode_pbt")}</span>
-      </Placeholder>
-    );
-  }
-  return <ScreenForm mode="ke" />;
+  const mode: Mode = useSearchParams().get("mode") === "pbt" ? "pbt" : "ke";
+  // Keyed by mode, so a move between modes (by address) always starts a fresh, empty form.
+  return <ScreenForm mode={mode} key={mode} />;
 }
 
 const CHOICES: readonly { value: AnswerValue; letter: string; label: TextKey }[] = [
@@ -62,7 +60,11 @@ function ScreenForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const ke = mode === "ke";
 
-  const [answers, setAnswers] = useState<FormState["answers"]>({});
+  // The "#" part RoleGate checked: a PBT-mode link from "Continue in KE mode", or nothing.
+  // Only the KE form is filled from it, and only once, when the form first appears.
+  const hash = useCheckedHash();
+  const [prefilled] = useState(() => ke && answeredCount(prefillFrom(hash)) > 0);
+  const [answers, setAnswers] = useState<FormState["answers"]>(() => (ke ? prefillFrom(hash) : {}));
   const [b1, setB1] = useState<boolean | null>(null);
   // Kept while B1 is No, so switching back to Yes brings it back. Only sent when B1 is Yes.
   const [note, setNote] = useState("");
@@ -83,6 +85,16 @@ function ScreenForm({ mode }: { mode: Mode }) {
     else if (focusClearOnClose.current) clearBtn.current?.focus();
     focusClearOnClose.current = false;
   }, [confirming]);
+
+  // Take any "#" part off the address once read, so the answers do not stay there, and Back from
+  // the result gives an empty form. Only the first one fills the form in.
+  useEffect(() => {
+    if (hash && hash !== "#") router.replace(ke ? "/screen" : "/screen?mode=pbt", { scroll: false });
+  }, [hash, ke, router]);
+  // Filled in from a shared result: go straight to B1, the one answer left. Once, on first show.
+  useEffect(() => {
+    if (prefilled) jumpTo(B1_ID, true);
+  }, [prefilled]);
 
   function seeResult() {
     // Shown as disabled until complete. Pressed early, it takes the officer to what is missing.
@@ -111,7 +123,7 @@ function ScreenForm({ mode }: { mode: Mode }) {
     <>
       <div className="modebar">
         <span className={ke ? "pill" : "pill pbt"}>{t(ke ? "mode_ke" : "mode_pbt")}</span>
-        {ke && <span>{t("mt_ke")}</span>}
+        <span>{t(ke ? "mt_ke" : "mt_pbt")}</span>
       </div>
 
       <div className="formgrid">

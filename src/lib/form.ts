@@ -3,7 +3,7 @@
 // Answers live only in page memory (decision D4): nothing here saves or sends anything.
 
 import { QUESTIONS, WORDING } from "../config/criteria";
-import { encode, NOTE_MAX } from "./share";
+import { decode, encode, NOTE_MAX } from "./share";
 import type { Answer, AnswerValue, Mode, Question, Text } from "./types";
 
 /** The ID the form uses for the burden flag in "Still to answer". */
@@ -83,4 +83,16 @@ export function toFragment(s: FormState): string {
   const flag = s.b1 === true;
   const note = flag ? cleanNote(s.note) : "";
   return encode({ mode: "ke", answers, burden: note ? { flag, note } : { flag } });
+}
+
+/**
+ * The answers to fill in when KE presses "Continue in KE mode" on a shared PBT result (ticket 10).
+ * The button opens /screen#<link>; this reads that link. Only a valid PBT-mode link fills
+ * anything, and only the 15 answers: B1 is always left for KE to answer. Anything else (no link,
+ * a broken one, a KE-mode one) gives an empty form, as a fresh visit does.
+ */
+export function prefillFrom(fragment: string): FormState["answers"] {
+  const d = decode(fragment);
+  if (!d.ok || d.value.mode !== "pbt") return {};
+  return Object.fromEntries(d.value.answers.map((a) => [a.questionId, a.value]));
 }

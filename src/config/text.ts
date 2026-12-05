@@ -165,8 +165,7 @@ export const TEXT = {
   scr_pilot: { en: "the pilot dashboard", bm: "papan pemuka rintis" },
   scr_burden: { en: "the net burden worksheet", bm: "net burden worksheet" },
 
-  // Ticket 7: placeholder pages until tickets 10 to 12 build them. Each ticket removes its own.
-  stub_screen: { en: "Screening form", bm: "Borang saringan" },
+  // Ticket 7: placeholder pages until tickets 11 and 12 build them. Each ticket removes its own.
   stub_p: {
     en: "This screen is built in ticket {n}. Until then, the clickable mockup shows how it works.",
     bm: "Skrin ini dibina dalam tiket {n}. Sehingga itu, mockup boleh klik menunjukkan cara ia berfungsi.",
@@ -177,6 +176,11 @@ export const TEXT = {
   mt_ke: {
     en: "Ministry of Economy appraisal review. B1 is asked at the end.",
     bm: "Semakan penilaian Kementerian Ekonomi. B1 ditanya di bahagian akhir.",
+  },
+  // Ticket 10. BM is a draft: the mockup's "Semakan kendiri" changed to the agreed "Semakan oleh PBT".
+  mt_pbt: {
+    en: "Self-check before you submit to KE. B1 is not asked.",
+    bm: "Semakan oleh PBT sebelum dihantar kepada KE. B1 tidak ditanya.",
   },
   fm_h1: { en: "Screening questions", bm: "Soalan saringan" },
   // The mockup's last sentence ("Sample answers ... are filled in") is cut: the real form starts empty.
@@ -276,6 +280,30 @@ export const TEXT = {
   },
   // Names the box that holds the link when copying fails.
   linkbox: { en: "Link to this result", bm: "Pautan ke keputusan ini" },
+
+  // Ticket 10: the shared-result view (a PBT-mode result read by KE or the pilot lead), copied
+  // from the mockup word for word, except where marked.
+  opened: { en: "Opened from a link sent by a PBT officer", bm: "Dibuka daripada pautan yang dihantar oleh pegawai PBT" },
+  // The mockup's "banner" label, split in two so the page needs no HTML in text. BM is a draft:
+  // "semakan kendiri mereka" changed to "semakan mereka", as agreed for "self-check".
+  banner_h: { en: "Result shared by a PBT officer.", bm: "Keputusan dikongsi oleh pegawai PBT." },
+  banner: {
+    en: " This is their self-check, recalculated from their answers with the current rules. Every answer is shown below so you can check it.",
+    bm: " Ini ialah semakan mereka, dikira semula daripada jawapan mereka menggunakan peraturan semasa. Setiap jawapan dipaparkan di bawah untuk semakan anda.",
+  },
+  notans: { en: "Not answered.", bm: "Tidak dijawab." },
+  // BM is a draft: "mod semakan kendiri PBT" changed to "mod semakan oleh PBT".
+  notans2: {
+    en: " This link came from PBT self-check mode, which does not ask B1.",
+    bm: " Pautan ini datang daripada mod semakan oleh PBT, yang tidak bertanya B1.",
+  },
+  cont: { en: "Continue in KE mode", bm: "Teruskan dalam mod KE" },
+  cont_n: {
+    en: "Opens the form in KE mode with these 15 answers filled in, so you only answer B1.",
+    bm: "Membuka borang dalam mod KE dengan 15 jawapan ini telah diisi, jadi anda hanya perlu menjawab B1.",
+  },
+  // Not in the mockup, which only says every answer is shown. BM is a draft.
+  ans_h: { en: "All 15 answers", bm: "Kesemua 15 jawapan" },
 } satisfies Record<string, Text>;
 
 // Labels that are not in the mockup (new, or reworded on purpose). Their BM is a draft for
@@ -307,7 +335,6 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "scr_result",
   "scr_pilot",
   "scr_burden",
-  "stub_screen",
   "stub_p",
   // Ticket 8. fm_lede is the mockup text with its last sentence cut, so its BM is not a draft.
   "fm_lede",
@@ -321,6 +348,12 @@ export const NOT_IN_MOCKUP: readonly TextKey[] = [
   "tot_sr",
   "linkbox",
   "copyfail",
+  // Ticket 10
+  "mt_pbt",
+  "banner_h",
+  "banner",
+  "notans2",
+  "ans_h",
   // BM wording agreed with Affandi on 5 December 2026: not a draft. Listed here only because it
   // now differs from the mockup, which stays as it is. The English is unchanged.
   "mode_pbt",

@@ -776,6 +776,19 @@ textarea:focus-visible {
   font-size: 17px;
   margin-bottom: 8px;
 }
+/* Ticket 10: the dimension names in "All 15 answers". */
+.card h3 {
+  font-size: 15px;
+  margin: 12px 0 2px;
+}
+/* Ticket 10: "Result shared by a PBT officer" (mockup). */
+.banner {
+  border-left: 5px solid #2e6f8e;
+  background: var(--panel);
+  padding: 14px 16px;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 20px;
+}
 .dims {
   display: grid;
   gap: 8px;
@@ -969,6 +982,14 @@ textarea:focus-visible {
   .trig li,
   .dim {
     break-inside: avoid;
+  }
+  /* The 15 answers are too long to keep on one page: let that card break between answers. */
+  .card.answers {
+    break-inside: auto;
+  }
+  .banner {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
 

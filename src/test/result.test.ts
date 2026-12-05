@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LOW_MAX, QUESTIONS } from "../config/criteria";
-import { shareLink, tryCopy, whyRoute } from "../lib/result";
+import { continueHref, isSharedView, shareLink, tryCopy, whyRoute } from "../lib/result";
 import { screen } from "../lib/screen";
 import { decode } from "../lib/share";
 import type { Answer, AnswerValue } from "../lib/types";
@@ -89,5 +89,31 @@ describe("tryCopy", () => {
 
   it("reports failure when there is no clipboard (as on plain http)", async () => {
     expect(await tryCopy("link", undefined)).toBe(false);
+  });
+});
+
+describe("shared-result view and Continue in KE mode (ticket 10)", () => {
+  const pbt = { mode: "pbt" as const, answers: ans("yynuynnnyuynnyn") };
+  const ke = { mode: "ke" as const, answers: ans("yynuynnnyuynnyn"), burden: { flag: true, note: "x" } };
+
+  it("is the shared view only for a PBT-mode result read by KE or the pilot lead", () => {
+    expect(isSharedView(pbt, "ke")).toBe(true);
+    expect(isSharedView(pbt, "lead")).toBe(true);
+    expect(isSharedView(pbt, "pbt")).toBe(false);
+    expect(isSharedView(pbt, null)).toBe(false);
+    expect(isSharedView(ke, "ke")).toBe(false);
+    expect(isSharedView(ke, "lead")).toBe(false);
+  });
+
+  it("goes to the KE-mode form with the 15 answers after '#', and nothing else", () => {
+    const href = continueHref(pbt);
+    expect(href).toBe("/screen#v=1&m=pbt&a=yynuynnnyuynnyn");
+    expect(href).not.toContain("?");
+    const d = decode(href.slice("/screen".length));
+    expect(d.ok && d.value).toEqual(pbt);
+  });
+
+  it("never carries B1 or a note, even from a KE-mode screen", () => {
+    expect(continueHref(ke)).toBe("/screen#v=1&m=pbt&a=yynuynnnyuynnyn");
   });
 });

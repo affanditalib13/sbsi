@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QUESTIONS, WORDING } from "../config/criteria";
-import { answeredCount, B1_ID, cleanNote, questionText, stillToAnswer, toFragment, type FormState } from "../lib/form";
+import { answeredCount, B1_ID, cleanNote, prefillFrom, questionText, stillToAnswer, toFragment, type FormState } from "../lib/form";
 import { decode, NOTE_MAX } from "../lib/share";
 import type { AnswerValue } from "../lib/types";
 
@@ -136,5 +136,33 @@ describe("toFragment", () => {
   it("refuses an incomplete form, naming what is missing", () => {
     expect(() => toFragment(ke({ b1: null }))).toThrow(/B1/);
     expect(() => toFragment(ke({ answers: { ...all("no"), C2: undefined } }))).toThrow(/C2/);
+  });
+});
+
+describe("prefillFrom (Continue in KE mode, ticket 10)", () => {
+  const letters = "yynuynnnyuynnyn";
+  const pbtLink = `#v=1&m=pbt&a=${letters}`;
+
+  it("fills all 15 answers from a valid PBT-mode link, in question order", () => {
+    const a = prefillFrom(pbtLink);
+    const want = { y: "yes", n: "no", u: "notSure" } as Record<string, AnswerValue>;
+    QUESTIONS.forEach((q, i) => expect(a[q.id], q.id).toBe(want[letters[i]]));
+    expect(answeredCount(a)).toBe(15);
+  });
+
+  it("leaves B1 to KE: a filled-in KE form still has B1 to answer", () => {
+    const s: FormState = { mode: "ke", answers: prefillFrom(pbtLink), b1: null, note: "" };
+    expect(stillToAnswer(s)).toEqual([B1_ID]);
+  });
+
+  it("fills the same answers that make the same link, so the score cannot change", () => {
+    const s: FormState = { mode: "pbt", answers: prefillFrom(pbtLink), b1: null, note: "" };
+    expect(toFragment(s)).toBe(pbtLink.slice(1));
+  });
+
+  it("fills nothing from no link, a broken link, another version or a KE-mode link", () => {
+    for (const f of ["", "#", "#v=1&m=pbt&a=yyn", "#v=2&m=pbt&a=" + letters, `#v=1&m=ke&a=${letters}&b=0`]) {
+      expect(prefillFrom(f), f).toEqual({});
+    }
   });
 });
