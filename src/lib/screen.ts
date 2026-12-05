@@ -59,6 +59,8 @@ export function screen(answers: Answer[], burden?: BurdenInput): ScreenResult {
   return {
     total,
     perDimension,
+    // If this route rule changes, update whyRoute() in result.ts too: it repeats the High check
+    // to choose the sentence under the route on the result page.
     route: total <= LOW_MAX && !anyHigh ? "Low exposure" : "Higher exposure",
     triggers,
     followUp,
