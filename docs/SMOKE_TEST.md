@@ -3,13 +3,13 @@
 The record for ticket 13 (issue #15): the 11 "Done means" checks and the smoke test (`BRIEF.md` Part A and C7), on a phone and a laptop, plus a keyboard-only run and an accessibility check.
 
 **Standard:** WCAG 2.2 AA.
-**Who ran what:** the agent checked the Vercel preview with scripts before merging, and production after the merge. The plan was for Affandi to repeat the production checks on a real phone and laptop and to do a VoiceOver pass. On 5 December Affandi asked the agent to run production instead and to close the ticket, with those two person-only checks noted as not done (section 6).
+**Who ran what:** the agent checked the Vercel preview with scripts before merging, and production after the merge. The plan was for Affandi to repeat the production checks on a real phone and laptop and to do a VoiceOver pass. Those were not done. The agent ran the production checks with the scripts, and on 5 December Affandi chose to close the ticket with the person-only checks noted as not done (section 6).
 
 ## 1. Done means and smoke test
 
-Preview: `sbsi-git-claude-ticket-13-a11y-smoke-cps-sc.vercel.app`, 5 December 2026. The agent has no real phone. Its "phone" is Chrome emulating a Pixel 7 (screen size, touch, phone browser). The laptop is Chrome at 1280 × 800. "Another browser" (check 4) is a fresh browser profile with nothing in its memory. The real phone and laptop checks are the production column.
+Preview: `sbsi-git-claude-ticket-13-a11y-smoke-cps-sc.vercel.app`, 5 December 2026. The agent has no real phone. Its "phone" is Chrome emulating a Pixel 7 (screen size, touch, phone browser). The laptop is Chrome at 1280 × 800. "Another browser" (check 4) is a fresh browser profile with nothing in its memory. The production column is the agent's run with the same scripts. No real phone was used (section 6).
 
-The agent's checks are Playwright scripts in `scripts/smoke/`, with their own `package.json`, so the app does not install them (see `scripts/smoke/README.md`). Anyone can re-run them on production or a preview. The production column is `npm run all -- https://sbsi-nine.vercel.app` on 5 December 2026 after PR #42: all three scripts passed. It is not a real phone.
+The agent's checks are Playwright scripts in `scripts/smoke/`, with their own `package.json`, so the app does not install them (see `scripts/smoke/README.md`). Anyone can re-run them on production or a preview. The production column is `npm run all -- https://sbsi-nine.vercel.app` on 5 December 2026 after PR #42: all three scripts passed, including the keyboard run (section 2) and all 192 accessibility combinations (section 3). It is not a real phone. The https redirect in C7.1 was checked with `curl -I http://sbsi-nine.vercel.app/` (308 to `https://`).
 
 | # | Check | Preview, phone (emulated) | Preview, laptop | Production, 5 Dec (agent: emulated phone / laptop) |
 |---|---|---|---|---|
@@ -24,11 +24,11 @@ The agent's checks are Playwright scripts in `scripts/smoke/`, with their own `p
 | 9 | BM on every page: all text changes, answers and result stay | Pass | Pass | Pass / Pass |
 | 10 | Pilot lead loads a CSV: figures update, nothing on the network | Pass | Pass | Pass / Pass |
 | 11 | Worksheet: figures update; "Fill from pilot dashboard" says which data | Pass | Pass | Pass / Pass |
-| C7.1 | Opens over https on a phone and a laptop | Pass (emulated) | Pass | Pass (emulated) / Pass; http redirects to https |
+| C7.1 | Opens over https on a phone and a laptop | Pass (emulated) | Pass | Pass / Pass; `http://` gives 308 to `https://` |
 | C7.3 | Made-up address: friendly "Page not found" | Pass | Pass | Pass / Pass |
-| C7.4 | Nothing sent anywhere after the page loads | Pass with exceptions, see note | Pass with exceptions, see note | Pass with exceptions, see note / same |
+| C7.4 | Nothing sent anywhere after the page loads | Pass with exceptions, see note | Pass with exceptions, see note | Pass with exceptions: same-site prefetch only, no Vercel toolbar / same |
 
-**How to do check 4 on a phone:** after "Copy link", paste the link in a message to yourself (email or WhatsApp) and open it on the laptop, or open it in a second browser on the phone.
+**How to do check 4 on a real phone (when repeating by hand):** after "Copy link", paste the link in a message to yourself (email or WhatsApp) and open it on the laptop, or open it in a second browser on the phone.
 
 **Reading the network tab (C7.4 and check 10):**
 - Next.js fetches this site's own page files when a link comes into view (prefetching), so the next page opens faster. They show as `GET` or `HEAD` requests to the same address, such as `screen.txt` or `HEAD /screen`. They carry no data.
@@ -39,7 +39,7 @@ The agent's checks are Playwright scripts in `scripts/smoke/`, with their own `p
 
 ## 2. Keyboard only (no mouse)
 
-Run on the preview at 1280, 375 and 320 px wide (phone widths emulated). Every Tab stop had a visible focus ring and scrolled into view.
+Run on the preview, and again on production on 5 December, at 1280, 375 and 320 px wide (phone widths emulated). Both passed. Every Tab stop had a visible focus ring and scrolled into view.
 
 | Step | Result |
 |---|---|
@@ -59,7 +59,7 @@ Checked with axe (WCAG 2.0, 2.1 and 2.2 A and AA rules, plus best practice).
 
 **Screens checked:** sign-in, not found, start, form (KE empty, KE with the B1 note, PBT), result (KE, PBT, broken link), "Your role cannot open this screen", dashboard and worksheet.
 
-**Conditions:** 320, 375, 768 and 1280 px wide, EN and BM, light and dark: 192 combinations.
+**Conditions:** 320, 375, 768 and 1280 px wide, EN and BM, light and dark: 192 combinations, on the preview and again on production on 5 December. All passed.
 
 | Check | Result |
 |---|---|
@@ -94,7 +94,7 @@ Checked with axe (WCAG 2.0, 2.1 and 2.2 A and AA rules, plus best practice).
 Affandi asked to close ticket 13 with these noted, not done:
 
 - **Real phone.** Every "phone" result here is Chrome emulating a Pixel 7. No real iPhone or Android phone was used.
-- **VoiceOver pass** on iPhone Safari. The scripts check the things a screen reader relies on (labels, headings, focus moves, announcements, page language), but no one listened to the app with a screen reader.
+- **VoiceOver pass** on iPhone Safari. The scripts check the things a screen reader relies on (labels, headings, focus moves, announcements, page language), but no one listened to the app with a screen reader, and the scripts are not a substitute for that.
 - **C7.4 reading** "no data sent anywhere" (the network-tab note in section 1): not yet confirmed by Affandi.
 - **Draft BM text** from this ticket: "Langkau ke kandungan utama" (skip link) and "Keputusan saringan" (result tab title). Not yet checked by a native speaker. Both are listed in `NOT_IN_MOCKUP` in `src/config/text.ts`.
 
