@@ -63,8 +63,9 @@ function ScreenForm({ mode }: { mode: Mode }) {
   // The "#" part RoleGate checked: a PBT-mode link from "Continue in KE mode", or nothing.
   // Only the KE form is filled from it, and only once, when the form first appears.
   const hash = useCheckedHash();
-  const [prefilled] = useState(() => ke && answeredCount(prefillFrom(hash)) > 0);
-  const [answers, setAnswers] = useState<FormState["answers"]>(() => (ke ? prefillFrom(hash) : {}));
+  const [first] = useState<FormState["answers"]>(() => (ke ? prefillFrom(hash) : {}));
+  const prefilled = answeredCount(first) > 0;
+  const [answers, setAnswers] = useState<FormState["answers"]>(first);
   const [b1, setB1] = useState<boolean | null>(null);
   // Kept while B1 is No, so switching back to Yes brings it back. Only sent when B1 is Yes.
   const [note, setNote] = useState("");
