@@ -9,7 +9,7 @@ The record for ticket 13 (issue #15): the 11 "Done means" checks and the smoke t
 
 Preview: `sbsi-git-claude-ticket-13-a11y-smoke-cps-sc.vercel.app`, 5 December 2026. The agent has no real phone. Its "phone" is Chrome emulating a Pixel 7 (screen size, touch, phone browser). The laptop is Chrome at 1280 × 800. "Another browser" (check 4) is a fresh browser profile with nothing in its memory. The real phone and laptop checks are the production column.
 
-The agent's checks are Playwright scripts run from outside the repo (agreed for this ticket: no new library in `package.json`). They are not in the repo, so the production column is a manual run of the same checks.
+The agent's checks are Playwright scripts in `scripts/smoke/`, with their own `package.json`, so the app does not install them (see `scripts/smoke/README.md`). Anyone can re-run them on production or a preview. The production column is still a manual run on a real phone and laptop.
 
 | # | Check | Preview, phone (emulated) | Preview, laptop | Production (Affandi: real phone / laptop, date) |
 |---|---|---|---|---|
