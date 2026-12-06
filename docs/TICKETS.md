@@ -19,7 +19,7 @@ Issue numbers run two ahead of ticket numbers (ticket 1 is issue #3). Update the
 | 11 | [#13](https://github.com/affanditalib13/sbsi/issues/13) | Build the pilot dashboard | #6, #9 | late Dec | Done (PR #38) |
 | 12 | [#14](https://github.com/affanditalib13/sbsi/issues/14) | Build the net burden worksheet | #13 | late Dec | Done (PR #39) |
 | 13 | [#15](https://github.com/affanditalib13/sbsi/issues/15) | Check phone layout and accessibility, then run the smoke test | #12, #14 | late Dec | Done (PR #41, #42, #43). Real phone, VoiceOver, C7.4 reading and two draft BM labels not done: `SMOKE_TEST.md` section 6 |
-| 14 | [#16](https://github.com/affanditalib13/sbsi/issues/16) | Set LOW_MAX from the pilot data and apply the wording test | #13; pilot data and wording test from Affandi | by 31 Dec | Open |
+| 14 | [#16](https://github.com/affanditalib13/sbsi/issues/16) | Set LOW_MAX from the pilot data and apply the wording test | #13; pilot data and wording test from Affandi | by 31 Dec | Open. Prep done (PR #44): the calibration table, `npm run calibrate` (`scripts/calibrate/README.md`). Waiting for the pilot CSV and the wording test result |
 
 **Go / no-go** on Next.js vs Microsoft Forms comes after ticket 10, about 16 December (`BRIEF.md` C9, C10).
 
