@@ -16,6 +16,12 @@ if (!file) {
   process.exit(1);
 }
 
+// Output piped into a command that stops reading early (such as head): stop quietly.
+process.stdout.on("error", (err) => {
+  if (err.code === "EPIPE") process.exit(0);
+  throw err;
+});
+
 register("./hooks.mjs", import.meta.url);
 const { LOW_MAX } = await import("../../src/config/criteria.ts");
 const { parsePilotCsv } = await import("../../src/lib/pilot.ts");
