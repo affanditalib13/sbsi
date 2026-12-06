@@ -41,5 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Pilot data stays off this public repo (ticket 14, scripts/calibrate/README.md)
+# Pilot data stays off this public repo (ticket 14, scripts/calibrate/README.md). Every folder, on
+# purpose: a pilot file saved anywhere in the repo is still kept out. A made-up test file that
+# should be committed can be added on purpose with `git add -f`.
 *.csv
