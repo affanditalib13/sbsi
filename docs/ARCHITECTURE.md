@@ -341,7 +341,7 @@ No paid API keys, no environment variables, no database credentials. `.env*` sti
 
 ### A database, after the defence (not in v1)
 
-v1 stores nothing by design (BRIEF "We store: nothing"; D1, D2). A database comes only with a real need, and never before 7 January 2027. It would end static export (D1) and D2 (answers would reach a server), add API routes and a secret on Vercel, and need a PDPA and KE data check first.
+v1 stores nothing by design (BRIEF "We store: nothing"; D1, D2). A database comes only with a real need, and never before 7 January 2027. Any database would end static export (D1), add API routes and a secret on Vercel, and need a PDPA and KE data check first. A record of screens would also end D2 (answers would reach a server).
 
 | Need | Best fit |
 |---|---|
@@ -349,7 +349,7 @@ v1 stores nothing by design (BRIEF "We store: nothing"; D1, D2). A database come
 | KE wants a record of screens | Then a Postgres database such as Neon: answers, route and date only, never the B1 note (free text that could hold names), no personal data, after the PDPA check |
 | Pilot figures kept between visits | Not worth it: print or copy the figures (D9) |
 
-**Neon:** Affandi has a Neon account (free plan) with an empty project named `sbsi` in Singapore. It holds no tables or data, and nothing in the app or on Vercel connects to it: no credentials exist in the repo or the Vercel project. It is kept, unused, in case one of the needs above comes up.
+**Neon:** a Neon account exists but is not used. No database credentials are in the repo or on Vercel.
 
 ## 9. Testing
 
