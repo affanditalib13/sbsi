@@ -2,7 +2,7 @@
 
 A small web tool that screens local authority (PBT) development projects for sustainability exposure early, so the Ministry of Economy (KE) spends appraisal effort where it matters.
 
-**Key dates:** working prototype by **31 December 2026** · go / no-go on Next.js vs Microsoft Forms by **mid-December 2026** · capstone defence **7 January 2027**.
+**Key dates:** working prototype by **31 December 2026** · go / no-go on Next.js vs Microsoft Forms: **decided 7 December 2026, keep Next.js** (C10) · capstone defence **7 January 2027**.
 
 **Plan agreed 3 December 2026:** the prototype has six screens (start, screening form, result, shared result, pilot dashboard, net burden worksheet) plus a demo sign-in, in English and Bahasa Malaysia. It is built in the 14 tickets in Part C3 (status in `TICKETS.md`). Where this brief and `SBSI_MVP_Brief_v3.md` differ, this brief wins.
 
@@ -310,13 +310,15 @@ If production breaks, use Vercel's Instant Rollback first and debug second.
 | Date | Milestone |
 |---|---|
 | Early December 2026 | Sceptic review of this brief. Wording test with one KE officer. Tickets 1 to 5. |
-| Mid-December 2026 (about 16 December) | Tickets 6 to 10 on Vercel. **Go / no-go: keep Next.js or switch to Microsoft Forms.** |
+| Mid-December 2026 (about 16 December) | Tickets 6 to 10 on Vercel. **Go / no-go: keep Next.js or switch to Microsoft Forms.** Decided early, on 7 December 2026: keep Next.js (C10). |
 | Late December 2026 | Tickets 11 to 13. UAT with KE and PBT officers. Ticket 14: calibrate `LOW_MAX` on 10 to 15 pilot applications. Fill in the net burden worksheet. |
 | 31 December 2026 | Working prototype done. |
 | 7 January 2027 | Capstone defence. |
 
 ## C10. Fallback: Microsoft Forms
 If the Next.js build is not stable by mid-December, run the same 15 questions and B1 in **Microsoft Forms**, and score responses in **Excel** with exactly the rules in Part B (Scoring and routing) (`LOW_MAX` in one cell). This loses the share link and the two modes, but still gives a working prototype by 31 December.
+
+**Decision, 7 December 2026: keep Next.js. The Microsoft Forms fallback is not needed.** Affandi decided ahead of the mid-December date because the build is stable. Tickets 1 to 13 are merged and live on Vercel (`TICKETS.md`). All unit tests pass, and the ticket 13 smoke scripts passed on production on 5 December (`SMOKE_TEST.md`; the real-phone and VoiceOver checks are still to do, section 6). Only ticket 14 remains, a config change that does not depend on the platform.
 
 ## C11. Open points
 - Who at KE signs off the questions and threshold: name to be confirmed.

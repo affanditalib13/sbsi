@@ -21,7 +21,7 @@ Issue numbers run two ahead of ticket numbers (ticket 1 is issue #3). Update the
 | 13 | [#15](https://github.com/affanditalib13/sbsi/issues/15) | Check phone layout and accessibility, then run the smoke test | #12, #14 | late Dec | Done (PR #41, #42, #43). Real phone, VoiceOver, C7.4 reading and two draft BM labels not done: `SMOKE_TEST.md` section 6 |
 | 14 | [#16](https://github.com/affanditalib13/sbsi/issues/16) | Set LOW_MAX from the pilot data and apply the wording test | #13; pilot data and wording test from Affandi | by 31 Dec | Open. Prep done (PR #44): the calibration table, `npm run calibrate` (`scripts/calibrate/README.md`). Waiting for the pilot CSV and the wording test result |
 
-**Go / no-go** on Next.js vs Microsoft Forms comes after ticket 10, about 16 December (`BRIEF.md` C9, C10).
+**Go / no-go** on Next.js vs Microsoft Forms: decided 7 December 2026, keep Next.js. Tickets 1 to 13 are live, so the Microsoft Forms fallback is not needed (`BRIEF.md` C10).
 
 **Fallback:** if time runs short, tickets 11 and 12 use the mockup's working dashboard and worksheet at `/mockups` for the defence.
 
