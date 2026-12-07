@@ -339,6 +339,18 @@ https://<app>.vercel.app/result#v=1&m=ke&a=yynuynnnyuynnyn&b=1&n=Needs%20site%20
 
 No paid API keys, no environment variables, no database credentials. `.env*` still goes in `.gitignore` before the first commit.
 
+### A database, after the defence (not in v1)
+
+v1 stores nothing by design (BRIEF "We store: nothing"; D1, D2). A database comes only with a real need, and never before 7 January 2027. It would end static export (D1), add API routes and a secret on Vercel, and need a PDPA and KE data check first.
+
+| Need | Best fit |
+|---|---|
+| Real sign-in with work-email codes (D7) | The sign-in service first (section 12). A database only if that service needs one, for example option B's users and sessions |
+| KE wants a record of screens | Then a Postgres database such as Neon: answers, route and date only, no personal data, after the PDPA check |
+| Pilot figures kept between visits | Not worth it: print or copy the figures (D9) |
+
+**Neon:** Affandi has a Neon account (free plan) with an empty project named `sbsi` in Singapore. It holds no tables or data, and nothing in the app or on Vercel connects to it: no credentials exist in the repo or the Vercel project. It is kept, unused, in case one of the needs above comes up.
+
 ## 9. Testing
 
 | Layer | How | Where |
